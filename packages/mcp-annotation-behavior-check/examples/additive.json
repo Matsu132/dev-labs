@@ -1,0 +1,1 @@
+{"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true},"before":{"item1":1},"after":{"item1":1,"item2":2},"afterRepeat":{"item1":1,"item2":2}}
