@@ -1,0 +1,27 @@
+name: MCP Subscription Contract Check
+on:
+  pull_request:
+    paths: ['packages/mcp-subscription-contract-check/**', '.github/workflows/mcp-subscription-contract-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/mcp-subscription-contract-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --workspaces=false
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run check -- examples/subscription.json
+      - run: npm audit --audit-level=high
