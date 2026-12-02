@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {checkSubscription as check} from '../src/index.js';
+const f=(capabilities:object,requested:object,honored:object)=>check({capabilities,requested,honored});
+test('valid grant',()=>assert.deepEqual(f({tools:{listChanged:true}},{toolsListChanged:true},{toolsListChanged:true}),[]));
+test('missing capability',()=>assert.equal(f({},{toolsListChanged:true},{toolsListChanged:true})[0].code,'UNSUPPORTED_GRANT'));
+test('unsolicited grant',()=>assert.equal(f({tools:{listChanged:true}},{},{toolsListChanged:true})[0].code,'UNSUPPORTED_GRANT'));
+test('dropped request',()=>assert.equal(f({},{toolsListChanged:true},{})[0].severity,'warning'));
+test('valid resource subset',()=>assert.deepEqual(f({resources:{subscribe:true}},{resourceSubscriptions:['a']},{resourceSubscriptions:['a']}),[]));
+test('unexpected URI',()=>assert.equal(f({resources:{subscribe:true}},{resourceSubscriptions:['a']},{resourceSubscriptions:['b']})[0].code,'UNSUPPORTED_GRANT'));
+test('resource capability false',()=>assert.equal(f({resources:{subscribe:false}},{resourceSubscriptions:['a']},{resourceSubscriptions:['a']})[0].code,'UNSUPPORTED_GRANT'));
+test('invalid flag',()=>assert.equal(f({},{toolsListChanged:'yes'}, {})[0].code,'INVALID_FIXTURE'));
+test('invalid resource list',()=>assert.equal(f({},{resourceSubscriptions:null},{})[0].code,'INVALID_FIXTURE'));
+test('extension filter',()=>assert.equal(f({},{extension:true},{})[0].code,'UNSUPPORTED_EXTENSION_FILTER'));
+test('false capability',()=>assert.equal(f({prompts:{listChanged:false}},{promptsListChanged:true},{promptsListChanged:true})[0].code,'UNSUPPORTED_GRANT'));
