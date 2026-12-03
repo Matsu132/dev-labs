@@ -43,5 +43,7 @@ jobs:
       - name: CLI smoke test
         working-directory: packages/mcp-catalog-lint
         run: node dist/cli.js examples/catalog.json
+      - name: Packed MCP stdio smoke test
+        run: node packages/mcp-catalog-lint/test/packed-smoke.mjs
       - name: npm audit
         run: npm audit

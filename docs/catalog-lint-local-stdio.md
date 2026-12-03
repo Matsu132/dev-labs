@@ -62,3 +62,10 @@ Call `lint_catalog` with this synthetic input:
 The structured result should be `{"findings":[]}`. If the client does not list the tool, check that the build produced `dist/mcp.js`, that both paths are absolute, and that the client restarted. Avoid pasting real credentials or private tool descriptions into a chat.
 
 For a local protocol check, run `npm run test:unit --workspace=mcp-catalog-lint` after building. The [stdio test](../packages/mcp-catalog-lint/test/mcp.test.mjs) launches the built entry point, discovers the tool, and verifies clean and invalid synthetic inputs. See also the [package README](../packages/mcp-catalog-lint/README.md).
+
+
+## Check the installation artifact
+
+On Linux or macOS after building, run `node packages/mcp-catalog-lint/test/packed-smoke.mjs` from the repository root. The Catalog Lint CI workflow runs the same check on the pinned Node release. It packs the checkout, confirms that the archive contains the declared executable, installs the local tarball into a temporary directory with lifecycle scripts disabled, then launches npm's installed executable. It initializes the server, lists `lint_catalog`, and calls it with synthetic input over local stdio.
+
+npm may fetch existing runtime dependencies from the npm registry during installation. The stdio check does not contact a remote MCP server, exercise hosted Codex, publish a package, or perform a release.
