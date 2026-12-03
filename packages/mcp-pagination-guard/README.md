@@ -54,6 +54,24 @@ Use a nonempty JSON array of pages in request order. Each page has an `items` ar
 
 The CLI prints one JSON object. Exit 0 returns page and item counts, exit 1 reports a guard rejection (such as `CURSOR_CYCLE` or `DUPLICATE_ID`), and exit 2 reports invalid input (such as `MISSING_PAGE`, `CURSOR_MISMATCH`, `TRAILING_PAGES`, or `INVALID_FIXTURE`). Reports never include cursor values, identities, or local paths. No connections are made.
 
+### Optional page-index diagnostics
+
+```sh
+node bin/replay.mjs --diagnostics examples/recording.json
+```
+
+With `--diagnostics`, a failure contains only `code` and `pageIndex`. Success
+and exit statuses are unchanged. The index is zero-based; it identifies:
+
+- The malformed recorded entry, or the page with the mismatched request cursor.
+- The second occurrence's page for duplicate identities (the same page if both occur there).
+- The page whose returned cursor cycles or whose items exceed the item budget.
+- The first unconsumed position for a missing page, a trailing page, or a continuation stopped by the page limit. This position can be one past the recording's end.
+
+Invalid arguments, unreadable files, invalid JSON, or a non-array/empty
+recording have no known page and report `null`. No paths, cursor values or
+identities are included.
+
 ## 日本語
 
 MCP Gatewayなどで tools/list を全ページ取得する際、カーソル循環や重複ツール、取得上限超過を検知します。途中で失敗した場合は不完全なカタログを返しません。上記の手順でビルドし、SDKのlistToolsをアダプターとして渡してください。通信タイムアウトや認可は呼び出し元で管理します。
