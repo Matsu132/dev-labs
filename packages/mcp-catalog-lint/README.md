@@ -62,6 +62,16 @@ node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-li
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout. File diagnostics distinguish unreadable input from invalid JSON or an invalid Inspector envelope without printing the path or any input text.
 
+### Local SARIF reports
+
+Use `--format sarif` for one [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html) JSON report:
+
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --format sarif catalog.json > catalog.sarif
+```
+
+The report uses existing finding codes as rule IDs and indexed catalog paths as logical locations. It includes no input paths or values, fabricated file positions, uploads, or hosted integration. A clean catalog emits a run with no results and exits 0; findings still exit 1 and unreadable or malformed input exits 2 without a report. These logical-only results are intended for local consumers, not guaranteed to satisfy hosted upload validation.
+
 ### Require one list kind in CI
 
 With `--expect-group tools|resources|prompts|resourceTemplates`, require the selected group to be the only catalog group in the snapshot. An empty array is valid, but a different or mixed catalog produces an `EXPECTED_GROUP` finding and exit 1. Other metadata is permitted.

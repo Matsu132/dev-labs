@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {readFile} from 'node:fs/promises';
+import {toSarif} from './sarif.js';
 import {catalogGroups, lintCatalog, type OutputSchemaProfile} from './lint.js';
 
 const STDIN_LIMIT_BYTES = 1_048_576;
@@ -17,7 +18,7 @@ async function readStdin(): Promise<string> {
   return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(Buffer.concat(chunks, bytes));
 }
 
-type Format = 'text' | 'json';
+type Format = 'text' | 'json' | 'sarif';
 type InputFormat = 'snapshot' | 'inspector-json';
 type CatalogGroup = typeof catalogGroups[number];
 
@@ -50,7 +51,7 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
     if (flags && arg === '--') { flags = false; continue; }
     if (flags && arg === '--format') {
       const value = args[++i];
-      if (format !== undefined || (value !== 'json' && value !== 'text')) return;
+      if (format !== undefined || (value !== 'json' && value !== 'text' && value !== 'sarif')) return;
       format = value;
       continue;
     }
@@ -91,7 +92,7 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] [--check-icons] [--expect-group tools|resources|prompts|resourceTemplates] <catalog.json|->');
+  console.error('Usage: node dist/cli.js [--format text|json|sarif] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] [--check-icons] [--expect-group tools|resources|prompts|resourceTemplates] <catalog.json|->');
   process.exit(2);
 }
 
@@ -112,6 +113,8 @@ try {
   }
   if (options.format === 'json') {
     console.log(JSON.stringify({findings}));
+  } else if (options.format === 'sarif') {
+    console.log(JSON.stringify(toSarif(findings)));
   } else {
     for (const finding of findings) console.log(`${finding.code} ${finding.path}: ${finding.message}`);
     if (!findings.length) console.log('Catalog lint passed');
