@@ -1,6 +1,6 @@
 # MCP Result Contract Check
 
-Offline developer CLI and TypeScript library for checking recorded MCP tool results against JSON Schema 2020-12. No network calls or tool execution. Successful results are schema-checked; tool errors skip the success schema. Missing matching JSON text fallback is a warning by default. This is not a full MCP envelope validator; asynchronous schemas, remote references and unsupported schema keywords fail closed. Use trusted schemas and bounded fixtures.
+Offline developer CLI and TypeScript library for checking recorded MCP tool results against JSON Schema 2020-12 by default or explicitly declared draft-07. No network calls or tool execution. Successful results are schema-checked; tool errors skip the success schema. Missing matching JSON text fallback is a warning by default. This is not a full MCP envelope validator; asynchronous schemas, remote references and unsupported schema keywords fail closed. Use trusted schemas and bounded fixtures.
 
 ## Quick start / 日本語導入
 
@@ -12,6 +12,10 @@ npm install --ignore-scripts --workspaces=false
 npm run build
 npm run check -- examples/schema.json examples/result.json
 ```
+
+### Schema dialects
+
+Schemas without `$schema` use JSON Schema 2020-12. To select draft-07, declare `"$schema": "http://json-schema.org/draft-07/schema#"` (the HTTPS spelling and either spelling without the trailing `#` are also accepted). This applies to both isolated schemas and a catalog-selected `outputSchema`. Unsupported dialects keep the existing invalid-schema behavior. Neither validator fetches external references.
 
 ### Use the exit status in CI
 
