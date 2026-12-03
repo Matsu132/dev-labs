@@ -5,7 +5,11 @@ export function lintCatalog(value: unknown): Finding[] {
   const findings: Finding[] = [];
   const add = (code: string, path: string, message: string) => findings.push({code,path,message});
   if (!object(value)) return [{code:'ROOT',path:'$',message:'Expected an object containing tools, resources or prompts arrays'}];
-  for (const group of ['tools','resources','prompts'] as const) {
+  const groups = ['tools','resources','prompts'] as const;
+  if (!groups.some(group => Object.hasOwn(value, group))) {
+    return [{code:'ROOT',path:'$',message:'Expected top-level tools, resources or prompts; for a JSON-RPC list response pass the result object'}];
+  }
+  for (const group of groups) {
     const items = value[group];
     if (items === undefined) continue;
     if (!Array.isArray(items)) {add('ARRAY',`$.${group}`,'Expected array');continue;}
