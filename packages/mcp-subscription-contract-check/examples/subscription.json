@@ -1,0 +1,13 @@
+{
+  "capabilities": {
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "requested": {
+    "toolsListChanged": true
+  },
+  "honored": {
+    "toolsListChanged": true
+  }
+}

@@ -24,3 +24,7 @@ updates:
     directory: /packages/mcp-resource-route-check
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: /packages/mcp-subscription-contract-check
+    schedule:
+      interval: weekly
