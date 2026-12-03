@@ -3,3 +3,11 @@ test('valid catalog',()=>assert.deepEqual(lintCatalog({tools:[{name:'hello',inpu
 test('duplicate tool names',()=>assert.equal(lintCatalog({tools:[{name:'a',inputSchema:{type:'object'}},{name:'a',inputSchema:{type:'object'}}]}).some(x=>x.code==='DUPLICATE_NAME'),true));
 test('invalid schemas and URI',()=>assert.deepEqual(lintCatalog({tools:[{name:'x',inputSchema:{type:'array'}}],resources:[{name:'r'}]}).map(x=>x.code),['INPUT_SCHEMA','URI']));
 test('invalid root',()=>assert.equal(lintCatalog(null)[0].code,'ROOT'));
+
+test('catalog groups are required, but each present array may be empty',()=>{
+  for (const group of ['tools','resources','prompts']) assert.deepEqual(lintCatalog({[group]:[]}),[]);
+  for (const input of [{},{ unrelated:[] },{ jsonrpc:'2.0', id:1, result:{ tools:[] } }]) {
+    assert.deepEqual(lintCatalog(input).map(({code,path})=>[code,path]),[['ROOT','$']]);
+  }
+  assert.deepEqual(lintCatalog({tools:null}).map(({code})=>code),['ARRAY']);
+});

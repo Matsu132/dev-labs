@@ -48,7 +48,7 @@ Restart Codex after saving. npm fetches and caches the code from GitHub and buil
 
 ## CLI usage
 
-Export or save a JSON object with `tools`, `resources`, and/or `prompts` arrays, then:
+Export or save a JSON object with at least one top-level `tools`, `resources`, or `prompts` array, then run the command below. For a JSON-RPC list response, save its `result` object rather than the whole response. An explicitly empty array such as `{"tools":[]}` is valid; `{}` is not.
 
 ```sh
 node packages/mcp-catalog-lint/dist/cli.js packages/mcp-catalog-lint/examples/catalog.json
