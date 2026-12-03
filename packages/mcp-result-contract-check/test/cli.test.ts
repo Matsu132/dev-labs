@@ -143,3 +143,68 @@ test('malformed catalog selections do not fall back to schema-free checks',t=>{
   }
   assert.equal(run('-',result).status,0);
 });
+
+test('explicit draft-07 selects its validator, including for a catalog-derived schema',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-dialects-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const schema=join(dir,'schema.json'),catalog=join(dir,'catalog.json'),result=join(dir,'result.json');
+  const name='sensitiveToolName';
+  const contract={type:'object',properties:{sensitiveField:{type:'array',items:[{type:'integer'}],additionalItems:false,minItems:1}},required:['sensitiveField']};
+  const writeResult=(value:unknown)=>{
+    const structuredContent={sensitiveField:value};
+    writeFileSync(result,JSON.stringify({content:[{type:'text',text:JSON.stringify(structuredContent)}],structuredContent}));
+  };
+  for (const protocol of ['http','https']) {
+    for (const fragment of ['', '#']) {
+      const old={$schema:protocol+'://json-schema.org/draft-07/schema'+fragment,...contract};
+      writeFileSync(schema,JSON.stringify(old));
+      writeFileSync(catalog,JSON.stringify({tools:[{name,outputSchema:old}]}));
+      writeResult([12]);
+      assert.equal(run(schema,result).status,0);
+      assert.equal(run('--from-catalog',catalog,name,result).status,0);
+      writeResult(['sensitiveValue']);
+      const mismatch=run('--from-catalog',catalog,name,result);
+      assert.equal(mismatch.status,1);
+      assert.deepEqual(JSON.parse(mismatch.stdout),{findings:[{severity:'error',code:'SCHEMA_type'}]});
+      assert.doesNotMatch(mismatch.stdout+mismatch.stderr,/sensitive/i);
+    }
+  }
+});
+
+test('unknown dialects and unresolved remote refs preserve invalid schema outcomes',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-unsupported-dialect-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const schema=join(dir,'schema.json'),result=join(dir,'result.json'),catalog=join(dir,'catalog.json');
+  const name='sensitiveToolName';
+  const value={ok:true};
+  writeFileSync(result,JSON.stringify({content:[{type:'text',text:JSON.stringify(value)}],structuredContent:value}));
+  const dialect07='http://json-schema.org/draft-07/schema#';
+  for (const unsupported of [
+    {$schema:'https://example.invalid/sensitive-dialect',type:'object'},
+    {$schema:dialect07,$ref:'https://example.invalid/sensitive-reference'},
+    {$schema:dialect07,$async:true,type:'object'},
+  ]) {
+    writeFileSync(schema,JSON.stringify(unsupported));
+    writeFileSync(catalog,JSON.stringify({tools:[{name,outputSchema:unsupported}]}));
+    const standalone=run(schema,result);
+    assert.equal(standalone.status,1);
+    assert.deepEqual(JSON.parse(standalone.stdout),{findings:[{severity:'error',code:'INVALID_OR_UNSUPPORTED_SCHEMA'}]});
+    const selected=run('--from-catalog',catalog,name,result);
+    assert.equal(selected.status,2);
+    assert.equal(selected.stdout,'');
+    assert.doesNotMatch(standalone.stdout+standalone.stderr+selected.stderr,/sensitive/i);
+  }
+});
+
+test('unmarked schemas keep 2020-12 tuple semantics',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-default-dialect-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const schema=join(dir,'schema.json'),result=join(dir,'result.json');
+  writeFileSync(schema,JSON.stringify({type:'object',properties:{tuple:{type:'array',prefixItems:[{type:'integer'}],items:false,minItems:1}},required:['tuple']}));
+  for (const [entry,expected] of [[12,0],['not-integer',1]] as const) {
+    const value={tuple:[entry]};
+    writeFileSync(result,JSON.stringify({content:[{type:'text',text:JSON.stringify(value)}],structuredContent:value}));
+    const output=run(schema,result);
+    assert.equal(output.status,expected,output.stdout+output.stderr);
+  }
+});

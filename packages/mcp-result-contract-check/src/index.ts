@@ -1,11 +1,20 @@
+import { Ajv } from 'ajv';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { isDeepStrictEqual } from 'node:util';
 export type Finding = { severity: 'error' | 'warning'; code: string; path?: string };
 export type Outcome = 'success' | 'tool-error';
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const draft07 = 'http://json-schema.org/draft-07/schema';
+const draft07Identifiers = new Set([draft07, draft07+'#', 'https://json-schema.org/draft-07/schema', 'https://json-schema.org/draft-07/schema#']);
 function compileSchema(schema: unknown) {
   if (!record(schema) && typeof schema !== 'boolean') throw new Error('Invalid schema');
-  const validate = new Ajv2020({allErrors:true,strict:true}).compile(schema);
+  const options = {allErrors:true,strict:true};
+  // Ajv's built-in draft-07 meta-schema uses the HTTP identifier.
+  // Normalize only recognized aliases, not arbitrary refs or identifiers.
+  const validate = record(schema) && Object.hasOwn(schema,'$schema') &&
+    typeof schema.$schema === 'string' && draft07Identifiers.has(schema.$schema)
+    ? new Ajv(options).compile({...schema,$schema:draft07+'#'})
+    : new Ajv2020(options).compile(schema);
   if ('$async' in validate && validate.$async === true) throw new Error('Async schemas are not supported');
   return validate;
 }
