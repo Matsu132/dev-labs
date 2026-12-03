@@ -63,3 +63,40 @@ test('rejects invalid allowlist and non-file input without emitting paths', () =
   withFixture(input, path => expectCli([path], 2, { code: 'INVALID_FIXTURE' }));
   expectCli([tmpdir()], 2, { code: 'INVALID_FIXTURE' });
 });
+
+test('accepts matching Host and Origin denial reasons', () => {
+  const input = fixture();
+  input.cases[2].expectedReason = 'host';
+  input.cases[3].expectedReason = 'origin';
+  withFixture(input, path => expectCli([path], 0, { findings: [] }));
+});
+
+test('reports the index and code only when the wrong predicate denies a case', () => {
+  const input = fixture();
+  input.cases[2].expectedReason = 'origin';
+  input.cases[3].expectedReason = 'host';
+  withFixture(input, path => expectCli([path], 1, { findings: [
+    { code: 'UNEXPECTED_DENIAL_REASON', index: 2 },
+    { code: 'UNEXPECTED_DENIAL_REASON', index: 3 },
+  ] }));
+});
+
+test('reports a decision mismatch only if a row expecting denial is allowed', () => {
+  const input = fixture();
+  input.cases[1].expected = 'deny';
+  input.cases[1].expectedReason = 'host';
+  withFixture(input, path => expectCli([path], 1, {
+    findings: [{ code: 'UNEXPECTED_DECISION', index: 1 }],
+  }));
+});
+
+test('rejects malformed reasons and reasons on expected allows without printing values', () => {
+  for (const expectedReason of ['unrecognized', null, true]) {
+    const input = fixture();
+    input.cases[3].expectedReason = expectedReason;
+    withFixture(input, path => expectCli([path], 2, { code: 'INVALID_FIXTURE', index: 3 }));
+  }
+  const input = fixture();
+  input.cases[0].expectedReason = 'host';
+  withFixture(input, path => expectCli([path], 2, { code: 'INVALID_FIXTURE', index: 0 }));
+});

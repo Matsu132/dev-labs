@@ -23,7 +23,17 @@ node bin/check-fixture.mjs examples/policy-fixture.json
 
 The input is one JSON file (up to 64 KiB) with a `policy` containing `hosts` and `origins`, and 1–128 `cases`. Each case has optional `host` and `origin` fields and an `expected` value of `"allow"` or `"deny"`. Use synthetic subdomains of `.invalid` only, optionally with ports, and canonical HTTP(S) origins. The allowlist has at most 128 entries in each array. Do not reuse real policy records.
 
-The command returns exit 0 if every decision matches, 1 for a mismatch, and 2 for invalid input. Its JSON report contains only stable codes and zero-based indexes, not the fixture contents or file path. It does not connect to a server or send headers.
+A row with `"expected": "deny"` can optionally set `"expectedReason": "host"` or
+`"expectedReason": "origin"` to assert which policy predicate rejected the case.
+For example, if the policy allows `service.invalid` but not
+`https://other.invalid`, a row can use
+`{"host":"service.invalid","origin":"https://other.invalid","expected":"deny","expectedReason":"origin"}`.
+A matching denial by a different predicate produces `UNEXPECTED_DENIAL_REASON`.
+An allowed result instead produces the existing `UNEXPECTED_DECISION` only.
+A reason on an expected allow or an unsupported reason is invalid input.
+Omitting the reason preserves decision-only checking.
+
+The command returns exit 0 if every assertion matches, 1 for a mismatch, and 2 for invalid input. Its JSON report contains only stable codes and zero-based indexes, not the fixture contents or file path. It does not connect to a server or send headers.
 
 ## References
 
