@@ -175,3 +175,17 @@ test('output schema profiles are opt-in and combine with stdin and Inspector mod
   assert.equal(invalid.stdout, '');
   assert.equal(run('--output-schema-profile', 'legacy', '--output-schema-profile', '2026-07-28', named).status, 2);
 });
+
+test('duplicate static resource URIs produce stable redacted findings in snapshots and Inspector input', t => {
+  const uri = 'private://cli-fixture';
+  const catalog = {resources:[{name:'first',uri},{name:'second',uri}]};
+  const report = { findings:[{code:'DUPLICATE_URI',path:'$.resources[1].uri',message:'Duplicate URI within static resources'}] };
+  for (const result of [
+    run('--format', 'json', fixture(t, JSON.stringify(catalog))),
+    pipe(JSON.stringify({result:catalog}), '--input-format', 'inspector-json', '--format', 'json', '-'),
+  ]) {
+    assert.equal(result.status, 1, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), report);
+    assert.equal(result.stderr, '');
+  }
+});
