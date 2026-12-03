@@ -22,9 +22,11 @@ function readFixture(path) {
 }
 
 try {
-  const [path] = process.argv.slice(2);
-  if (process.argv.length !== 3 || !path) throw new Error();
-  const { exit, report } = runFixture(JSON.parse(readFixture(path)));
+  const args = process.argv.slice(2);
+  const lintDuplicates = args[0] === '--lint-duplicates';
+  const [path, extra] = lintDuplicates ? args.slice(1) : args;
+  if (!path || extra !== undefined || (lintDuplicates && path === '--lint-duplicates')) throw new Error();
+  const { exit, report } = runFixture(JSON.parse(readFixture(path)), { lintDuplicates });
   console.log(JSON.stringify(report));
   process.exitCode = exit;
 } catch {

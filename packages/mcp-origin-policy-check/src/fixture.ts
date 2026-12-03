@@ -12,7 +12,18 @@ const keys = (v: Record<string, unknown>, allowed: readonly string[]) =>
 const list = (v: unknown, entry: (value: unknown) => value is string): v is string[] =>
   Array.isArray(v) && v.length <= 128 && v.every(entry);
 
-type Finding = { code: 'UNEXPECTED_DECISION' | 'UNEXPECTED_DENIAL_REASON'; index: number };
+type Group = 'hosts' | 'origins';
+type Finding = { code: 'UNEXPECTED_DECISION' | 'UNEXPECTED_DENIAL_REASON'; index: number } |
+  { code: 'DUPLICATE_ALLOWLIST_ENTRY'; group: Group; index: number };
+
+function appendDuplicates(findings: Finding[], entries: readonly string[], group: Group) {
+  const seen = new Set<string>();
+  entries.forEach((entry, index) => {
+    const key = group === 'hosts' ? entry.toLowerCase() : entry;
+    if (seen.has(key)) findings.push({ code: 'DUPLICATE_ALLOWLIST_ENTRY', group, index });
+    else seen.add(key);
+  });
+}
 
 type Result = { exit: 2; report: { code: 'INVALID_FIXTURE'; index?: number } } |
   { exit: 0 | 1; report: { findings: Finding[] } };
@@ -20,7 +31,7 @@ type Result = { exit: 2; report: { code: 'INVALID_FIXTURE'; index?: number } } |
 const invalid = (index?: number): Result =>
   ({ exit: 2, report: index === undefined ? { code: 'INVALID_FIXTURE' } : { code: 'INVALID_FIXTURE', index } });
 
-export function runFixture(input: unknown): Result {
+export function runFixture(input: unknown, { lintDuplicates = false }: { lintDuplicates?: boolean } = {}): Result {
   if (!record(input) || !keys(input, ['policy', 'cases'])) return invalid();
   const { policy, cases } = input;
   if (!record(policy) || !keys(policy, ['hosts', 'origins']) ||
@@ -50,6 +61,10 @@ export function runFixture(input: unknown): Result {
   } catch {
     // The evaluator rejects malformed allowlists, including noncanonical origins.
     return invalid();
+  }
+  if (lintDuplicates) {
+    appendDuplicates(findings, allowlist.hosts, 'hosts');
+    appendDuplicates(findings, allowlist.origins, 'origins');
   }
   return { exit: findings.length ? 1 : 0, report: { findings } };
 }
