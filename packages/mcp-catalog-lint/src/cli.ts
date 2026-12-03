@@ -2,6 +2,21 @@
 import {readFile} from 'node:fs/promises';
 import {catalogGroups, lintCatalog} from './lint.js';
 
+const STDIN_LIMIT_BYTES = 1_048_576;
+class StdinLimitError extends Error {}
+
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of process.stdin) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    bytes += buffer.byteLength;
+    if (bytes > STDIN_LIMIT_BYTES) throw new StdinLimitError();
+    chunks.push(buffer);
+  }
+  return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(Buffer.concat(chunks, bytes));
+}
+
 type Format = 'text' | 'json';
 type InputFormat = 'snapshot' | 'inspector-json';
 
@@ -40,7 +55,7 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
       inputFormat = value;
       continue;
     }
-    if (file !== undefined || (flags && arg.startsWith('-'))) return;
+    if (file !== undefined || (flags && arg !== '-' && arg.startsWith('-'))) return;
     file = arg;
   }
   return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot'} : undefined;
@@ -48,12 +63,14 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] <catalog.json>');
+  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] <catalog.json|->');
   process.exit(2);
 }
 
+const fromStdin = options.file === '-';
 try {
-  const data: unknown = JSON.parse(await readFile(options.file, 'utf8'));
+  const source = fromStdin ? await readStdin() : await readFile(options.file, 'utf8');
+  const data: unknown = JSON.parse(source);
   const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data);
   if (options.format === 'json') {
     console.log(JSON.stringify({findings}));
@@ -63,6 +80,12 @@ try {
   }
   process.exitCode = findings.length ? 1 : 0;
 } catch (error) {
-  console.error('Unable to parse catalog:', error instanceof Error ? error.message : String(error));
+  if (fromStdin) {
+    console.error(error instanceof StdinLimitError
+      ? 'Unable to parse stdin catalog: input exceeds 1048576 bytes'
+      : 'Unable to parse stdin catalog: expected a readable UTF-8 JSON document in the selected input format');
+  } else {
+    console.error('Unable to parse catalog:', error instanceof Error ? error.message : String(error));
+  }
   process.exitCode = 2;
 }
