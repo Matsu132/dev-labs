@@ -28,6 +28,12 @@ Use `npm run check -- --trace examples/trace.json` to check acknowledgement orde
 
 The output contains only finding codes and zero-based row indexes (`null` for findings about the whole trace). Exit 0 for a clean trace, 1 for ordering or correlation problems, and 2 for invalid input or malformed frames. Rows may include other JSON fields, but the checker neither interprets them nor prints their names or values. This mode does not parse raw captures, connect to any server, replay traces, or validate event payloads.
 
+### Check which events were delivered
+
+Use `npm run check -- --trace-events examples/trace-events.json` to also check whether delivered events were both requested and acknowledged. Supply top-level `requested` and `honored` filter objects with optional Boolean `toolsListChanged`, `promptsListChanged`, and `resourcesListChanged` keys, and an optional `resourceSubscriptions` array of nonempty URI strings. Missing keys grant nothing. Set each event row's `eventType` to one of those three catalog-change types, or to `resourceUpdated` with a `uri` string that must match exactly in both filters.
+
+Not-requested and not-honored events are mismatches (exit 1); malformed filters/rows or unsupported event types exit 2. The existing order and correlation checks still apply, and reports contain only codes and row indexes. Plain `--trace` does not require or interpret any event filters or types.
+
 Reference: [MCP subscription pattern](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/patterns/subscriptions.mdx).
 
 References:

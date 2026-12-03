@@ -1,0 +1,10 @@
+{
+  "requestId": 0,
+  "requested": {"toolsListChanged": true, "resourceSubscriptions": ["example://document"]},
+  "honored": {"toolsListChanged": true, "resourceSubscriptions": ["example://document"]},
+  "rows": [
+    {"kind": "acknowledgment", "subscriptionId": 0},
+    {"kind": "event", "subscriptionId": 0, "eventType": "toolsListChanged"},
+    {"kind": "event", "subscriptionId": 0, "eventType": "resourceUpdated", "uri": "example://document"}
+  ]
+}
