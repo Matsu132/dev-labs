@@ -20,7 +20,14 @@ Keep the roles distinct: consulting identifies the problem and audience; require
 | Every hour at :30 | Implement and validate independently useful changes. Aim for two new PRs per slot, up to three only if ready. |
 | Every hour at :45 | Check the latest head's tests, CI, dependency/security audits, and reviews. If clean, leave it alone. Fix verified findings on the existing branch and obtain a new Codex review on the new head. |
 
-If the automatic Codex review is already queued, running, or complete for the new SHA, do not duplicate it. Otherwise request one re-review after allowing the automatic trigger time to start. Do not spam retries if limited. Do not treat a stale review or an absent CI run as a pass. Security checks are defensive: standard audits, static checks, and synthetic regression inputs, not exploit or intrusion testing.
+If the automatic Codex review is already queued, running, or complete for the new SHA, do not duplicate it. Otherwise request one re-review after allowing the automatic trigger time to start. Do not spam retries if limited. While Codex reviews are unavailable, stage locally verified changes on separate branches and continue no-cost research and QA. Do not open review-triggering PRs during an announced cooldown, buy additional capacity, or replace required review with an unchecked merge. Do not treat a stale review or an absent CI run as a pass. Security checks are defensive: standard audits, static checks, and synthetic regression inputs, not exploit or intrusion testing.
+
+## Marketing Issue lifecycle
+
+1. When a public primary source or a repeated user problem points to a concrete feature, check open and closed Issues, active PRs, and current main for an equivalent. If none exists, file a dev-labs Issue with the problem, evidence, acceptance criteria, and exclusions. Market observations without an actionable change stay in the research notes. Do not count Issues as PRs.
+2. Use the Issue as the implementation brief. Check the current assignee/PR before starting. Link the implementation PR to that Issue; a partial PR should reference it without using a closing keyword.
+3. When all criteria are met, use a supported closing keyword (for example, `Closes #123`) in the PR description with the repository default branch as its base. [GitHub documents when this closes an Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+4. After the merge, confirm the linked Issue is closed. If automatic closure did not happen, close only that exact Issue after verifying the merged change satisfies its complete scope. Leave unmerged, partial, or unrelated Issues open.
 
 ## Runtime, CI, and merge gates
 
