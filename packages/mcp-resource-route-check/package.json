@@ -1,0 +1,24 @@
+{
+  "name": "mcp-resource-route-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "node node_modules/typescript-build/bin/tsc --noEmit",
+    "build": "node node_modules/typescript-build/bin/tsc",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "check": "node dist/src/cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~6.0.3",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.46.0",
+    "typescript-build": "npm:typescript@7.0.2"
+  }
+}

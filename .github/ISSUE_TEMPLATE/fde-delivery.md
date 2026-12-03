@@ -24,7 +24,7 @@ title: "[FDE] "
 - QA evidence by acceptance criterion:
 - Independent review and reviewed SHA:
 - Required GitHub checks:
-- Formal approval (reviewer and SHA):
+- Formal GitHub approval, if required (reviewer and SHA):
 - Merge status:
 
 ## Release boundary

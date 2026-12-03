@@ -8,3 +8,23 @@ test('item budget',async()=>assert.rejects(collectCatalog(async()=>({items:[{nam
 test('invalid page',async()=>assert.rejects(collectCatalog(async()=>({items:[],nextCursor:42}),id),{code:'INVALID_PAGE'}));
 test('upstream failure propagates without partial return',async()=>assert.rejects(collectCatalog(async c=>{if(c)throw Error('upstream');return {items:[{name:'a'}],nextCursor:'x'};},id),/upstream/));
 test('invalid limits',async()=>assert.rejects(collectCatalog(async()=>({items:[]}),id,{maxPages:0}),RangeError));
+
+test('accepts a complete catalog exactly at both configured limits',async()=>{
+  const seen=[];
+  const result=await collectCatalog(async cursor=>{
+    seen.push(cursor);
+    return cursor===undefined?{items:[{name:'first'}],nextCursor:'next'}:{items:[{name:'second'}]};
+  },id,{maxPages:2,maxItems:2});
+  assert.deepEqual(seen,[undefined,'next']);
+  assert.deepEqual(result.map(id),['first','second']);
+});
+test('rejects an identity repeated on a later page',async()=>{
+  await assert.rejects(collectCatalog(async cursor=>cursor===undefined
+    ?{items:[{name:'same'}],nextCursor:'next'}
+    :{items:[{name:'same'}]},id),{code:'DUPLICATE_ID'});
+});
+test('counts items from prior pages against the item limit',async()=>{
+  await assert.rejects(collectCatalog(async cursor=>cursor===undefined
+    ?{items:[{name:'first'}],nextCursor:'next'}
+    :{items:[{name:'second'}]},id,{maxItems:1}),{code:'ITEM_LIMIT'});
+});
