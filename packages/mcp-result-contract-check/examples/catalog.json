@@ -1,0 +1,18 @@
+{
+  "tools": [
+    {
+      "name": "example_tool",
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    }
+  ]
+}

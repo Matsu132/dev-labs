@@ -102,3 +102,44 @@ test('malformed input and invalid or duplicate options keep exit status 2',t=>{
     assert.match(result.stderr,/Usage:/);
   }
 });
+
+test('saved catalog selects the exact declared output schema and redacts paths',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-catalog-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const catalog=join(dir,'catalog.json'), result=join(dir,'result.json');
+  const schema={type:'object',properties:{sensitiveField:{type:'boolean'}},required:['sensitiveField']};
+  writeFileSync(catalog,JSON.stringify({tools:[{name:'sensitiveTool',outputSchema:schema},{name:'SensitiveTool'}]}));
+  const args=['--from-catalog',catalog,'sensitiveTool',result];
+  writeFileSync(result,JSON.stringify({content:[],structuredContent:{sensitiveField:true}}));
+  assert.equal(run(...args).status,0);
+  assert.equal(run('--fail-on-warning',...args).status,1);
+  writeFileSync(result,JSON.stringify({content:[],structuredContent:{sensitiveField:'sensitiveValue'}}));
+  const invalid=run(...args);
+  assert.equal(invalid.status,1);
+  assert.match(invalid.stdout,/SCHEMA_type/);
+  assert.doesNotMatch(invalid.stdout+invalid.stderr,/sensitive/i);
+  writeFileSync(result,JSON.stringify({content:[],isError:true}));
+  assert.equal(run('--expect-outcome','tool-error',...args).status,0);
+  assert.equal(run('--expect-outcome','success',...args).status,1);
+});
+
+test('malformed catalog selections do not fall back to schema-free checks',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-catalog-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const catalog=join(dir,'catalog.json'), result=join(dir,'result.json');
+  writeFileSync(result,JSON.stringify({content:[],isError:true}));
+  const named={name:'sensitiveTool',outputSchema:{type:'object'}};
+  for(const fixture of [
+    {tools:[named,named]},{tools:[{...named,name:'SensitiveTool'}]},
+    {tools:[{name:named.name}]},{tools:[{...named,outputSchema:null}]},
+    {tools:[{...named,outputSchema:{type:'invalid'}}]},{tools:[null,named]},
+    {result:{tools:[named]}},
+  ]){
+    writeFileSync(catalog,JSON.stringify(fixture));
+    const output=run('--from-catalog',catalog,named.name,result);
+    assert.equal(output.status,2);
+    assert.equal(output.stdout,'');
+    assert.doesNotMatch(output.stderr,/sensitive/i);
+  }
+  assert.equal(run('-',result).status,0);
+});

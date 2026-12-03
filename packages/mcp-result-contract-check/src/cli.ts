@@ -1,9 +1,11 @@
 import {readFileSync} from 'node:fs';
-import {checkResult, type Outcome} from './index.js';
+import {checkCatalogResult, checkResult, type Outcome} from './index.js';
 
-function parseArgs(args: string[]): { schemaPath: string; resultPath: string; failOnWarning: boolean; expectedOutcome?: Outcome } | undefined {
+type Source={kind:'schema'; schemaPath:string}|{kind:'catalog'; catalogPath:string; toolName:string};
+function parseArgs(args: string[]): { source: Source; resultPath: string; failOnWarning: boolean; expectedOutcome?: Outcome } | undefined {
   let failOnWarning = false;
   let expectedOutcome: Outcome | undefined;
+  let source: Source | undefined;
   let index = 0;
   while (index < args.length && args[index]?.startsWith('--')) {
     const flag = args[index++];
@@ -14,27 +16,40 @@ function parseArgs(args: string[]): { schemaPath: string; resultPath: string; fa
       const value = args[index++];
       if (value !== 'success' && value !== 'tool-error') return;
       expectedOutcome = value;
+    } else if (flag === '--from-catalog' && source === undefined) {
+      const catalogPath=args[index++];
+      const toolName=args[index++];
+      if (!catalogPath || !toolName) return;
+      source={kind:'catalog',catalogPath,toolName};
     } else {
       return;
     }
   }
-  const [schemaPath,resultPath,...extra] = args.slice(index);
-  if (!schemaPath || !resultPath || extra.length) return;
-  return {schemaPath,resultPath,failOnWarning,expectedOutcome};
+  if (source === undefined) {
+    const schemaPath=args[index++];
+    if (!schemaPath) return;
+    source={kind:'schema',schemaPath};
+  }
+  const [resultPath,...extra] = args.slice(index);
+  if (!resultPath || extra.length) return;
+  return {source,resultPath,failOnWarning,expectedOutcome};
 }
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: check [--fail-on-warning] [--expect-outcome success|tool-error] <schema.json|-> <result.json>');
+  console.error('Usage: check [--fail-on-warning] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json>');
   process.exitCode=2;
 } else {
-  const {schemaPath,resultPath,failOnWarning,expectedOutcome} = options;
+  const {source,resultPath,failOnWarning,expectedOutcome} = options;
   try {
-    const findings = checkResult(schemaPath === '-' ? undefined : JSON.parse(readFileSync(schemaPath,'utf8')),JSON.parse(readFileSync(resultPath,'utf8')),expectedOutcome);
+    const result:unknown=JSON.parse(readFileSync(resultPath,'utf8'));
+    const findings=source.kind==='catalog'
+      ? checkCatalogResult(JSON.parse(readFileSync(source.catalogPath,'utf8')),source.toolName,result,expectedOutcome)
+      : checkResult(source.schemaPath==='-'?undefined:JSON.parse(readFileSync(source.schemaPath,'utf8')),result,expectedOutcome);
     console.log(JSON.stringify({findings},null,2));
     process.exitCode=findings.some(f=>f.severity === 'error' || (failOnWarning && f.severity === 'warning')) ? 1 : 0;
   } catch {
-    console.error('Invalid arguments or unreadable JSON input');
+    console.error('Invalid arguments, JSON input, or catalog selection');
     process.exitCode=2;
   }
 }

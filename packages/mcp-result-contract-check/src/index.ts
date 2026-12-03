@@ -3,7 +3,34 @@ import { isDeepStrictEqual } from 'node:util';
 export type Finding = { severity: 'error' | 'warning'; code: string; path?: string };
 export type Outcome = 'success' | 'tool-error';
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+function compileSchema(schema: unknown) {
+  if (!record(schema) && typeof schema !== 'boolean') throw new Error('Invalid schema');
+  const validate = new Ajv2020({allErrors:true,strict:true}).compile(schema);
+  if ('$async' in validate && validate.$async === true) throw new Error('Async schemas are not supported');
+  return validate;
+}
+
 export function checkResult(schema: unknown, result: unknown, expectedOutcome?: Outcome): Finding[] {
+  return checkResultWithSchema(schema === undefined ? undefined : () => compileSchema(schema),result,expectedOutcome);
+}
+
+export function checkCatalogResult(catalog: unknown, toolName: string, result: unknown, expectedOutcome?: Outcome): Finding[] {
+  if (!record(catalog) || !Array.isArray(catalog.tools) || !toolName) throw new Error('Invalid catalog');
+  const tools: unknown[] = catalog.tools;
+  let schema: Record<string,unknown> | undefined;
+  for (const tool of tools) {
+    if (!record(tool) || !Object.hasOwn(tool,'name') || typeof tool.name !== 'string' || !tool.name) throw new Error('Invalid catalog tool');
+    if (tool.name !== toolName) continue;
+    if (schema !== undefined || !Object.hasOwn(tool,'outputSchema') || !record(tool.outputSchema)) throw new Error('Invalid catalog selection');
+    schema=tool.outputSchema;
+  }
+  if (schema === undefined) throw new Error('Unmatched catalog selection');
+  // Validate the advertised contract up front, even when this result is a tool error.
+  const validate=compileSchema(schema);
+  return checkResultWithSchema(() => validate,result,expectedOutcome).map(({severity,code})=>({severity,code}));
+}
+
+function checkResultWithSchema(schema: (()=>ReturnType<typeof compileSchema>) | undefined, result: unknown, expectedOutcome?: Outcome): Finding[] {
   const findings: Finding[] = [];
   if (!record(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== 'boolean')) return [{severity:'error',code:'INVALID_RESULT'}];
   if (result.content.some((b: unknown) => !record(b) || typeof b.type !== 'string' || (b.type === 'text' && typeof b.text !== 'string'))) findings.push({severity:'error',code:'INVALID_CONTENT'});
@@ -16,9 +43,7 @@ export function checkResult(schema: unknown, result: unknown, expectedOutcome?: 
   if (schema !== undefined) {
     if (!present) findings.push({severity:'error',code:'MISSING_STRUCTURED_CONTENT'});
     try {
-      if (!record(schema) && typeof schema !== 'boolean') throw new Error('Invalid schema');
-      const validate = new Ajv2020({allErrors:true,strict:true}).compile(schema);
-      if ('$async' in validate && validate.$async === true) throw new Error('Async schemas are not supported');
+      const validate = schema();
       if (present && !validate(result.structuredContent)) for (const e of validate.errors ?? []) findings.push({severity:'error',code:'SCHEMA_'+e.keyword,path:e.instancePath});
     } catch { findings.push({severity:'error',code:'INVALID_OR_UNSUPPORTED_SCHEMA'}); }
   }

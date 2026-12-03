@@ -19,7 +19,7 @@ npm run check -- examples/schema.json examples/result.json
 | --- | --- | --- |
 | `0` | No error findings. There may be warnings. | Read `findings` if your policy also tracks warnings. |
 | `1` | The file could be read, but validation returned at least one error (or a warning with `--fail-on-warning`). A valid JSON document with an invalid result or unsupported schema also exits 1. | Inspect the finding code and, if present, its JSON path. |
-| `2` | Missing CLI arguments, unreadable files, or malformed JSON. | Fix the invocation or repair the fixture before retrying. |
+| `2` | Missing CLI arguments, unreadable files, malformed JSON, or an invalid catalog selection. | Fix the invocation or repair the fixture before retrying. |
 
 Use `--fail-on-warning` before the file arguments when your CI requires the text fallback as well:
 
@@ -44,6 +44,16 @@ npm run check -- - examples/result.json
 ```
 
 This still checks basic result shape and may warn about a missing matching JSON text fallback. The `-` is not a request to read from stdin. Reports omit result values. Not published to npm.
+
+### Check against a saved tool catalog
+
+Use a normalized local `tools/list` object with a top-level `tools` array. Name the tool exactly, including letter case:
+
+```sh
+npm run check -- --expect-outcome success --from-catalog examples/catalog.json example_tool examples/result.json
+```
+
+The CLI requires one matching named declaration with an object `outputSchema` supported by the existing validator. Missing names, duplicate matches, missing or invalid schemas, and raw JSON-RPC or Inspector envelopes are invalid input (exit 2), not schema-free mode. A result failing against a valid selected schema exits 1. As with standalone mode, a valid tool-error result skips the success schema. Catalog mode reports severity and finding codes only to avoid disclosing tool names, field paths, or payloads. Both existing outcome and warning flags work in this mode.
 
 Reference: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 
