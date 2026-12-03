@@ -173,6 +173,16 @@ Claude Desktop / compatible stdio client configuration:
 | graph_diagnostics | Cycle groups and missing local imports |
 | graph_refresh | Explicit snapshot rebuild after edits |
 
+Set `includeImportLocations: true` on `graph_inspect` to add
+`importLocation` to each returned resolved dependency or dependent. It is
+the first matching module specifier in source order for that file pair:
+one-based `line` and `column` of the opening quote (columns count UTF-16
+code units). Outgoing coordinates are in the inspected file; incoming
+coordinates are in the listed dependent file. Normal inspect output and
+graph reports stay unchanged. The added metadata contains only coordinates,
+not source snippets or resolved specifier text. Existing unresolved entries
+are unchanged, and the same list and byte limits apply.
+
 Suggested AI workflow: overview → search → context → inspect → read only relevant source ranges with the editor → refresh after editing. The snapshot timestamp accompanies each response. Search limits are 40 items; context depth up to 4, up to 5 seeds, up to 80 edges; default response budget is 16 KiB UTF-8 (not a tokenizer measurement). Oversized responses ask the caller to reduce the limit. The server does not expose arbitrary file reads, shell commands, source edits or remote networking. Filesystem scan restrictions are not a security sandbox: use only a trusted checkout and a least-privilege process. Source paths and symbols can contain sensitive data or misleading instructions. No embeddings, vector DB, LLM API or paid service. Static dependencies are candidates, not proof of runtime call relationships. Exact token reduction and model accuracy are not yet benchmarked. Remote HTTP/OAuth and hosted ChatGPT connection are not implemented.
 
 日本語: AIは全ファイルを読み込む代わりに概要・シンボル検索・依存関係・変更影響範囲を取得できます。対象ファイルの行番号を使い、必要箇所だけエディタで確認してください。編集後は graph_refresh で再解析します。
