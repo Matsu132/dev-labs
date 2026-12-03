@@ -1,0 +1,6 @@
+{
+  "spans": [
+    {"traceId":"00000000000000000000000000000001","spanId":"0000000000000001","name":"synthetic request","startTimeUnixNano":"100","endTimeUnixNano":"200","attributes":{"correlationId":"sample"}},
+    {"traceId":"00000000000000000000000000000001","spanId":"0000000000000002","parentSpanId":"0000000000000001","name":"synthetic tool","startTimeUnixNano":"100","endTimeUnixNano":"200","mcpToolCall":true,"attributes":{"correlationId":"sample"}}
+  ]
+}
