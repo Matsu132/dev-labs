@@ -130,3 +130,15 @@ test('a normal string continuation does not escape a closing quote on the next l
   assert.deepEqual(JSON.parse(result.stdout).nodes.map(x=>x.id),
     ['external:reported_package','lib.rs','next_file.rs']);
 });
+
+test('backslashes do not escape zero-hash raw string delimiters',async t=>{
+  for(const prefix of ['r','br','cr']){
+    const source=['const S = '+prefix+'"'+String.fromCharCode(92)+'";','mod alpha;',
+      'const T = '+prefix+'"','use inert_package::Item;','";','use seen_package::Item;'].join('\n');
+    const root=await crate(t,{'lib.rs':source,'alpha.rs':''});
+    const result=run(root);
+    assert.equal(result.status,0,result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).nodes.map(x=>x.id),
+      ['alpha.rs','external:seen_package','lib.rs']);
+  }
+});

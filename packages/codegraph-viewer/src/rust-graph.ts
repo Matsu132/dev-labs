@@ -14,7 +14,7 @@ const charLiteral=/^'(?:[^'\\\r\n]|\\(?:[^\r\n]|x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f_]+
 
 function declarations(text:string){
   const items:{kind:'mod'|'use';value:string}[]=[];
-  let comment=0,delimiter='',escaped=false,scope=0,attribute=false,attributeDepth=0;
+  let comment=0,delimiter='',escaped=false,scope=0,attribute=false,attributeDepth=0,rawString=false;
   for(const line of text.split(/\r\n?|\n/u)){
     // A physical newline consumes any trailing escape, not the open delimiter.
     escaped=false;
@@ -28,7 +28,7 @@ function declarations(text:string){
         continue;
       }
       if(delimiter){
-        if(delimiter==='"'&&char==='\\'&&!escaped){escaped=true;continue;}
+        if(!rawString&&delimiter==='"'&&char==='\\'&&!escaped){escaped=true;continue;}
         if(!escaped&&line.startsWith(delimiter,i)){i+=delimiter.length-1;delimiter='';}
         escaped=false;
         continue;
@@ -37,9 +37,9 @@ function declarations(text:string){
       if(pair==='/*'){comment++;i++;visible+=' ';continue;}
       if((char==='r'||char==='b'||char==='c')&&(i===0||!/[A-Za-z0-9_]/u.test(line[i-1]))){
         const raw=/^(?:r|br|cr)#*"/u.test(line.slice(i,i+260))?rawStart.exec(line.slice(i,i+260)):null;
-        if(raw){delimiter='"'+raw[1];i+=raw[0].length-1;visible+='\0';continue;}
+        if(raw){rawString=true;delimiter='"'+raw[1];i+=raw[0].length-1;visible+='\0';continue;}
       }
-      if(char==='"'){delimiter='"';visible+='\0';continue;}
+      if(char==='"'){rawString=false;delimiter='"';visible+='\0';continue;}
       if(char==="'"){
         const literal=charLiteral.exec(line.slice(i,i+32));
         if(literal){i+=literal[0].length-1;visible+='\0';continue;}
