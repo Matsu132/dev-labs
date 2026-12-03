@@ -1,6 +1,7 @@
 import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { collectCatalog, PaginationError } from '../dist/index.js';
 
+const expectedOutcomes = new Set(['SUCCESS', 'CURSOR_CYCLE', 'DUPLICATE_ID', 'PAGE_LIMIT', 'ITEM_LIMIT']);
 const maxFixtureBytes = 1024 * 1024;
 
 function readRecording(path) {
@@ -48,10 +49,28 @@ function parseRecording(input) {
   });
 }
 
+// In assertion mode a guard may stop early. Check the whole recording
+// first so a guard rejection cannot conceal invalid cursor sequencing.
+function validateRecordingChain(pages) {
+  const seen = new Set();
+  let cursor;
+  for (const [pageIndex, page] of pages.entries()) {
+    if (page.requestCursor !== cursor) throw new InvalidRecording('CURSOR_MISMATCH', pageIndex);
+    const next = page.nextCursor;
+    if (next === undefined || seen.has(next)) {
+      if (pageIndex !== pages.length - 1) throw new InvalidRecording('TRAILING_PAGES', pageIndex + 1);
+      return;
+    }
+    seen.add(next);
+    cursor = next;
+  }
+  throw new InvalidRecording('MISSING_PAGE', pages.length);
+}
+
 function parseArgs(args) {
   const limits = {};
   let diagnosticsSeen = false;
-  let path;
+  let path, expected;
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
     if (path !== undefined) throw new InvalidRecording('INVALID_FIXTURE');
@@ -60,6 +79,10 @@ function parseArgs(args) {
     } else if (arg === '--diagnostics') {
       if (diagnosticsSeen) throw new InvalidRecording('INVALID_FIXTURE');
       diagnosticsSeen = true;
+    } else if (arg === '--expect') {
+      const raw = args[++index];
+      if (expected !== undefined || !expectedOutcomes.has(raw)) throw new InvalidRecording('INVALID_FIXTURE');
+      expected = raw;
     } else if (arg === '--max-pages' || arg === '--max-items') {
       const key = arg === '--max-pages' ? 'maxPages' : 'maxItems';
       const raw = args[++index];
@@ -74,7 +97,7 @@ function parseArgs(args) {
     }
   }
   if (!path) throw new InvalidRecording('INVALID_FIXTURE');
-  return { path, limits };
+  return { path, limits, expected };
 }
 
 async function main() {
@@ -82,10 +105,10 @@ async function main() {
   const endOfFlags = args.indexOf('--');
   const diagnostics = (endOfFlags === -1 ? args : args.slice(0, endOfFlags)).includes('--diagnostics');
   const fail = (code, pageIndex) => console.log(JSON.stringify(diagnostics ? { code, pageIndex } : { code }));
-  let pages, limits;
+  let pages, limits, expected;
   try {
     const parsed = parseArgs(args);
-    limits = parsed.limits;
+    ({ limits, expected } = parsed);
     pages = parseRecording(JSON.parse(readRecording(parsed.path)));
   } catch (error) {
     fail('INVALID_FIXTURE', error instanceof InvalidRecording ? error.pageIndex : null);
@@ -95,6 +118,7 @@ async function main() {
 
   let index = 0;
   try {
+    if (expected !== undefined) validateRecordingChain(pages);
     const catalog = await collectCatalog(cursor => {
       const pageIndex = index++;
       const page = pages[pageIndex];
@@ -103,11 +127,22 @@ async function main() {
       return Promise.resolve({ items: page.items, nextCursor: page.nextCursor });
     }, identity => identity, limits);
     if (index !== pages.length) throw new InvalidRecording('TRAILING_PAGES', index);
+    if (expected !== undefined && expected !== 'SUCCESS') {
+      fail('UNEXPECTED_OUTCOME', null);
+      process.exitCode = 1;
+      return;
+    }
     console.log(JSON.stringify({ pages: index, items: catalog.length }));
   } catch (error) {
     if (error instanceof PaginationError) {
       // The collector validates the last fetched page before it requests another.
-      fail(error.code, error.code === 'PAGE_LIMIT' ? index : index - 1);
+      const pageIndex = error.code === 'PAGE_LIMIT' ? index : index - 1;
+      if (expected === error.code) {
+        fail(error.code, pageIndex);
+        process.exitCode = 0;
+        return;
+      }
+      fail(expected === undefined ? error.code : 'UNEXPECTED_OUTCOME', pageIndex);
     } else if (error instanceof InvalidRecording) {
       fail(error.code, error.pageIndex);
     } else {
