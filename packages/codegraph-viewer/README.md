@@ -23,6 +23,22 @@ npm run graph -- --fail-on-cycle ../.. codegraph.json
 
 The CLI still writes the requested HTML or JSON report. With `--fail-on-cycle`, exit status `2` means the graph contains at least one cycle of non-type-only dependencies; type-only cycles do not trigger the check. Exit status `1` means the report could not be generated (for example, the output already exists). Without the flag, detected cycles do not change the exit status. This is static analysis, not a guarantee that the cycle executes at runtime.
 
+To adopt the check in a project with known cycles, save a JSON report from the
+same source root and use it as an explicit baseline:
+
+```sh
+npm run graph -- ../.. codegraph-baseline.json
+npm run graph -- --fail-on-new-cycle codegraph-baseline.json ../.. codegraph-current.json
+```
+
+In baseline mode, exit status `2` means at least one runtime cycle group has
+a different set of relative file paths from every group in the saved report.
+Member order is ignored, and resolved groups do not count as regressions.
+Exit status `1` means the baseline is invalid/unreadable or the report could
+not be generated. The CLI does not rewrite the baseline. Use a separate,
+nonexistent output path; it may end in `.json` or `.html`. The baseline
+mode cannot be combined with `--fail-on-cycle`.
+
 ## Scope and limits
 
 File-level graph: literal imports, re-exports, dynamic imports, require and import-equals; TS/TSX/JS/JSX/MTS/CTS/MJS/CJS. Root tsconfig compilerOptions (including paths) are read without evaluating plugins or following extends. Relative and configured path alias resolution is restricted to scanned files; external packages are omitted. The graph is static, not a runtime call graph. Named declarations and function-valued variables are listed as symbols, not represented as call edges. Cycles are strongly connected components excluding type-only edges; dynamic imports may never execute. CommonJS require detection is syntactic. Monorepo nested configs, project references, nonliteral imports, generated code and symlinks are not followed. Maximum 500 source files, 20 MiB total, 1 MiB/file, 10,000 edges. Unresolved local imports are displayed. Graph reports include source paths and symbol names; do not publish private reports inadvertently.
