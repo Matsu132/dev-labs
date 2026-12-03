@@ -32,6 +32,17 @@ const next = await collectCatalog(async cursor => {
 
 Defaults: 100 pages, 10,000 items. Empty cursors are opaque values. No network, filesystem, credential handling or runtime dependencies in the library itself. The caller must supply transport timeouts, byte limits, schema validation and authorization; the item budget is not a memory-byte limit. This is a developer library, not a remote MCP server. SDK integration example is illustrative, not an integration test.
 
+### SDK v2: one raw page at a time
+
+[SDK v2 list methods aggregate by default](https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2#client-list-methods). If you need each page for guard checks, use the raw request shape instead of passing the high-level `listTools()` result to the guard. The [executable adapter](examples/sdk-v2-adapter.mjs) injects a mock for this request. It omits the first cursor, passes an empty cursor unchanged, and stops as soon as a response omits `nextCursor`.
+
+```sh
+npm run build
+node examples/sdk-v2-adapter.mjs
+```
+
+This is an offline illustration of the request shape, not an SDK integration or transport test.
+
 ## Cancelling a collection
 
 Pass an optional `signal` alongside the page and item limits. Cancellation rejects with the signal's reason without returning any catalog. The collector does not start another page after cancellation and discards a page that finishes after cancellation. To cancel an in-flight request promptly, also wire the same signal into your own page-fetching transport; the collector does not interrupt unrelated promises.
