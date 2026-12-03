@@ -2,11 +2,12 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildGraph,renderHtml} from './index.js';
+import {buildPythonGraph} from './python.js';
 import {GraphQuery,resultEnvelope} from './query.js';
 import {renderMermaid} from './mermaid.js';
 import {checkBoundaries,loadBoundaryRules} from './boundaries.js';
 
-const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --mermaid [source-directory] [output.mmd]\n       codegraph-viewer [--exclude-dir <directory>]... --boundaries <rules.json> [source-directory] [output.json]';
+const usage = 'Usage: codegraph-viewer [--python] [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--python] [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]\n       codegraph-viewer [--python] [--exclude-dir <directory>]... --mermaid [source-directory] [output.mmd]\n       codegraph-viewer [--python] [--exclude-dir <directory>]... --boundaries <rules.json> [source-directory] [output.json]';
 
 function cycleKey(group: string[]): string {
   return JSON.stringify([...group].sort());
@@ -50,6 +51,7 @@ const args=process.argv.slice(2);
 const positional: string[] = [];
 const excludeDirs: string[] = [];
 let flags = true;
+let python = false;
 let failOnCycle = false;
 let mermaid = false;
 let failOnUnresolved = false;
@@ -62,6 +64,7 @@ let depth: number | undefined;
 for (let index = 0; index < args.length; index++) {
   const arg = args[index];
   if (flags && arg === '--') { flags = false; continue; }
+  if (flags && arg === '--python') { python = true; continue; }
   if (flags && arg === '--fail-on-unresolved') { failOnUnresolved = true; continue; }
   if (flags && arg === '--mermaid') { mermaid = true; continue; }
   if (flags && arg === '--fail-on-cycle') { failOnCycle = true; continue; }
@@ -111,11 +114,12 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
 } else {
   try {
     const root = positional[0] ?? '.';
+    const build = python ? buildPythonGraph : buildGraph;
     if (boundaryFile) {
       const output = positional[1];
       if (output !== undefined && !/\.json$/i.test(output)) throw Error('Boundary report output must end in .json');
       const rules = await loadBoundaryRules(boundaryFile).catch(()=>{throw Error('Invalid boundary rules: expected a local JSON file with 1–64 literal from/to directory pairs (64 KiB max)');});
-      const graph = await buildGraph(root,{excludeDirs});
+      const graph = await build(root,{excludeDirs});
       const report = checkBoundaries(graph,rules);
       const result = resultEnvelope(report);
       if (result.isError) throw Error('Boundary report exceeds response budget');
@@ -126,13 +130,13 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
     } else if (mermaid) {
       const output = path.resolve(positional[1] ?? 'codegraph.mmd');
       if (!/\.mmd$/i.test(output)) throw Error('Mermaid output must end in .mmd');
-      const graph = await buildGraph(root,{excludeDirs});
+      const graph = await build(root,{excludeDirs});
       await writeFile(output, renderMermaid(graph), {flag:'wx',mode:0o600});
       console.log('Wrote '+output);
     } else if (seed) {
       const output = positional[1];
       if (output !== undefined && !/\.json$/i.test(output)) throw Error('Dependents output must end in .json');
-      const graph = await buildGraph(root,{excludeDirs});
+      const graph = await build(root,{excludeDirs});
       const result = resultEnvelope(new GraphQuery(graph).runtimeDependents(seed,depth));
       if (result.isError) throw Error('Dependents report exceeds response budget; retry with a lower depth');
       const json = result.content[0].text+'\n';
@@ -142,11 +146,12 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
       const output = path.resolve(positional[1] ?? 'codegraph.html');
       if (!/\.(html|json)$/i.test(output)) throw Error('Output must end in .html or .json');
       const baseline = baselineFile ? await loadCycleBaseline(baselineFile) : undefined;
-      const graph = await buildGraph(root,{excludeDirs});
+      const graph = await build(root,{excludeDirs});
       await writeFile(output, /\.json$/i.test(output) ? JSON.stringify(graph,null,2) : renderHtml(graph), {flag:'wx',mode:0o600});
       console.log('Wrote '+output+' ('+graph.nodes.length+' files, '+graph.edges.length+' edges)');
-      if (failOnUnresolved && graph.unresolved.length) {
-        console.error('Unresolved local imports: '+graph.unresolved.length);
+      const unresolved = python ? graph.unresolved.filter(entry=>!entry.external).length : graph.unresolved.length;
+      if (failOnUnresolved && unresolved) {
+        console.error('Unresolved local imports: '+unresolved);
         process.exitCode = 2;
       }
       if (baseline) {
