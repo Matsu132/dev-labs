@@ -98,6 +98,15 @@ Invalid arguments, unreadable files, invalid JSON, or a non-array/empty
 recording have no known page and report `null`. No paths, cursor values or
 identities are included.
 
+### Assert a replay outcome
+
+```sh
+node bin/replay.mjs --expect SUCCESS examples/recording.json
+node bin/replay.mjs --expect DUPLICATE_ID --diagnostics examples/duplicate-recording.json
+```
+
+`--expect` accepts `SUCCESS`, `CURSOR_CYCLE`, `DUPLICATE_ID`, `PAGE_LIMIT`, or `ITEM_LIMIT` once before the path. A match exits 0 and prints the original result shape (counts for success or the matching guard code for rejection). A different outcome exits 1 with `UNEXPECTED_OUTCOME` and, with diagnostics, the guard's page index or `null` if replay succeeded. Invalid options and malformed, incomplete, or inconsistent recordings always exit 2, even if the replay could trigger the named guard first. Assertion mode checks the whole recording's cursor sequence before running the guard: include all pages through an omitted or repeated continuation, even when checking an early page or item budget. Without `--expect`, previous reporting and exit statuses are unchanged.
+
 ## 日本語
 
 MCP Gatewayなどで tools/list を全ページ取得する際、カーソル循環や重複ツール、取得上限超過を検知します。途中で失敗した場合は不完全なカタログを返しません。上記の手順でビルドし、SDKのlistToolsをアダプターとして渡してください。通信タイムアウトや認可は呼び出し元で管理します。
