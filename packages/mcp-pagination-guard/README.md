@@ -61,7 +61,7 @@ npm run build
 node bin/replay.mjs examples/recording.json
 ```
 
-Use a nonempty JSON array of pages in request order. Each page has an `items` array of nonempty identity strings (such as tool names), an optional `requestCursor`, and an optional `nextCursor`. Omit `requestCursor` on the first page and omit `nextCursor` on the last. Copy the preceding next cursor exactly into each subsequent request cursor, including the empty string. This format deliberately does not contain whole protocol responses. Use trusted, size-bounded fixtures.
+Use a nonempty JSON array of pages in request order. Each page has an `items` array of nonempty identity strings (such as tool names), an optional `requestCursor`, and an optional `nextCursor`. Omit `requestCursor` on the first page and omit `nextCursor` on the last. Copy the preceding next cursor exactly into each subsequent request cursor, including the empty string. This format deliberately does not contain whole protocol responses. Use one regular local UTF-8 file, up to 1 MiB (1,048,576 bytes), including whitespace and multibyte text. The CLI rejects larger files and malformed UTF-8 before parsing JSON. The file ceiling is separate from the page and item limits.
 
 The CLI prints one JSON object. Exit 0 returns page and item counts, exit 1 reports a guard rejection (such as `CURSOR_CYCLE` or `DUPLICATE_ID`), and exit 2 reports invalid input (such as `MISSING_PAGE`, `CURSOR_MISMATCH`, `TRAILING_PAGES`, or `INVALID_FIXTURE`). Reports never include cursor values, identities, or local paths. No connections are made.
 
