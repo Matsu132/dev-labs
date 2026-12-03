@@ -1,0 +1,13 @@
+{
+  "name":"invalid-synthetic",
+  "version":"1.0.0",
+  "description":"Static fixture",
+  "author":{},
+  "server":{
+    "type":"unknown",
+    "entry_point":"../synthetic-file",
+    "mcp_config":{"command":"inert-fixture-marker","env":{"FIXTURE_LABEL":"${user_config.MARKER_UNDECLARED}"}}
+  },
+  "user_config":{"api_key":{"type":"unrecognized","title":"Example","description":"Synthetic","default":"PRIVATE-SYNTHETIC-DEFAULT"}},
+  "tools":[{"description":"Synthetic"}, {"name":"sample"}]
+}
