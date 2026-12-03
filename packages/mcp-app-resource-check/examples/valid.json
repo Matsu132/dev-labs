@@ -1,0 +1,10 @@
+{
+  "tools": [{"name":"fixture","_meta":{"ui":{"resourceUri":"ui://synthetic/view"}}}],
+  "resources": [{"uri":"ui://synthetic/view","mimeType":"text/html;profile=mcp-app"}],
+  "contents": [{
+    "uri":"ui://synthetic/view",
+    "mimeType":"text/html;profile=mcp-app",
+    "text":"Synthetic marker only; not HTML, never inspected",
+    "_meta":{"ui":{"csp":{"resourceDomains":["https://static.example.invalid","https://*.assets.example.invalid"]}}}
+  }]
+}
