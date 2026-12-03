@@ -1,0 +1,14 @@
+{
+  "label": "gamma",
+  "tools": [
+    {
+      "server": "server-one",
+      "name": "FETCH_RECORD"
+    },
+    {
+      "server": "server-one",
+      "name": "version_c",
+      "description": " \tSYNTHETIC   PHRASE \n"
+    }
+  ]
+}
