@@ -26,6 +26,9 @@ The indexes are zero-based: `sample` points into `samples` and `routes` points i
 | `UNEXPECTED_SAMPLE_ROUTE` | A unique route matched, but not the expected one. | Compare `expectedRoute` and `actualRoute` (indexes into `templates`). |
 | `STATIC_RESOURCE_PRECEDES_TEMPLATE` | An exact static resource also matches one or more templates. | Review the static resource and listed template indexes. |
 | `SAMPLE_MATCHES_STATIC_RESOURCE` | A sample asserted a template but selects a static resource. | Use an unclaimed URI to exercise that template. |
+| `UNEXPECTED_STATIC_RESOURCE` | A sample matched a different fixed URI than the asserted static resource. | Compare `expectedStaticResource` and `staticResource`. |
+| `EXPECTED_STATIC_RESOURCE_MATCHED_TEMPLATE` | No exact fixed URI matched, but one or more templates did. | Compare the asserted fixed index and listed template indexes. |
+| `EXPECTED_STATIC_RESOURCE_UNMATCHED` | A fixed URI was asserted but nothing matched the sample. | Check the sample against the asserted static resource. |
 | `INVALID_FIXTURE` | The input shape, a URI, or a budget is unsupported. | Check the supported URI subset and fixture limits before changing routes. |
 
 [The bundled fixture](examples/routes.json) has a sample for the first template only. In a template-only fixture without coverage enabled, a clean check does not mean every template had a sample.
@@ -43,6 +46,15 @@ A string sample matching a static resource is valid, but never counts toward
 template coverage. If the sample has an `expectedRoute`, this is instead
 `SAMPLE_MATCHES_STATIC_RESOURCE`, with the sample, expected template, and
 static resource indexes. The checker does not read the resource.
+
+An object sample can instead assert `expectedStaticResource`, a zero-based
+index into `staticResources`, for example
+`{"uri":"app://host/status","expectedStaticResource":0}`. Use exactly one
+assertion per object: `expectedRoute` and `expectedStaticResource` cannot
+be combined. A wrong fixed target, template fallback (including ambiguous
+matches), and no match produce distinct findings containing only indexes and
+the code. A failed fixed-resource assertion does not count toward template
+coverage. The comparison mode still uses shared string samples.
 
 ### Optional sample coverage
 

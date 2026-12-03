@@ -141,3 +141,52 @@ test('comparison rejects malformed definitions and samples without partial findi
     assert.deepEqual(run(t,fixture,['--compare']),{status:2,report:{findings:[{code:'INVALID_FIXTURE'}]}});
   }
 });
+
+test('a fixed assertion accepts the exact static index alongside existing sample types',t=>{
+  const staticResources=['app://host/status','app://host/hours'];
+  const samples=[{uri:'app://host/hours',expectedStaticResource:1},
+    {uri:'app://host/users/42',expectedRoute:0},'app://host/jobs/7'];
+  assert.deepEqual(run(t,{templates,staticResources,samples,requireCoverage:true}),{
+    status:0,report:{findings:[]},
+  });
+});
+
+test('fixed assertions distinguish wrong fixed targets, template fallback, and no match',t=>{
+  const staticResources=['app://host/status','app://host/hours'];
+  const samples=['app://host/hours','app://host/users/42','app://host/absent']
+    .map(uri=>({uri,expectedStaticResource:0}));
+  assert.deepEqual(run(t,{templates:[templates[0]],staticResources,samples,requireCoverage:true}),{
+    status:1,report:{findings:[
+      {code:'UNEXPECTED_STATIC_RESOURCE',sample:0,expectedStaticResource:0,staticResource:1},
+      {code:'EXPECTED_STATIC_RESOURCE_MATCHED_TEMPLATE',sample:1,expectedStaticResource:0,routes:[0]},
+      {code:'EXPECTED_STATIC_RESOURCE_UNMATCHED',sample:2,expectedStaticResource:0,routes:[]},
+      {code:'UNCOVERED_TEMPLATE',routes:[0]},
+    ]},
+  });
+});
+
+test('static assertions include all ambiguous fallback indexes without counting coverage',t=>{
+  const staticResources=['app://host/status'];
+  const samples=[{uri:'app://host/users/me',expectedStaticResource:0}];
+  assert.deepEqual(run(t,{templates:[templates[0],'app://host/users/me'],staticResources,samples}),{
+    status:1,report:{findings:[
+      {code:'OVERLAPPING_TEMPLATES',routes:[0,1]},
+      {code:'EXPECTED_STATIC_RESOURCE_MATCHED_TEMPLATE',sample:0,expectedStaticResource:0,routes:[0,1]},
+    ]},
+  });
+});
+
+test('fixed assertions reject invalid indexes and dual assertions',t=>{
+  const uri='app://host/status';
+  for(const sample of [
+    ...[undefined,-1,0.5,1,'0',null].map(expectedStaticResource=>({uri,expectedStaticResource})),
+    {uri,expectedRoute:0,expectedStaticResource:0},
+  ]){
+    assert.deepEqual(run(t,{templates,staticResources:[uri],samples:[sample]}),{
+      status:2,report:{findings:[{code:'INVALID_FIXTURE'}]},
+    });
+  }
+  assert.deepEqual(run(t,{templates,samples:[{uri,expectedStaticResource:0}]}),{
+    status:2,report:{findings:[{code:'INVALID_FIXTURE'}]},
+  });
+});
