@@ -111,6 +111,10 @@ node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --forma
 
 When a prompt declares `arguments`, Catalog Lint expects an array of objects with nonblank names, optional string descriptions, and optional Boolean `required` flags. Exact duplicate argument names are reported at later positions within the same prompt. Omitting `arguments` or giving an empty array is valid. The linter does not retrieve or run prompts.
 
+### Optional resource metadata
+
+Static resource `size` is an optional byte count. When supplied, it must be a nonnegative JavaScript safe integer, including zero. Static resources and templates may also declare `mimeType`; the linter checks [media type name syntax](https://www.rfc-editor.org/rfc/rfc6838#section-4.2) in `type/subtype` form, with optional token or quoted parameters. It does not look up registrations, compare declared sizes with actual bytes, validate parameter semantics, or fetch resources. The reports identify locations without including resource metadata values.
+
 ## 日本語の導入
 
 MCPの `tools/list` などのJSONスナップショットを静的検査する開発用ツールです。ツール名の重複、入力・出力スキーマの基本的な形式、Resource URIの欠落を確認します。MCPサーバーには接続せず、ツールも実行しません。`npm ci && npm test --workspace=mcp-catalog-lint` で検証できます。

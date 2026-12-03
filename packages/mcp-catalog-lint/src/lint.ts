@@ -34,6 +34,13 @@ function lintPromptArguments(value: unknown, path: string, add: (code: string, p
 }
 
 export type CatalogLintOptions = { portableToolNames?: boolean };
+// A bounded type/subtype token plus optional token or quoted-string parameters.
+const mediaName = '[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}';
+const token = "[A-Za-z0-9!#$%&'*+.^_\x60|~\\-]+";
+const quoted = '"(?:[\\t\\x20-\\x21\\x23-\\x5B\\x5D-\\x7E]|\\\\[\\t\\x20-\\x7E])*"';
+const mediaType = new RegExp('^' + mediaName + '/' + mediaName +
+  '(?:[ \\t]*;[ \\t]*' + token + '=(?:' + token + '|' + quoted + '))*[ \\t]*(?![\\s\\S])');
+
 export function lintCatalog(
   value: unknown,
   profile: OutputSchemaProfile = 'legacy',
@@ -63,6 +70,16 @@ export function lintCatalog(
       }
       if (group === 'prompts' && Object.hasOwn(item,'arguments')) {
         lintPromptArguments(item.arguments,`${path}.arguments`,add);
+      }
+      if ((group === 'resources' || group === 'resourceTemplates') && Object.hasOwn(item,'mimeType')) {
+        if (typeof item.mimeType !== 'string' || !mediaType.test(item.mimeType)) {
+          add('RESOURCE_MIME_TYPE',`${path}.mimeType`,'Expected a media type in type/subtype form');
+        }
+      }
+      if (group === 'resources' && Object.hasOwn(item,'size')) {
+        if (typeof item.size !== 'number' || !Number.isSafeInteger(item.size) || item.size < 0) {
+          add('RESOURCE_SIZE',`${path}.size`,'Expected a nonnegative safe integer byte size');
+        }
       }
       if (group === 'resourceTemplates') {
         if (typeof item.uriTemplate !== 'string' || !item.uriTemplate.trim()) {
