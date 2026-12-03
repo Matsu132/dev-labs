@@ -89,3 +89,61 @@ export function checkSubscriptionTrace(input:unknown, checkEvents=false):TraceFi
  if(!acknowledged)findings.push({code:'MISSING_ACKNOWLEDGMENT',row:null});
  return findings;
 }
+
+const subscriptionIdKey='io.modelcontextprotocol/subscriptionId';
+const wireEventTypes=new Map<string,CoreEvent|'resourceUpdated'>([
+ ['notifications/tools/list_changed','toolsListChanged'],
+ ['notifications/prompts/list_changed','promptsListChanged'],
+ ['notifications/resources/list_changed','resourcesListChanged'],
+ ['notifications/resources/updated','resourceUpdated'],
+]);
+
+/** Check a saved, already isolated request and its ordered notification objects. */
+export function checkSavedSubscriptionNotifications(input:unknown):TraceFinding[] {
+ if(!record(input)||!record(input.request)||!Array.isArray(input.notifications)){
+  return [{code:'INVALID_TRACE',row:null}];
+ }
+ const {request}=input;
+ if(request.jsonrpc!=='2.0'||request.method!=='subscriptions/listen'||!requestId(request.id)||
+    !record(request.params)||Object.hasOwn(request,'result')||Object.hasOwn(request,'error')){
+  return [{code:'INVALID_TRACE',row:null}];
+ }
+ const requested=request.params.notifications;
+ if(!readFilter(requested))return [{code:'INVALID_EVENT_FILTERS',row:null}];
+
+ const notifications:unknown[]=input.notifications;
+ const rows:Record<string,unknown>[]=[];
+ const malformed:TraceFinding[]=[];
+ let honored:unknown;
+ for(const [row,frame] of notifications.entries()){
+  if(!record(frame)||frame.jsonrpc!=='2.0'||typeof frame.method!=='string'||!record(frame.params)||
+     ['id','result','error'].some(key=>Object.hasOwn(frame,key))){
+   malformed.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  const meta=frame.params._meta;
+  if(meta!==undefined&&!record(meta)){
+   malformed.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  const correlation=meta&&Object.hasOwn(meta,subscriptionIdKey)?{subscriptionId:meta[subscriptionIdKey]}:{};
+  if(frame.method==='notifications/subscriptions/acknowledged'){
+   if(!readFilter(frame.params.notifications)){
+    malformed.push({code:'INVALID_EVENT_FILTERS',row});
+    continue;
+   }
+   if(honored===undefined)honored=frame.params.notifications;
+   rows.push({kind:'acknowledgment',...correlation});
+   continue;
+  }
+  const eventType=wireEventTypes.get(frame.method);
+  if(eventType===undefined){
+   malformed.push({code:'UNSUPPORTED_EVENT_TYPE',row});
+   continue;
+  }
+  rows.push({kind:'event',eventType,...correlation,...(eventType==='resourceUpdated'?{uri:frame.params.uri}:{})});
+ }
+ // A structurally invalid capture cannot be safely normalized or reindexed.
+ if(malformed.length)return malformed;
+ return checkSubscriptionTrace({requestId:request.id,requested,honored:honored??{},rows},true);
+}
