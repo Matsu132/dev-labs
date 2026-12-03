@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "local": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "/synthetic/server.mjs"
+      ]
+    },
+    "remote": {
+      "type": "http",
+      "url": "https://service.invalid/mcp"
+    }
+  }
+}
