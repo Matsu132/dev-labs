@@ -42,3 +42,38 @@ test('the default one-file invocation preserves its JSON format',t=>{
   assert.deepEqual(JSON.parse(result.stdout),{findings:[changed]});
   assert.equal(run(file,file).status,2);
 });
+
+test('repeat evidence is an opt-in exit policy in both single and batch modes',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-repeat-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [missing,observed,unrelated,broken]=['missing.json','observed.json','unrelated.json','broken.json'].map(name=>join(dir,name));
+  const claimsIdempotent={annotations:{readOnlyHint:false,idempotentHint:true},before:{},after:{synthetic:'redacted-fixture-value'}};
+  writeFileSync(missing,JSON.stringify(claimsIdempotent));
+  writeFileSync(observed,JSON.stringify({...claimsIdempotent,afterRepeat:claimsIdempotent.after}));
+  writeFileSync(unrelated,JSON.stringify({annotations:{},before:{},after:{}}));
+  writeFileSync(broken,'{');
+  const flag='--require-repeat-evidence';
+  const ordinary=run(missing);
+  const strict=run(flag,missing);
+  assert.equal(ordinary.status,0);
+  assert.equal(strict.status,1);
+  assert.equal(strict.stdout,ordinary.stdout);
+  assert.deepEqual(JSON.parse(strict.stdout),{findings:[{severity:'warning',code:'REPEAT_NOT_OBSERVED'}]});
+  assert.equal(run(flag,observed).status,0);
+  const other=run(flag,unrelated);
+  assert.equal(other.status,0);
+  assert.match(other.stdout,/READ_ONLY_UNSPECIFIED/);
+  const ordinaryBatch=run('--batch',observed,missing,unrelated);
+  const strictBatch=run(flag,'--batch',observed,missing,unrelated);
+  assert.equal(ordinaryBatch.status,0);
+  assert.equal(strictBatch.status,1);
+  assert.equal(ordinaryBatch.stdout,strictBatch.stdout);
+  const invalidBatch=run(flag,'--batch',missing,broken,observed);
+  assert.equal(invalidBatch.status,2);
+  assert.deepEqual(JSON.parse(invalidBatch.stdout),{results:[
+    {index:0,findings:[{severity:'warning',code:'REPEAT_NOT_OBSERVED'}]},
+    {index:1,findings:[invalid]},
+    {index:2,findings:[]},
+  ]});
+  assert.doesNotMatch(invalidBatch.stdout,/redacted-fixture-value/);
+});
