@@ -1,0 +1,1 @@
+{"templates":["app://host/users/{id}","app://host/jobs/{id}"],"samples":["app://host/users/42"]}

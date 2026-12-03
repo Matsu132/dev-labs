@@ -4,6 +4,14 @@ A zero-runtime-dependency TypeScript helper for pinning approved MCP tool declar
 
 With Node.js 26 or newer, run `npm ci && npm test --workspace=mcp-tool-pin` from the repository root, then run `node packages/mcp-tool-pin/examples/check.mjs`. The workspace builds with TypeScript 7. ESLint uses the root TypeScript 6 dependency required by `typescript-eslint`. Use pinTool(serverId, tool) only after independent review; persist the returned pin in trusted configuration. Use matchesPin before invocation. Any changed field requires review. Inputs must be parsed JSON values; arrays retain order. The server identity must be assigned by the trusted caller, not supplied by the remote peer. This is not authentication, authorization, or proof of actual behavior; a server can change behavior without changing its declaration. Do not automatically approve new pins. No network calls.
 
+## Update an existing pin
+
+1. Keep the previously approved declaration alongside its pin in trusted storage. A pin stores the server ID, tool name, and digest, not the declaration needed to review a diff.
+2. When `matchesPin` returns false, keep the existing approval in place and do not use the changed declaration. Confirm that the caller-supplied server ID is the intended one, then compare the candidate and previously approved JSON. Invalid tool identity throws instead of returning false; treat that as a rejected check as well.
+3. If independent review accepts the change, call `pinTool` with the same trusted ID and the approved declaration, and replace the stored declaration and pin together. Confirm the approved pair now matches.
+
+Reordered object keys do not affect the digest. Array order is significant, so an array reorder can require review even if it seems harmless. A matching pin only confirms declaration identity, not actual behavior or server authentication.
+
 References: https://github.com/modelcontextprotocol/typescript-sdk/issues/2777 and https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/servers/tools.md
 
 ## 日本語
