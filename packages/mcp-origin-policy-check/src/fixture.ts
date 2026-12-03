@@ -12,8 +12,10 @@ const keys = (v: Record<string, unknown>, allowed: readonly string[]) =>
 const list = (v: unknown, entry: (value: unknown) => value is string): v is string[] =>
   Array.isArray(v) && v.length <= 128 && v.every(entry);
 
+type Finding = { code: 'UNEXPECTED_DECISION' | 'UNEXPECTED_DENIAL_REASON'; index: number };
+
 type Result = { exit: 2; report: { code: 'INVALID_FIXTURE'; index?: number } } |
-  { exit: 0 | 1; report: { findings: { code: 'UNEXPECTED_DECISION'; index: number }[] } };
+  { exit: 0 | 1; report: { findings: Finding[] } };
 
 const invalid = (index?: number): Result =>
   ({ exit: 2, report: index === undefined ? { code: 'INVALID_FIXTURE' } : { code: 'INVALID_FIXTURE', index } });
@@ -26,18 +28,24 @@ export function runFixture(input: unknown): Result {
       !Array.isArray(cases) || cases.length < 1 || cases.length > 128) return invalid();
 
   const allowlist = { hosts: policy.hosts, origins: policy.origins };
-  const findings: { code: 'UNEXPECTED_DECISION'; index: number }[] = [];
+  const findings: Finding[] = [];
   try {
     for (let index = 0; index < cases.length; index++) {
       const entry: unknown = cases[index];
-      if (!record(entry) || !keys(entry, ['host', 'origin', 'expected']) ||
+      if (!record(entry) || !keys(entry, ['host', 'origin', 'expected', 'expectedReason']) ||
           ('host' in entry && !host(entry.host)) || ('origin' in entry && !origin(entry.origin)) ||
-          (entry.expected !== 'allow' && entry.expected !== 'deny')) return invalid(index);
+          (entry.expected !== 'allow' && entry.expected !== 'deny') ||
+          ('expectedReason' in entry && (entry.expected !== 'deny' ||
+            (entry.expectedReason !== 'host' && entry.expectedReason !== 'origin')))) return invalid(index);
       const decision = evaluate(allowlist, {
         host: typeof entry.host === 'string' ? entry.host : undefined,
         origin: typeof entry.origin === 'string' ? entry.origin : undefined,
       });
-      if (decision.allowed !== (entry.expected === 'allow')) findings.push({ code: 'UNEXPECTED_DECISION', index });
+      if (decision.allowed !== (entry.expected === 'allow')) {
+        findings.push({ code: 'UNEXPECTED_DECISION', index });
+      } else if (!decision.allowed && 'expectedReason' in entry && entry.expectedReason !== decision.reason) {
+        findings.push({ code: 'UNEXPECTED_DENIAL_REASON', index });
+      }
     }
   } catch {
     // The evaluator rejects malformed allowlists, including noncanonical origins.
