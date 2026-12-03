@@ -1,0 +1,48 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Synthetic",
+    "version": "1"
+  },
+  "paths": {
+    "/items/{sample_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/sample"
+        }
+      ],
+      "get": {
+        "operationId": "get_sample",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/inventory": {
+      "get": {
+        "operationId": "list_inventory",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "sample": {
+        "name": "sample_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
