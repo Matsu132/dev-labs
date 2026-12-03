@@ -1,0 +1,24 @@
+{
+  "tools": [
+    {
+      "name": "sample.lookup",
+      "description": "Looks up a label in a synthetic table.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "A sample label."
+          }
+        }
+      }
+    },
+    {
+      "name": "sample.other",
+      "description": "Counts synthetic records for a report.",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
