@@ -1,0 +1,8 @@
+{
+  "SyntheticUnknownEvent": [],
+  "PreToolUse": [
+    {"matcher":"[","hooks":[{"type":"command","timeout":0},{"type":"unknown"},{}]},
+    {"matcher":"Read","hooks":[{"type":"command","command":"INERT_SYNTHETIC_PLACEHOLDER"}]},
+    {"matcher":"Read","hooks":[{"command":"INERT_SYNTHETIC_PLACEHOLDER","type":"command"}]}
+  ]
+}
