@@ -30,3 +30,12 @@ test('codes do not expose instruction or interpreter text',()=>{
 });
 test('unknown interpreter does not claim host binding',()=>assert.equal(run(base+'---\n','#!/bin/inert-example\n')[1].classification,'unknown'));
 test('oversized first line returns fixed error',()=>assert.deepEqual(run(base+'---\n','x'.repeat(1025)),[2,{code:'INVALID_SKILL_INPUT'}]));
+
+test('metadata values are checked like body text without leaking matched words',()=>{
+ const skill = base+'description: '+ '\${CLAUDE_PLUGIN_ROOT}'+' contains an inert PreToolUse label.\n# /config\nmetadata: |\n  /permissions\n---\nNeutral body.';
+ assert.deepEqual(run(skill,'#!/bin/sh\n'),[1,{classification:'host-specific',findings:[
+   {code:'HOST_VARIABLE',classification:'host-specific',line:3},
+   {code:'HOST_HOOK',classification:'host-specific',line:3},
+   {code:'HOST_COMMAND',classification:'host-specific',line:6},
+ ]}]);
+});

@@ -30,16 +30,20 @@ function scan(root) {
   const end = lines.indexOf('---',1);
   if (lines[0] !== '---' || end < 0) throw Error();
   const findings = [];
+  const scanSignals = (text, line) => {
+    for (const [code,pattern] of classifier) {
+      if (pattern.test(text)) findings.push({code,classification:'host-specific',line});
+    }
+  };
   for (let i=1;i<end;i++) {
     if (/^(?:allowed-tools|'allowed-tools'|"allowed-tools")\s*:/.test(lines[i])) {
       findings.push({code:'HOST_EXTENSION',classification:'host-specific',field:'allowed-tools',line:i+1});
     }
+    if (/^\s*#/.test(lines[i])) continue;
+    const field = lines[i].match(/^[ \t]*(?:[\w.-]+|'[^']+'|"[^"]+")[ \t]*:[ \t]*(.*)$/);
+    scanSignals(field ? field[1] : lines[i], i+1);
   }
-  for(let i=end+1;i<lines.length;i++) {
-    for (const [code,pattern] of classifier) {
-      if (pattern.test(lines[i])) findings.push({code,classification:'host-specific',line:i+1});
-    }
-  }
+  for(let i=end+1;i<lines.length;i++) scanSignals(lines[i], i+1);
   let visits = 0;
   const stack = [''];
   while(stack.length) {
