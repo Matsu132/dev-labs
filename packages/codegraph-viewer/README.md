@@ -188,3 +188,23 @@ Suggested AI workflow: overview → search → context → inspect → read only
 日本語: AIは全ファイルを読み込む代わりに概要・シンボル検索・依存関係・変更影響範囲を取得できます。対象ファイルの行番号を使い、必要箇所だけエディタで確認してください。編集後は graph_refresh で再解析します。
 
 MCP SDK: https://ts.sdk.modelcontextprotocol.io/index.html
+
+## Explain one runtime dependency cycle
+
+After building, give the separate offline command one exact, slash-separated
+file path relative to the scan root:
+
+```sh
+node dist/cycle.js ../.. packages/example/src/index.ts
+```
+
+It prints one JSON object with `file` and `cycle`. If the file participates
+in a runtime cycle, `cycle` is one shortest closed chain whose first and last
+paths are the selected file. Equal-length alternatives are resolved
+lexicographically. The arrow direction is importer → imported; only existing
+non-type-only resolved edges are used. An acyclic file returns `cycle: null`.
+No source contents are included.
+
+Unknown files, a chain above 128 hops, and reports above 16 KiB fail with exit
+1 and no JSON. Success exits 0, whether or not a cycle exists. This is not a
+CI gate; existing cycle baselines and graph modes are unchanged.
