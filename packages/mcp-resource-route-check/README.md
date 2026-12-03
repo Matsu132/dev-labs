@@ -14,6 +14,19 @@ npm run check -- examples/routes.json
 ```
 Exit codes: 0 clean, 1 overlap or sample mismatch, 2 invalid/unsupported fixture. Limits: 200 templates, 1000 samples, 2048 characters per URI. No runtime dependencies.
 
+## Interpret a check report
+
+The indexes are zero-based: `sample` points into `samples` and `routes` points into `templates` in the same fixture. Keep the fixture next to the report so reviewers can locate an entry without putting actual URIs into CI comments.
+
+| Code | Meaning | Next step |
+| --- | --- | --- |
+| `OVERLAPPING_TEMPLATES` | Two templates can match the same resource, even if no sample does. | Check both template indexes and make their literal segments distinct. |
+| `AMBIGUOUS_SAMPLE` | The sample matches more than one template. | Review the listed templates; changing route order does not resolve the overlap. |
+| `UNMATCHED_SAMPLE` | No template matches the sample. | Check the sample against the intended template, including scheme, host, and segment count. |
+| `INVALID_FIXTURE` | The input shape, a URI, or a budget is unsupported. | Check the supported URI subset and fixture limits before changing routes. |
+
+[The bundled fixture](examples/routes.json) has a sample for the first template only. A clean check means every supplied sample matched exactly one template and there was no template overlap; it does not mean every template had a sample.
+
 References:
 - https://github.com/modelcontextprotocol/typescript-sdk/blob/main/packages/server/src/server/mcp.ts
 - https://github.com/modelcontextprotocol/typescript-sdk/issues/677
