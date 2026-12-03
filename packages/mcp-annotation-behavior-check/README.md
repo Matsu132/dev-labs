@@ -25,6 +25,15 @@ npm run check -- --require-repeat-evidence --batch fixtures/write.json fixtures/
 
 Checking an observed repeat is not proof of idempotency or safety. The checker never invokes the tool.
 
+### Require a read-only declaration in CI
+
+Use `--require-readonly-declaration` to exit 1 when the fixture omits `readOnlyHint` (`READ_ONLY_UNSPECIFIED`). Both Boolean values count as declarations. This changes only exit status; it does not change the findings, verify a hint's truth, or authorize a call. It works with the repeat-evidence option in either order, before the fixture path or `--batch`. Invalid input still exits 2.
+
+```sh
+npm run check -- --require-readonly-declaration examples/additive.json
+npm run check -- --require-readonly-declaration --require-repeat-evidence --batch fixtures/write.json fixtures/additive.json
+```
+
 ### Batch checks
 
 ```sh

@@ -22,15 +22,28 @@ function readFixture(path:string):Finding[] {
   }
 }
 const args=process.argv.slice(2);
-const requireRepeatEvidence=args[0]==='--require-repeat-evidence';
-if(requireRepeatEvidence)args.shift();
+const policyCodes=new Map([
+  ['--require-repeat-evidence','REPEAT_NOT_OBSERVED'],
+  ['--require-readonly-declaration','READ_ONLY_UNSPECIFIED'],
+]);
+const enforcedCodes=new Set<string>();
+let duplicatePolicy=false;
+for(let code=policyCodes.get(args[0]);code!==undefined;code=policyCodes.get(args[0])){
+  if(enforcedCodes.has(code))duplicatePolicy=true;
+  enforcedCodes.add(code);
+  args.shift();
+}
+const usage='Usage: check [--require-repeat-evidence] [--require-readonly-declaration]';
 const status=(findings:Finding[])=>findings.some(f=>f.code==='INVALID_FIXTURE')?2:findings.some(f=>
-  f.severity==='error'||(requireRepeatEvidence&&f.code==='REPEAT_NOT_OBSERVED')
+  f.severity==='error'||enforcedCodes.has(f.code)
 )?1:0;
-if(args[0]==='--batch'){
+if(duplicatePolicy){
+  console.error(usage+' [--batch] <fixture.json> [...]');
+  process.exitCode=2;
+}else if(args[0]==='--batch'){
   const paths=args.slice(1);
   if(paths.length<2){
-    console.error('Usage: check [--require-repeat-evidence] --batch <fixture.json> <fixture.json> [...]');
+    console.error(usage+' --batch <fixture.json> <fixture.json> [...]');
     process.exitCode=2;
   }else if(paths.length>maxBatchFiles){
     console.error('INVALID_BATCH_COUNT');
@@ -54,7 +67,7 @@ if(args[0]==='--batch'){
     console.log(JSON.stringify({findings},null,2));
     process.exitCode=status(findings);
   } catch (error) {
-    console.error(error instanceof FixtureTooLarge?'INVALID_FIXTURE':'Usage: check [--require-repeat-evidence] <fixture.json> (valid JSON required)');
+    console.error(error instanceof FixtureTooLarge?'INVALID_FIXTURE':usage+' <fixture.json> (valid JSON required)');
     process.exitCode=2;
   }
 }
