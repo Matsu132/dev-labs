@@ -84,6 +84,12 @@ node packages/mcp-catalog-lint/dist/cli.js --output-schema-profile 2026-07-28 ca
 
 The library accepts `lintCatalog(catalog, '2026-07-28')`; the local MCP tool accepts an optional `outputSchemaProfile` argument of the same value. The newer mode allows Boolean or object JSON Schemas, including schemas for array/scalar outputs, without evaluating any schema or resolving references. It does not change input schema rules, catalog input formats, or report shape.
 
+### Icon metadata shape
+
+Use `--check-icons` to validate optional [MCP icon metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#icons) in tools, prompts, static resources and templates. The checks cover array and object shape, nonblank `src`, `theme` of `light` or `dark`, and sizes of `any` or positive dimensions such as `48x48`. Default linting is unchanged. In the library pass `{checkIcons: true}` as the third argument; the local MCP tool accepts a `checkIcons` Boolean.
+
+This is not a safety or rendering check: it does not resolve, request or decode sources, verify MIME type, or validate image contents. Findings do not contain icon contents or source values.
+
 ### Tool name portability
 
 Use `--portable-tool-names` to enforce the [MCP tool-name recommendations](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#tool-names) as lint findings. A portable tool name is 1–128 ASCII characters: letters, digits, underscore, hyphen, or dot. The check uses the original, case-sensitive name and never trims, rewrites, or prefixes it. Unsupported characters receive a character finding before the ASCII length check.
