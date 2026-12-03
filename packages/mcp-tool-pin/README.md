@@ -10,6 +10,8 @@ With Node.js 26 or newer, run `npm ci && npm test --workspace=mcp-tool-pin` from
 2. When `matchesPin` returns false, keep the existing approval in place and do not use the changed declaration. Confirm that the caller-supplied server ID is the intended one, then compare the candidate and previously approved JSON. Invalid tool identity throws instead of returning false; treat that as a rejected check as well.
 3. If independent review accepts the change, call `pinTool` with the same trusted ID and the approved declaration, and replace the stored declaration and pin together. Confirm the approved pair now matches.
 
+For shared logs, use `explainPinChange(pin, approvedDeclaration, candidateDeclaration)` after checking the caller's server identity. It first verifies the approved declaration against the trusted pin. Its status is `match`, `baseline_mismatch`, `invalid_candidate`, or `changed`. Only `changed` includes categories, in fixed order: `tool_identity`, `description`, `input_schema`, `output_schema`, `annotations`, `other`. The report never contains declaration values, field names from the declaration, server IDs, or digests. It is review guidance only and does not approve a change.
+
 Reordered object keys do not affect the digest. Array order is significant, so an array reorder can require review even if it seems harmless. A matching pin only confirms declaration identity, not actual behavior or server authentication.
 
 References: https://github.com/modelcontextprotocol/typescript-sdk/issues/2777 and https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/servers/tools.md
