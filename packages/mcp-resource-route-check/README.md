@@ -20,3 +20,7 @@ References:
 - https://github.com/modelcontextprotocol/inspector/blob/main/core/mcp/uriTemplate.ts
 
 Development dependencies use permissive MIT/Apache-2.0 licenses. No npm publication.
+
+## Compiler and lint versions
+
+`npm run build` and `npm run typecheck` use TypeScript 7 through the `typescript-build` npm alias. The regular `typescript` dependency stays on the 6.0 line only for the `typescript-eslint` parser, which does not support 7 yet. The split avoids overriding the parser's peer requirements. Use the npm scripts rather than invoking an unqualified `tsc`.
