@@ -249,3 +249,57 @@ test('redaction combines with schema-free outcome and warning policies',t=>{
   writeFileSync(result,'{');
   assert.equal(run('--redact-paths','-',result).status,2);
 });
+
+test('saved response mode checks the nested tool result and redacts finding paths',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-rpc-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const result=join(dir,'rpc.json'),schema=join(dir,'schema.json'),catalog=join(dir,'catalog.json');
+  const name='sensitive-tool-name';
+  const contract={type:'object',additionalProperties:{type:'integer'}};
+  writeFileSync(schema,JSON.stringify(contract));
+  writeFileSync(catalog,JSON.stringify({tools:[{name,outputSchema:contract}]}));
+  const response=(id:string|number,value:unknown)=>writeFileSync(result,JSON.stringify({jsonrpc:'2.0',id,result:value}));
+  const valid={content:[],structuredContent:{example:1}};
+  response(0,valid);
+  assert.equal(run('--jsonrpc-result',schema,result).status,0);
+  assert.deepEqual(JSON.parse(run(schema,result).stdout),{findings:[{severity:'error',code:'INVALID_RESULT'}]});
+  response('sensitive-id',{content:[],structuredContent:{'sensitive-key':'sensitive-value'}});
+  const bad=run('--jsonrpc-result',schema,result);
+  assert.equal(bad.status,1,bad.stderr);
+  assert.deepEqual(JSON.parse(bad.stdout),{findings:[
+    {severity:'error',code:'SCHEMA_type'},
+    {severity:'warning',code:'MISSING_MATCHING_TEXT_FALLBACK'},
+  ]});
+  assert.doesNotMatch(bad.stdout+bad.stderr,/sensitive|path/);
+  assert.equal(run('--jsonrpc-result','--from-catalog',catalog,name,result).status,1);
+  response(0,{content:[{type:'text',text:'sensitive-error'}],isError:true});
+  assert.equal(run('--jsonrpc-result','--expect-outcome','tool-error',schema,result).status,0);
+  assert.equal(run('--expect-outcome','success','--jsonrpc-result',schema,result).status,1);
+  writeFileSync(result,JSON.stringify(valid));
+  assert.equal(run(schema,result).status,0);
+  assert.equal(run('--jsonrpc-result',schema,result).status,2);
+});
+
+test('saved response mode distinguishes RPC errors from malformed envelopes',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-rpc-invalid-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const result=join(dir,'rpc.json');
+  const valid={jsonrpc:'2.0',id:'sensitive-id',result:{content:[]}};
+  const error={code:-32603,message:'sensitive-message',data:'sensitive-data'};
+  for(const [value,code] of [
+    [{jsonrpc:'2.0',id:null,error},'RPC_ERROR_RESPONSE'],
+    [{...valid,error},'INVALID_RPC_RESPONSE'],
+    [{...valid,jsonrpc:'1.0'},'INVALID_RPC_RESPONSE'],
+    [{...valid,id:null},'INVALID_RPC_RESPONSE'],
+    [{...valid,id:0.5},'INVALID_RPC_RESPONSE'],
+    [{...valid,id:true},'INVALID_RPC_RESPONSE'],
+    [{...valid,result:[]},'INVALID_RPC_RESPONSE'],
+    [{jsonrpc:'2.0',id:'sensitive-id',error:{message:'sensitive-message'}},'INVALID_RPC_RESPONSE'],
+  ] as const){
+    writeFileSync(result,JSON.stringify(value));
+    const output=run('--jsonrpc-result','-',result);
+    assert.equal(output.status,2);
+    assert.equal(output.stdout,'');
+    assert.equal(output.stderr.trim(),code);
+  }
+});

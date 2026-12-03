@@ -59,6 +59,16 @@ npm run check -- --expect-outcome success --from-catalog examples/catalog.json e
 
 The CLI requires one matching named declaration with an object `outputSchema` supported by the existing validator. Missing names, duplicate matches, missing or invalid schemas, and raw JSON-RPC or Inspector envelopes are invalid input (exit 2), not schema-free mode. A result failing against a valid selected schema exits 1. As with standalone mode, a valid tool-error result skips the success schema. Catalog mode reports severity and finding codes only to avoid disclosing tool names, field paths, or payloads. Both existing outcome and warning flags work in this mode.
 
+### Check a saved JSON-RPC tool result
+
+Use `--jsonrpc-result` when the local result file contains one JSON-RPC 2.0 response rather than a bare result. The response must have a string or safe-integer `id` (including zero) and one object `result`. The adapter does not match a request or decode a capture format.
+
+```sh
+npm run check -- --jsonrpc-result examples/schema.json examples/rpc-result.json
+```
+
+A protocol-level error response exits 2 with `RPC_ERROR_RESPONSE`, distinct from nested tool results with `isError: true`, which still follow the normal tool-error policy. Other invalid envelopes also exit 2. Response IDs, values, messages and finding paths are never printed in this mode. With no flag, the CLI still expects a bare result.
+
 ### Redact paths in shared reports
 
 Use `--redact-paths` to emit only finding codes and severities. This is useful with standalone schemas, where validation paths may include dynamic keys from the result, and with schema-free checks. Findings, order, and exit status are unchanged. Without the flag, standalone and schema-free checks retain their existing paths; catalog reports are already redacted.
