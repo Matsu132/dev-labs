@@ -56,3 +56,58 @@ test('strict policy preserves invalid input and unsupported grant exit statuses'
   assert.equal(unsupported.status,1);
   assert.match(unsupported.stdout,/"code": "UNSUPPORTED_GRANT"/);
 });
+
+function checkInterleaved(fixture:unknown,raw=false){
+ const directory=mkdtempSync(join(tmpdir(),'subscription-interleaved-'));
+ const fixturePath=join(directory,'fixture.json');
+ try{
+  writeFileSync(fixturePath,raw?String(fixture):JSON.stringify(fixture));
+  const result=spawnSync(process.execPath,[cli,'--trace-interleaved',fixturePath],{encoding:'utf8',timeout:10000});
+  assert.ifError(result.error);
+  assert.equal(result.signal,null);
+  assert.equal(result.stderr,'');
+  return {status:result.status,findings:(JSON.parse(result.stdout) as {findings:unknown[]}).findings};
+ }finally{
+  rmSync(directory,{recursive:true,force:true});
+ }
+}
+const ack=(subscriptionId:unknown)=>({kind:'acknowledgment',subscriptionId});
+const event=(subscriptionId:unknown)=>({kind:'event',subscriptionId});
+
+test('interleaves acknowledgments and events by exact numeric or string ID',()=>{
+ assert.deepEqual(checkInterleaved({requestIds:[0,'0'],rows:[ack('0'),event('0'),ack(0),event(0)]}),
+  {status:0,findings:[]});
+});
+
+test('reports only row codes for a pre-ack event, unknown ID or duplicate acknowledgment',()=>{
+ const known='synthetic-a',unknown='synthetic-extra';
+ assert.deepEqual(checkInterleaved({requestIds:[known,0],rows:[ack(known),event(0),ack(unknown),ack(0),ack(0),event(known)]}),
+  {status:1,findings:[{code:'EVENT_BEFORE_ACKNOWLEDGMENT',row:1},{code:'UNKNOWN_SUBSCRIPTION_ID',row:2},
+   {code:'DUPLICATE_ACKNOWLEDGMENT',row:4}]});
+});
+
+test('reports missing acknowledgment without leaking an ID',()=>{
+ assert.deepEqual(checkInterleaved({requestIds:['synthetic-a','synthetic-b'],rows:[ack('synthetic-a')]}),
+  {status:1,findings:[{code:'MISSING_ACKNOWLEDGMENT',row:null}]});
+});
+
+test('distinguishes malformed or missing IDs from well-formed unknown identifiers',()=>{
+ assert.deepEqual(checkInterleaved({requestIds:[0],rows:[ack(0),{kind:'event'},event(true),event('0'),{kind:'anything'}]}),
+  {status:2,findings:[{code:'MISSING_CORRELATION',row:1},{code:'INVALID_FRAME',row:2},
+   {code:'UNKNOWN_SUBSCRIPTION_ID',row:3},{code:'INVALID_FRAME',row:4}]});
+});
+
+test('requires a bounded list of unique declared IDs and a bounded fixture',()=>{
+ const invalid={status:2,findings:[{code:'INVALID_TRACE',row:null}]};
+ for(const fixture of [
+  {requestIds:[],rows:[]},
+  {requestIds:[0,0],rows:[]},
+  {requestIds:['x'.repeat(129)],rows:[]},
+  {requestIds:Array.from({length:33},(_,i)=>i),rows:[]},
+  {requestIds:[0],rows:Array.from({length:2049},()=>event(0))},
+ ]){
+  assert.deepEqual(checkInterleaved(fixture),invalid);
+ }
+ assert.deepEqual(checkInterleaved(' '.repeat(256*1024+1),true),invalid);
+ assert.deepEqual(checkInterleaved('{',true),invalid);
+});

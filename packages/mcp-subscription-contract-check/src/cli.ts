@@ -1,18 +1,45 @@
-import {readFileSync} from 'node:fs';
+import {closeSync,constants,fstatSync,openSync,readFileSync,readSync} from 'node:fs';
 import {checkSubscription} from './index.js';
-import {checkSavedSubscriptionNotifications,checkSubscriptionTrace} from './trace.js';
+import {checkInterleavedSubscriptionTrace,checkSavedSubscriptionNotifications,checkSubscriptionTrace} from './trace.js';
+
+function readInterleavedFixture(path:string):string {
+  const maxBytes=256*1024;
+  const fd=openSync(path,constants.O_RDONLY|constants.O_NONBLOCK);
+  try {
+    const file=fstatSync(fd);
+    if(!file.isFile()||file.size>maxBytes)throw new Error();
+    const bytes=Buffer.alloc(maxBytes+1);
+    let offset=0;
+    while(offset<bytes.length){
+      const read=readSync(fd,bytes,offset,bytes.length-offset,null);
+      if(read===0)break;
+      offset+=read;
+    }
+    if(offset>maxBytes)throw new Error();
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,offset));
+  } finally {
+    closeSync(fd);
+  }
+}
 
 try {
   const args=process.argv.slice(2);
   const requireAllRequested=args[0]==='--require-all-requested';
   const traceEvents=args[0]==='--trace-events';
   const traceRpc=args[0]==='--trace-rpc';
-  const trace=args[0]==='--trace'||traceEvents||traceRpc;
+  const traceInterleaved=args[0]==='--trace-interleaved';
+  const trace=args[0]==='--trace'||traceEvents||traceRpc||traceInterleaved;
   if(requireAllRequested||trace) args.shift();
   if(args.length!==1) throw new Error('Expected fixture path');
-  const input:unknown=JSON.parse(readFileSync(args[0],'utf8'));
+  let input:unknown;
+  try {
+    input=JSON.parse(traceInterleaved?readInterleavedFixture(args[0]):readFileSync(args[0],'utf8'));
+  } catch (error) {
+    if(!traceInterleaved)throw error;
+  }
   if(trace){
-    const findings=traceRpc?checkSavedSubscriptionNotifications(input):checkSubscriptionTrace(input,traceEvents);
+    const findings=traceInterleaved?checkInterleavedSubscriptionTrace(input):
+      traceRpc?checkSavedSubscriptionNotifications(input):checkSubscriptionTrace(input,traceEvents);
     console.log(JSON.stringify({findings},null,2));
     process.exitCode=findings.some(f=>f.code.startsWith('INVALID_')||f.code==='UNSUPPORTED_EVENT_TYPE')?2:findings.length?1:0;
   } else {
@@ -22,4 +49,4 @@ try {
       f.severity==='error'||(requireAllRequested&&f.code==='REQUEST_NOT_GRANTED')
     )?1:0;
   }
-} catch {console.error('Usage: check [--require-all-requested | --trace | --trace-events | --trace-rpc] <fixture.json>');process.exitCode=2;}
+} catch {console.error('Usage: check [--require-all-requested | --trace | --trace-events | --trace-rpc | --trace-interleaved] <fixture.json>');process.exitCode=2;}

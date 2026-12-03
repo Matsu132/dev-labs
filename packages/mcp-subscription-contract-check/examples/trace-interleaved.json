@@ -1,0 +1,10 @@
+{
+  "requestIds": [0, "0"],
+  "rows": [
+    {"kind": "acknowledgment", "subscriptionId": 0},
+    {"kind": "event", "subscriptionId": 0},
+    {"kind": "acknowledgment", "subscriptionId": "0"},
+    {"kind": "event", "subscriptionId": 0},
+    {"kind": "event", "subscriptionId": "0"}
+  ]
+}

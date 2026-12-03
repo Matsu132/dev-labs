@@ -46,3 +46,21 @@ References:
 - https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/clients/subscriptions.md
 - https://github.com/modelcontextprotocol/typescript-sdk/issues/2868
 - https://github.com/modelcontextprotocol/typescript-sdk/issues/2569
+
+### Check interleaved normalized subscriptions
+
+Use `npm run check -- --trace-interleaved examples/trace-interleaved.json`
+to check order within each declared subscription, not across the channel.
+Declare 1–32 distinct `requestIds` (safe integers or strings up to 128
+characters). Supply up to 2,048 ordered `rows` using the normalized `kind` and
+`subscriptionId` fields above; the JSON file is limited to 256 KiB. Numeric
+`0` and string `"0"` are separate IDs. Each declared subscription must have
+one acknowledgment before any of its events. Rows for other known IDs do not
+affect that order.
+
+Reports contain only codes and zero-based row indexes. `MISSING_ACKNOWLEDGMENT`
+uses a single `null` row when one or more declared IDs lack acknowledgment.
+`EVENT_BEFORE_ACKNOWLEDGMENT`, `UNKNOWN_SUBSCRIPTION_ID` and
+`DUPLICATE_ACKNOWLEDGMENT` are trace findings. Exit 0 for a clean trace, 1 for
+trace findings, and 2 for invalid input or malformed rows. This separate mode
+does not interpret filters or payloads, parse raw RPC, connect or replay traces.
