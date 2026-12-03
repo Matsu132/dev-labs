@@ -1,5 +1,7 @@
 # dev-labs
 
+[日本語](README.ja.md)
+
 A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 [Browse the dev-labs catalog ↗](https://matsu132.github.io/dev-labs/). Choose a tool for a saved MCP catalog, a recorded tool result, or before/after state fixtures.
