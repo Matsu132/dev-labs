@@ -1,6 +1,6 @@
 # mcp-catalog-lint
 
-A tiny TypeScript developer plugin to statically lint MCP `tools/list`, `resources/list`, and `prompts/list` catalog snapshots. Detects duplicate names, malformed schemas, and missing resource URIs before they reach an MCP client.
+A tiny TypeScript developer plugin to statically lint MCP `tools/list`, `resources/list`, `prompts/list`, and `resources/templates/list` catalog snapshots. Detects duplicate names, malformed schemas, and missing resource URIs before they reach an MCP client.
 
 ## Why
 
@@ -48,7 +48,7 @@ Restart Codex after saving. npm fetches and caches the code from GitHub and buil
 
 ## CLI usage
 
-Export or save a JSON object with at least one top-level `tools`, `resources`, or `prompts` array, then run the command below. For a JSON-RPC list response, save its `result` object rather than the whole response. An explicitly empty array such as `{"tools":[]}` is valid; `{}` is not.
+Export or save a JSON object with at least one top-level `tools`, `resources`, `prompts`, or `resourceTemplates` array, then run the command below. For a JSON-RPC list response, save its `result` object rather than the whole response. An explicitly empty array such as `{"tools":[]}` is valid; `{}` is not.
 
 ```sh
 node packages/mcp-catalog-lint/dist/cli.js packages/mcp-catalog-lint/examples/catalog.json
@@ -61,6 +61,10 @@ For CI or a program that consumes findings, request a single JSON report:
 node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-lint/examples/catalog.json
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout.
+
+### Resource template snapshots
+
+Save a `resources/templates/list` result such as `{"resourceTemplates":[{"name":"Document","uriTemplate":"docs:///{id}"}]}`. A template needs a nonblank name and URI template. Catalog Lint reports exact duplicate `uriTemplate` strings within the list, but distinct templates may share a display name. It does not expand the template or infer overlapping routes.
 
 ### Saved Inspector JSON input
 

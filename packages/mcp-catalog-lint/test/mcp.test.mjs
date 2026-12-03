@@ -27,4 +27,16 @@ test('lists and calls lint_catalog over stdio', { timeout: 10_000 }, async (t) =
     arguments: { catalog: { resources: [{ name: 'guide' }] } },
   });
   assert.deepEqual(invalid.structuredContent.findings.map(({ code }) => code), ['URI']);
+
+  const templates = await client.callTool({
+    name: 'lint_catalog',
+    arguments: { catalog: { resourceTemplates: [
+      { name: 'Doc', uriTemplate: 'docs:///{id}' },
+      { name: 'Doc', uriTemplate: 'archives:///{id}' },
+      { name: 'Also a doc', uriTemplate: 'docs:///{id}' },
+    ] } },
+  });
+  assert.deepEqual(templates.structuredContent.findings.map(({ code, path }) => [code, path]), [
+    ['DUPLICATE_URI_TEMPLATE', '$.resourceTemplates[2].uriTemplate'],
+  ]);
 });
