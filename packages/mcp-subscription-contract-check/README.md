@@ -22,6 +22,14 @@ In this mode, a `REQUEST_NOT_GRANTED` finding also exits 1. Warnings about unkno
 
 No runtime dependencies or network access. Development dependencies use MIT or Apache-2.0 licenses; transitive dependencies require separate review.
 
+## Check a saved subscription trace
+
+Use `npm run check -- --trace examples/trace.json` to check acknowledgement order and correlation for a single isolated subscription. The local JSON object contains an expected `requestId` and an ordered `rows` array. Each row is `{"kind":"acknowledgment","subscriptionId":0}` or `{"kind":"event","subscriptionId":0}`. IDs are strings or JavaScript safe integers, including numeric zero; the string `"0"` does not match the number `0`. The first row must be the only acknowledgement.
+
+The output contains only finding codes and zero-based row indexes (`null` for findings about the whole trace). Exit 0 for a clean trace, 1 for ordering or correlation problems, and 2 for invalid input or malformed frames. Rows may include other JSON fields, but the checker neither interprets them nor prints their names or values. This mode does not parse raw captures, connect to any server, replay traces, or validate event payloads.
+
+Reference: [MCP subscription pattern](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/patterns/subscriptions.mdx).
+
 References:
 - https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/clients/subscriptions.md
 - https://github.com/modelcontextprotocol/typescript-sdk/issues/2868
