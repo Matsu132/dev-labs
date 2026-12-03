@@ -116,3 +116,32 @@ test('batch count allows 64 fixtures and rejects 65 without opening them',t=>{
   assert.equal(over.stdout,'');
   assert.equal(over.stderr.trim(),'INVALID_BATCH_COUNT');
 });
+
+test('explicit read-only declaration policy accepts either Boolean and preserves reports',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-read-only-policy-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [missing,readonly,write,invalidHint,missingRepeat]=
+    ['missing.json','readonly.json','write.json','invalid.json','missing-repeat.json'].map(name=>join(dir,name));
+  for(const [file,annotations] of [
+    [missing,{}],[readonly,{readOnlyHint:true}],[write,{readOnlyHint:false}],
+    [invalidHint,{readOnlyHint:'false'}],[missingRepeat,{readOnlyHint:false,idempotentHint:true}],
+  ] as const)writeFileSync(file,JSON.stringify({annotations,before:{},after:{}}));
+  const flag='--require-readonly-declaration', repeat='--require-repeat-evidence';
+  const normal=run(missing),strict=run(flag,missing);
+  assert.equal(normal.status,0);
+  assert.equal(strict.status,1);
+  assert.equal(strict.stdout,normal.stdout);
+  assert.deepEqual(JSON.parse(strict.stdout),{findings:[{severity:'warning',code:'READ_ONLY_UNSPECIFIED'}]});
+  assert.equal(run(flag,'--batch',readonly,write).status,0);
+  assert.equal(run(flag,missingRepeat).status,0);
+  assert.equal(run(flag,repeat,missingRepeat).status,1);
+  assert.equal(run(repeat,flag,missing).status,1);
+  const mixed=run(flag,repeat,'--batch',missing,invalidHint,missingRepeat);
+  assert.equal(mixed.status,2);
+  assert.deepEqual(JSON.parse(mixed.stdout),{results:[
+    {index:0,findings:[{severity:'warning',code:'READ_ONLY_UNSPECIFIED'}]},
+    {index:1,findings:[invalid]},
+    {index:2,findings:[{severity:'warning',code:'REPEAT_NOT_OBSERVED'}]},
+  ]});
+  assert.equal(run(flag,flag,write).status,2);
+});
