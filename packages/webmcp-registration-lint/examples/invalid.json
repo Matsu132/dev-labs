@@ -1,0 +1,40 @@
+{
+  "origin": "https://example.invalid",
+  "tools": [
+    {
+      "name": "not portable",
+      "description": "Synthetic sample"
+    },
+    {
+      "name": "sample.lookup_1",
+      "title": "Sample lookup",
+      "description": "Looks up a synthetic label.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "sample.lookup_1",
+      "description": "",
+      "inputSchema": {
+        "properties": []
+      },
+      "ignoredSample": "never emitted"
+    },
+    {
+      "name": "missing-description",
+      "inputSchema": "not an object"
+    }
+  ]
+}
