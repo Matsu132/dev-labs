@@ -1,0 +1,31 @@
+{
+  "requireObservations": true,
+  "entities": [
+    {
+      "name": "Sample-Library",
+      "entityType": "location",
+      "observations": [
+        "Synthetic location"
+      ]
+    },
+    {
+      "name": "Sample-Notebook",
+      "entityType": "object",
+      "observations": [
+        "Synthetic object"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "Sample-Library",
+      "to": "Sample-Notebook",
+      "relationType": "contains"
+    },
+    {
+      "from": "Sample-Notebook",
+      "to": "Sample-Library",
+      "relationType": "contains"
+    }
+  ]
+}
