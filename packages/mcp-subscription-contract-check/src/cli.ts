@@ -1,8 +1,8 @@
 import {closeSync,constants,fstatSync,openSync,readFileSync,readSync} from 'node:fs';
 import {checkSubscription} from './index.js';
-import {checkInterleavedSubscriptionTrace,checkSavedSubscriptionNotifications,checkSubscriptionTrace} from './trace.js';
+import {checkInterleavedSubscriptionTrace,checkSavedSubscriptionNotifications,checkSubscriptionLifecycle,checkSubscriptionTrace} from './trace.js';
 
-function readInterleavedFixture(path:string):string {
+function readBoundedTraceFixture(path:string):string {
   const maxBytes=256*1024;
   const fd=openSync(path,constants.O_RDONLY|constants.O_NONBLOCK);
   try {
@@ -28,17 +28,20 @@ try {
   const traceEvents=args[0]==='--trace-events';
   const traceRpc=args[0]==='--trace-rpc';
   const traceInterleaved=args[0]==='--trace-interleaved';
-  const trace=args[0]==='--trace'||traceEvents||traceRpc||traceInterleaved;
+  const traceLifecycle=args[0]==='--trace-lifecycle';
+  const boundedTrace=traceInterleaved||traceLifecycle;
+  const trace=args[0]==='--trace'||traceEvents||traceRpc||boundedTrace;
   if(requireAllRequested||trace) args.shift();
   if(args.length!==1) throw new Error('Expected fixture path');
   let input:unknown;
   try {
-    input=JSON.parse(traceInterleaved?readInterleavedFixture(args[0]):readFileSync(args[0],'utf8'));
+    input=JSON.parse(boundedTrace?readBoundedTraceFixture(args[0]):readFileSync(args[0],'utf8'));
   } catch (error) {
-    if(!traceInterleaved)throw error;
+    if(!boundedTrace)throw error;
   }
   if(trace){
     const findings=traceInterleaved?checkInterleavedSubscriptionTrace(input):
+      traceLifecycle?checkSubscriptionLifecycle(input):
       traceRpc?checkSavedSubscriptionNotifications(input):checkSubscriptionTrace(input,traceEvents);
     console.log(JSON.stringify({findings},null,2));
     process.exitCode=findings.some(f=>f.code.startsWith('INVALID_')||f.code==='UNSUPPORTED_EVENT_TYPE')?2:findings.length?1:0;
@@ -49,4 +52,4 @@ try {
       f.severity==='error'||(requireAllRequested&&f.code==='REQUEST_NOT_GRANTED')
     )?1:0;
   }
-} catch {console.error('Usage: check [--require-all-requested | --trace | --trace-events | --trace-rpc | --trace-interleaved] <fixture.json>');process.exitCode=2;}
+} catch {console.error('Usage: check [--require-all-requested | --trace | --trace-events | --trace-rpc | --trace-interleaved | --trace-lifecycle] <fixture.json>');process.exitCode=2;}

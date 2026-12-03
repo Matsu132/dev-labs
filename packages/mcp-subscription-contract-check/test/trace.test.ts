@@ -126,3 +126,20 @@ test('saved RPC notifications reject malformed or unsupported envelopes with red
   {code:'INVALID_FRAME',row:3},{code:'INVALID_EVENT_FILTERS',row:4},
  ]}});
 });
+
+test('saved lifecycle validates row structure after termination before reporting order',()=>{
+ const completion={kind:'completion',subscriptionId:0};
+ const rows=[ack(0),completion,
+  {kind:'completion',subscriptionId:null},
+  {kind:'transport-interrupted',subscriptionId:'sensitive-id'},
+  {kind:'event',subscriptionId:{}},
+  {kind:'event'},
+  {kind:'capture-ended'},
+  event(0),
+ ];
+ assert.deepEqual(run({requestId:0,rows},'--trace-lifecycle'),{status:2,report:{findings:[
+  {code:'INVALID_FRAME',row:2},{code:'INVALID_FRAME',row:3},{code:'INVALID_FRAME',row:4},
+  {code:'MISSING_CORRELATION',row:5},{code:'DUPLICATE_TERMINAL_MARKER',row:6},
+  {code:'ROW_AFTER_TERMINAL_MARKER',row:7},
+ ]}});
+});

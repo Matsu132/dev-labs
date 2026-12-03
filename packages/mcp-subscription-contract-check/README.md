@@ -86,3 +86,30 @@ uses a single `null` row when one or more declared IDs lack acknowledgment.
 `DUPLICATE_ACKNOWLEDGMENT` are trace findings. Exit 0 for a clean trace, 1 for
 trace findings, and 2 for invalid input or malformed rows. This separate mode
 does not interpret filters or payloads, parse raw RPC, connect or replay traces.
+
+### Check lifecycle markers in a saved trace
+
+Use `npm run check -- --trace-lifecycle examples/trace-lifecycle.json` for an
+isolated, normalized subscription trace. Keep the single `requestId` and the
+existing acknowledgment and event rows. Add one final observation:
+
+- `{"kind":"completion","subscriptionId":0}`: the server's successful
+  completion was observed, and the ID matches the request exactly.
+- `{"kind":"transport-interrupted"}`: the transport was known to close
+  without a successful completion.
+- `{"kind":"capture-ended"}`: recording stopped before the ending was known.
+  This does not establish that the transport closed.
+
+These are normalized observations rather than wire message shapes. Use one
+marker, not a second marker for routine teardown after successful completion.
+Without any marker the checker reports `MISSING_TERMINAL_MARKER` (unknown);
+it does not infer an interruption. Duplicate markers and rows after any
+terminal observation are findings. Only a clean, acknowledged completion
+exits 0; an interrupted, truncated, incomplete, or inconsistent trace exits 1.
+Malformed input exits 2. The checker reads at most a 256 KiB JSON file with
+2,048 rows, and string IDs are limited to 128 characters. The report contains
+only codes and zero-based row indexes (or `null` for whole-trace findings).
+Other modes keep their current behavior. No live capture, connections, raw
+RPC parsing in this mode, replay, or reconnect actions.
+
+See [MCP subscription closure semantics](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/patterns/subscriptions.mdx#graceful-closure).
