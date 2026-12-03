@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Synthetic MCP Host/Origin policy fixture",
+  "description": "Structural editor hints only; the local CLI also checks UTF-8 byte size, URL validity, canonical origins, and evaluated outcomes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy",
+    "cases"
+  ],
+  "properties": {
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hosts",
+        "origins"
+      ],
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/definitions/host"
+          }
+        },
+        "origins": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/definitions/origin"
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/definitions/case"
+      }
+    }
+  },
+  "definitions": {
+    "host": {
+      "type": "string",
+      "maxLength": 259,
+      "pattern": "^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[iI][nN][vV][aA][lL][iI][dD](?::[0-9]{1,5})?(?![\\s\\S])"
+    },
+    "origin": {
+      "type": "string",
+      "maxLength": 267,
+      "pattern": "^https?://(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[iI][nN][vV][aA][lL][iI][dD](?::[0-9]{1,5})?(?![\\s\\S])"
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/definitions/host"
+        },
+        "origin": {
+          "$ref": "#/definitions/origin"
+        },
+        "expected": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "expectedReason": {
+          "enum": [
+            "host",
+            "origin"
+          ]
+        }
+      },
+      "if": {
+        "required": [
+          "expectedReason"
+        ]
+      },
+      "then": {
+        "properties": {
+          "expected": {
+            "const": "deny"
+          }
+        }
+      }
+    }
+  }
+}
