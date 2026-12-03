@@ -71,6 +71,8 @@ const componentRules = {
   mcpServers:{kind:'file',extensions:['.json','.mcpb','.dxt'],inline:true,remoteBundles:true},
 };
 
+const strictConflictFields = new Set(['commands','agents','skills','hooks','outputStyles','themes']);
+
 function remoteBundleUrl(value) {
   if (!/^https:\/\/[^/?#]+/i.test(value) || /\s|\\|%(?![A-Fa-f0-9]{2})/.test(value) || !URL.canParse(value)) return false;
   const url = new URL(value); // Parse metadata only; no DNS, fetching, extraction or execution.
@@ -89,9 +91,9 @@ function component(value, path, rule, root, add) {
   if (result.kind === 'file' && rule.extensions && !rule.extensions.includes(extname(result.path))) add('COMPONENT_FILE_EXTENSION',path);
 }
 
-function components(value, root, prefix, add) {
+function components(value, root, prefix, add, strictConflict = false) {
   for (const [key,rule] of Object.entries(componentRules)) {
-    if (!has(value,key)) continue;
+    if (!has(value,key) || (strictConflict && strictConflictFields.has(key))) continue;
     const entry = value[key];
     const path = prefix + '/' + key;
     if (key === 'commands' && object(entry)) {
@@ -135,6 +137,7 @@ export function checkPlugin(pluginRoot, {marketplaceRoot,repoProfile = false} = 
       if (!text(value.version)) add('PLUGIN_VERSION',path + '/version');
     } else if (repoProfile) add('PLUGIN_VERSION_REQUIRED',path + '/version');
     components(value,root,path,add);
+    return true;
   }
 
   const root = rootDirectory(pluginRoot,'/plugin');
@@ -159,8 +162,14 @@ export function checkPlugin(pluginRoot, {marketplaceRoot,repoProfile = false} = 
     if (object(entry.source)) continue; // A structured remote source is outside this local check.
     const resolved = resolveRelative(market,entry.source,'directory',true);
     if (resolved.status) { add('MARKETPLACE_SOURCE_' + resolved.status,path + '/source'); continue; }
-    plugin(resolved.path,path + '/manifest',named ? entry.name : undefined,!repoProfile);
-    components(entry,resolved.path,path,add);
+    const hasManifest = plugin(resolved.path,path + '/manifest',named ? entry.name : undefined,!repoProfile);
+    const strictConflict = hasManifest && entry.strict === false;
+    if (strictConflict) {
+      for (const key of strictConflictFields) {
+        if (has(entry,key)) add('MARKETPLACE_MANIFEST_CONFLICT',path + '/' + key);
+      }
+    }
+    components(entry,resolved.path,path,add,strictConflict);
   }
   return findings;
 }

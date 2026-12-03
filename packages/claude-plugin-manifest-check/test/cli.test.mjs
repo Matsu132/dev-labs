@@ -154,3 +154,25 @@ test('actual CLI validates HTTPS MCP bundle references without retrieving them',
   assert.deepEqual(decode(result,1),[2,3,4,5,6,7].map(i=>({code:'MCP_BUNDLE_URL',path:'/plugin/mcpServers/'+i})));
   assert.doesNotMatch(result.stdout,/PRIVATE-URL-MARKER|example\.invalid/);
 });
+
+test('actual CLI reports only conflicting component fields on strict-false local entries with a manifest', t => {
+  const market = sandbox(t);
+  const local = join(market,'sample');
+  mkdirSync(join(market,'manifestless'));
+  writeManifest(local,'plugin.json',{name:'sample'});
+  const commands = {example:{content:'PRIVATE-CONFLICT-MARKER'}};
+  writeManifest(market,'marketplace.json',{name:'test-market',owner:{name:'Owner'},plugins:[
+    {name:'sample',source:'./sample',strict:false,commands,agents:['./not-inspected.md'],
+      skills:[],hooks:{},outputStyles:[],themes:[],mcpServers:{}},
+    {name:'sample',source:'./sample',strict:true,commands},
+    {name:'sample',source:'./sample',commands},
+    {name:'manifestless',source:'./manifestless',strict:false,commands},
+    {name:'sample',source:'./sample',strict:false,mcpServers:{}},
+    {name:'external',source:{source:'github',repo:'synthetic/example'},strict:false,commands},
+  ]});
+  const result = run(local,'--marketplace',market);
+  assert.deepEqual(decode(result,1),['commands','agents','skills','hooks','outputStyles','themes'].map(key=>({
+    code:'MARKETPLACE_MANIFEST_CONFLICT',path:'/marketplace/plugins/0/'+key,
+  })));
+  assert.doesNotMatch(result.stdout,/PRIVATE-CONFLICT-MARKER|not-inspected/);
+});
