@@ -1,0 +1,30 @@
+name: MCP Registry Manifest Check
+
+on:
+  push:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-registry-manifest-check/**'
+      - '.github/workflows/mcp-registry-manifest-check.yml'
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-registry-manifest-check/**'
+      - '.github/workflows/mcp-registry-manifest-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: node --test packages/mcp-registry-manifest-check/test/*.test.mjs
+      - run: node packages/mcp-registry-manifest-check/cli.mjs packages/mcp-registry-manifest-check/examples/valid.json

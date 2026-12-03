@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.example/weather",
+  "description": "Synthetic weather example",
+  "version": "2026.12",
+  "packages": [{"registryType":"npm","identifier":"example-weather","version":"1.2.3","transport":{"type":"stdio"}}],
+  "remotes": [{"type":"streamable-http","url":"https://{tenant}.example.com/mcp","variables":{"tenant":{"description":"Synthetic tenant"}}}]
+}
