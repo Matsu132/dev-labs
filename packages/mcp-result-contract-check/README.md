@@ -8,12 +8,26 @@ Node.js 22+ を用意し、以下を実行してください。
 
 ```sh
 cd packages/mcp-result-contract-check
-npm install --ignore-scripts
+npm install --ignore-scripts --workspaces=false
 npm run build
 npm run check -- examples/schema.json examples/result.json
-````
+```
 
-Exit codes: 0 no errors, 1 contract violations, 2 invalid input. Pass - instead of a schema file to check without an output schema. Reports omit result values. Not published to npm.
+### Use the exit status in CI
+
+| Exit status | What it means | What to do |
+| --- | --- | --- |
+| `0` | No error findings. There may be warnings. | Read `findings` if your policy also tracks warnings. |
+| `1` | The file could be read, but validation returned at least one error. A valid JSON document with an invalid result or unsupported schema also exits 1. | Inspect the finding code and, if present, its JSON path. |
+| `2` | Missing CLI arguments, unreadable files, or malformed JSON. | Fix the invocation or repair the fixture before retrying. |
+
+If the tool has no output schema, use a literal `-` in place of the schema path:
+
+```sh
+npm run check -- - examples/result.json
+```
+
+This still checks basic result shape and may warn about a missing matching JSON text fallback. The `-` is not a request to read from stdin. Reports omit result values. Not published to npm.
 
 Reference: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 
