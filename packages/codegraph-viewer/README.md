@@ -2,6 +2,8 @@
 
 Offline TypeScript/JavaScript source dependency visualization. Generate one standalone interactive HTML file or JSON from a local source tree. No server, API key, cloud account, or paid dependency is required. Source files are parsed with the TypeScript compiler API, never executed.
 
+Python is also available as an [explicit, bounded import scan mode](docs/python-import-graph.md).
+
 ## Quick start
 
 Use Node.js 26 LTS (the exact development and CI version is pinned in the root `.nvmrc`).

@@ -5,7 +5,7 @@ export type SymbolLocation={name:string;kind:string;line:number;endLine:number};
 export type GraphNode={id:string;symbols:string[];locations?:SymbolLocation[]};
 export type ImportLocation={line:number;column:number};
 export type GraphEdge={from:string;to:string;kind:'import'|'export'|'dynamic'|'require';typeOnly:boolean;importLocation?:ImportLocation};
-export type CodeGraph={nodes:GraphNode[];edges:GraphEdge[];cycles:string[][];unresolved:{from:string;specifier:string}[]};
+export type CodeGraph={nodes:GraphNode[];edges:GraphEdge[];cycles:string[][];unresolved:{from:string;specifier:string;external?:true}[]};
 const excluded=new Set(['node_modules','.git','.next','dist','build','coverage','out','.turbo','.cache']);
 const source=/\.(?:[cm]?ts|tsx|[cm]?js|jsx)$/i;
 const slash=(s:string)=>s.split(path.sep).join('/');
