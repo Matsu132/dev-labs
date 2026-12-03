@@ -237,3 +237,18 @@ No source contents are included.
 Unknown files, a chain above 128 hops, and reports above 16 KiB fail with exit
 1 and no JSON. Success exits 0, whether or not a cycle exists. This is not a
 CI gate; existing cycle baselines and graph modes are unchanged.
+
+## Rust static import graph (opt-in)
+
+Run the separate Rust entry point after building this package. Existing TypeScript, JavaScript and other language commands are unchanged:
+
+```sh
+node dist/rust.js path/to/crate/src
+node dist/rust.js path/to/crate/src report.json
+```
+
+The root must contain exactly one of `lib.rs` or `main.rs`; pass the source directory, not the Cargo workspace. The command writes the usual `nodes`, `edges`, `cycles`, and `unresolved` JSON, to stdout by default or to a new file using the optional output argument. It accepts one physical line per top-level declaration, ASCII identifiers, and basic visibility. It follows `mod name;` declarations through either `name.rs` or `name/mod.rs`. Missing and ambiguous module files are unresolved. A simple `use crate::module::Item;` links to the module's source file, without checking whether `Item` exists. Paths may end in a wildcard or have a simple alias. `self::` and `super::` paths are reported with a `relative-unresolved:` prefix. A remaining bare root (including standard library and package aliases) gets an `external:<root>` node on the assumption it is external. Local aliases and unqualified local paths are not resolved.
+
+This lexical graph is not a Rust parser or a build dependency graph. Inline modules, grouped and multiline use declarations, item conditions/attributes, raw identifiers, edition differences and Cargo workspace discovery are outside the subset. It never runs Rust, Cargo, a build script or a macro. It does not read manifests, fetch dependencies or resolve external crates. Only regular UTF-8 Rust source is read: at most 20,000 directory entries, 500 candidate files, 1 MiB per file, and 20 MiB total for referenced source files. Symlinks, hidden directories, and common build directories such as `target` are skipped. Exit status 0 means a report was written; 2 means invalid input or an output error.
+
+Grammar and layout: [The Rust Reference: modules](https://doc.rust-lang.org/reference/items/modules.html) and [use declarations](https://doc.rust-lang.org/reference/items/use-declarations.html).

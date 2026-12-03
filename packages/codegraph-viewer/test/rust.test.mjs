@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp,mkdir,writeFile,readFile,rm,symlink} from 'node:fs/promises';
+import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {fileURLToPath} from 'node:url';
+
+const cli=fileURLToPath(new URL('../dist/rust.js',import.meta.url));
+const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+
+async function crate(t,files){
+  const root=await mkdtemp(path.join(tmpdir(),'codegraph-rust-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  for(const [name,text] of Object.entries(files)){
+    const file=path.join(root,name);
+    await mkdir(path.dirname(file),{recursive:true});
+    await writeFile(file,text);
+  }
+  return root;
+}
+
+test('built CLI maps declared module files, crate uses, externals, and relative diagnostics',async t=>{
+  const root=await crate(t,{
+    'lib.rs':'pub mod alpha;\nmod flat;\nmod absent;\nmod ambiguous;\nuse std::fmt::Display;\nuse crate::alpha::deep::Item as Alias;\nuse crate::alpha::missing::Item;\n',
+    'alpha/mod.rs':'pub(crate) mod deep;\nuse crate::flat::*;\nuse self::local::Item;\n',
+    'alpha/deep.rs':'use super::sibling::Item;\nuse crate::flat::Item;\n',
+    'flat.rs':'use crate::alpha::deep::Item;\nuse synth_package::Thing;\n',
+    'ambiguous.rs':'',
+    'ambiguous/mod.rs':'',
+    'unreferenced.rs':'use absent_package::Item;\n',
+  });
+  const result=run(root);
+  assert.equal(result.status,0,result.stderr);
+  const graph=JSON.parse(result.stdout);
+  assert.deepEqual(graph.nodes.map(x=>x.id),['alpha/deep.rs','alpha/mod.rs','external:std','external:synth_package','flat.rs','lib.rs']);
+  assert.deepEqual(graph.edges.map(x=>[x.from,x.to]),[
+    ['alpha/deep.rs','flat.rs'],['alpha/mod.rs','alpha/deep.rs'],['alpha/mod.rs','flat.rs'],
+    ['flat.rs','alpha/deep.rs'],['flat.rs','external:synth_package'],
+    ['lib.rs','alpha/deep.rs'],['lib.rs','alpha/mod.rs'],['lib.rs','external:std'],['lib.rs','flat.rs'],
+  ]);
+  assert.ok(graph.edges.every(edge=>edge.kind==='import'&&edge.typeOnly===false));
+  assert.deepEqual(graph.cycles,[['alpha/deep.rs','flat.rs']]);
+  assert.deepEqual(graph.unresolved,[
+    {from:'alpha/deep.rs',specifier:'relative-unresolved:super::sibling::Item'},
+    {from:'alpha/mod.rs',specifier:'relative-unresolved:self::local::Item'},
+    {from:'lib.rs',specifier:'crate::alpha::missing::Item'},
+    {from:'lib.rs',specifier:'mod absent'},
+    {from:'lib.rs',specifier:'mod ambiguous'},
+  ]);
+  assert.equal(run(root).stdout,result.stdout);
+});
+
+test('synthetic comments, strings, macros, attributes and grouped/multiline imports stay inert',async t=>{
+  const source=[
+    '#![allow(dead_code)]',
+    '/* nested /* comment */',
+    'mod bad;',
+    '*/',
+    'const RAW: &str = r###"',
+    'use raw_fake::Item;',
+    '"###;',
+    'const NORMAL: &str = "',
+    'use string_fake::Item;',
+    '";',
+    'example_macro! {',
+    'use macro_fake::Item;',
+    '}',
+    '#[path = "different.rs"]',
+    'mod attributed;',
+    'use group_fake::{One, Two};',
+    'use multi_fake::',
+    '    Thing;',
+    'pub use clean::Item; // comment',
+  ].join('\n');
+  const root=await crate(t,{'main.rs':source,'attributed.rs':''});
+  const target=path.join(root,'rust.json');
+  const result=run(root,target);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stdout,'');
+  const report=JSON.parse(await readFile(target,'utf8'));
+  assert.deepEqual(report.nodes.map(x=>x.id),['external:clean','main.rs']);
+  assert.deepEqual(report.unresolved,[]);
+  assert.equal(run(root,target).status,2);
+  assert.deepEqual(JSON.parse(await readFile(target,'utf8')),report);
+});
+
+test('scan skips symlink modules and refuses ambiguous crate roots or oversized source',async t=>{
+  const root=await crate(t,{'lib.rs':'mod linked;\n','actual.rs':'use not_followed::Item;'});
+  await symlink('actual.rs',path.join(root,'linked.rs'));
+  assert.deepEqual(JSON.parse(run(root).stdout).unresolved,[{from:'lib.rs',specifier:'mod linked'}]);
+  await writeFile(path.join(root,'main.rs'),'');
+  assert.equal(run(root).status,2);
+  const oversized=await crate(t,{'lib.rs':Buffer.alloc(1024*1024+1,0x20)});
+  assert.equal(run(oversized).status,2);
+});
+
