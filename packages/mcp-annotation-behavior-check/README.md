@@ -40,6 +40,16 @@ npm run check -- --require-readonly-declaration examples/additive.json
 npm run check -- --require-readonly-declaration --require-repeat-evidence --batch fixtures/write.json fixtures/additive.json
 ```
 
+### Verify an intentional negative example
+
+Use `--expect-finding` with one explicit fixture when a synthetic example is supposed to report a particular finding:
+
+```sh
+npm run check -- --expect-finding READ_ONLY_MUTATION examples/read-only-negative.json
+```
+
+Supported codes are `READ_ONLY_MUTATION`, `NON_ADDITIVE_CHANGE`, `NON_IDEMPOTENT_CHANGE`, `REPEAT_NOT_OBSERVED`, and `READ_ONLY_UNSPECIFIED`. The assertion exits 0 only when the named finding appears and no other error (or warning made blocking by a `--require-*` option) occurs. A missing or wrong finding, or an additional blocking finding, exits 1. The ordinary JSON findings and their severities are not rewritten. Invalid fixtures and arguments still exit 2; `INVALID_FIXTURE` can never be an expected finding. This option is not available in batch mode.
+
 ### Batch checks
 
 ```sh

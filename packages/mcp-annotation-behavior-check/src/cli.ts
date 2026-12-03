@@ -27,18 +27,41 @@ const policyCodes=new Map([
   ['--require-readonly-declaration','READ_ONLY_UNSPECIFIED'],
 ]);
 const enforcedCodes=new Set<string>();
-let duplicatePolicy=false;
-for(let code=policyCodes.get(args[0]);code!==undefined;code=policyCodes.get(args[0])){
-  if(enforcedCodes.has(code))duplicatePolicy=true;
-  enforcedCodes.add(code);
-  args.shift();
+const expectedCodes=new Set([
+  'READ_ONLY_MUTATION','NON_ADDITIVE_CHANGE','NON_IDEMPOTENT_CHANGE',
+  'REPEAT_NOT_OBSERVED','READ_ONLY_UNSPECIFIED',
+]);
+let expectedFinding:string|undefined;
+let invalidOption=false;
+while(args.length){
+  const code=policyCodes.get(args[0]);
+  if(code!==undefined){
+    if(enforcedCodes.has(code))invalidOption=true;
+    enforcedCodes.add(code);
+    args.shift();
+  }else if(args[0]==='--expect-finding'){
+    args.shift();
+    const expected=args.shift();
+    if(expectedFinding!==undefined||expected===undefined||!expectedCodes.has(expected)){
+      invalidOption=true;
+      break;
+    }
+    expectedFinding=expected;
+  }else break;
 }
 const usage='Usage: check [--require-repeat-evidence] [--require-readonly-declaration]';
-const status=(findings:Finding[])=>findings.some(f=>f.code==='INVALID_FIXTURE')?2:findings.some(f=>
-  f.severity==='error'||enforcedCodes.has(f.code)
-)?1:0;
-if(duplicatePolicy){
-  console.error(usage+' [--batch] <fixture.json> [...]');
+const singleUsage=usage+' [--expect-finding <code>] <fixture.json>';
+const isBlocking=(finding:Finding)=>finding.severity==='error'||enforcedCodes.has(finding.code);
+function status(findings:Finding[]):number {
+  if(findings.some(f=>f.code==='INVALID_FIXTURE'))return 2;
+  if(expectedFinding!==undefined){
+    return findings.some(f=>f.code===expectedFinding) &&
+      !findings.some(f=>f.code!==expectedFinding&&isBlocking(f)) ? 0 : 1;
+  }
+  return findings.some(isBlocking)?1:0;
+}
+if(invalidOption || (expectedFinding!==undefined && args[0]==='--batch')){
+  console.error(singleUsage+' | '+usage+' --batch <fixture.json> <fixture.json> [...]');
   process.exitCode=2;
 }else if(args[0]==='--batch'){
   const paths=args.slice(1);
@@ -67,7 +90,7 @@ if(duplicatePolicy){
     console.log(JSON.stringify({findings},null,2));
     process.exitCode=status(findings);
   } catch (error) {
-    console.error(error instanceof FixtureTooLarge?'INVALID_FIXTURE':usage+' <fixture.json> (valid JSON required)');
+    console.error(error instanceof FixtureTooLarge?'INVALID_FIXTURE':singleUsage+' (valid JSON required)');
     process.exitCode=2;
   }
 }
