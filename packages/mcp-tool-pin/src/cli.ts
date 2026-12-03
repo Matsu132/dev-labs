@@ -1,4 +1,4 @@
-import {closeSync, constants, fstatSync, openSync, readFileSync, readSync} from 'node:fs';
+import {closeSync, constants, fstatSync, openSync, readSync} from 'node:fs';
 import {matchesPin, type ToolPin} from './index.js';
 
 function text(value: unknown): value is string {
@@ -18,9 +18,9 @@ function verify(args: string[]): 'match' | 'changed' | 'invalid_input' {
  const [flag, server, pinPath, candidatePath] = args;
  if(args.length !== 4 || flag !== '--server' || !text(server) || !pinPath || !candidatePath)return 'invalid_input';
  try {
-  const pin: unknown = JSON.parse(readFileSync(pinPath,'utf8'));
+  const pin: unknown = readBoundedJson(pinPath);
   if(!approvedPin(pin))return 'invalid_input';
-  const candidate: Parameters<typeof matchesPin>[2] = JSON.parse(readFileSync(candidatePath,'utf8'));
+  const candidate = readBoundedJson(candidatePath) as Parameters<typeof matchesPin>[2];
   // The server argument comes from the trusted caller, never from the candidate or pin.
   return matchesPin(pin,server,candidate) ? 'match' : 'changed';
  } catch {
@@ -28,25 +28,49 @@ function verify(args: string[]): 'match' | 'changed' | 'invalid_input' {
  }
 }
 
-const CATALOG_MAX_BYTES = 1_048_576;
+const MAX_JSON_BYTES = 1_048_576;
+const MAX_JSON_DEPTH = 64;
 const CATALOG_MAX_ENTRIES = 1000;
 type Declaration = Extract<Parameters<typeof matchesPin>[2], Record<string, unknown>> & {name:string};
 type Counts = {missing:number; unapproved:number; duplicatePins:number; duplicateTools:number; changed:number};
+
+function assertJsonDepth(source:string):void {
+ let depth = 0;
+ let quoted = false;
+ let escaped = false;
+ for(const ch of source){
+  if(quoted){
+   if(escaped)escaped = false;
+   else if(ch==='\\')escaped = true;
+   else if(ch==='"')quoted = false;
+  } else if(ch==='"')quoted = true;
+  else if(ch==='{' || ch==='['){
+   depth++;
+   if(depth > MAX_JSON_DEPTH)throw new Error('Input too deeply nested');
+  } else if(ch==='}' || ch===']'){
+   depth--;
+   if(depth < 0)throw new Error('Invalid JSON structure');
+  }
+ }
+}
 
 function readBoundedJson(path:string):unknown {
  const fd = openSync(path,constants.O_RDONLY | constants.O_NONBLOCK);
  try {
   const stat = fstatSync(fd);
-  if(!stat.isFile() || stat.size > CATALOG_MAX_BYTES)throw new Error('Expected a bounded regular file');
-  const data = Buffer.alloc(CATALOG_MAX_BYTES + 1);
+  if(!stat.isFile() || stat.size > MAX_JSON_BYTES)throw new Error('Expected a bounded regular file');
+  const data = Buffer.alloc(MAX_JSON_BYTES + 1);
   let bytes = 0;
   while(bytes < data.length){
    const read = readSync(fd,data,bytes,data.length-bytes,null);
    if(read === 0)break;
    bytes += read;
   }
-  if(bytes > CATALOG_MAX_BYTES)throw new Error('Input too large');
-  return JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data.subarray(0,bytes)),(_key,value:unknown)=>{
+  if(bytes > MAX_JSON_BYTES)throw new Error('Input too large');
+  const source = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data.subarray(0,bytes));
+  // Bound container nesting before the parser's reviver or the canonicalizer walks it.
+  assertJsonDepth(source);
+  return JSON.parse(source,(_key,value:unknown)=>{
    if(typeof value==='number' && !Number.isFinite(value))throw new Error('Invalid number');
    return value;
   });
