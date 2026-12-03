@@ -40,6 +40,16 @@ function resolveSample({routes,fixed}:RouteSet,uri:string,parts:string[]):Sample
   const staticResource=fixed.get(uri)?.index;
   return staticResource===undefined?{routes:matchingRoutes(routes,parts)}:{routes:[],staticResource};
 }
+function bindingFinding(bindings:unknown,route:string[],parts:string[]):string|undefined{
+  if(!record(bindings)||Object.keys(bindings).length>128)return 'INVALID_TEMPLATE_BINDINGS';
+  const names=new Set(route.filter(value=>variable.test(value)).map(value=>value.slice(1,-1)));
+  if(Object.values(bindings).some(value=>typeof value!=='string'||value.length>2048||
+    !literal.test(value)||value==='.'||value==='..'))return 'INVALID_TEMPLATE_BINDINGS';
+  if(Object.keys(bindings).some(name=>!names.has(name)))return 'UNKNOWN_TEMPLATE_BINDINGS';
+  if([...names].some(name=>!Object.hasOwn(bindings,name)))return 'MISSING_TEMPLATE_BINDINGS';
+  if(route.length!==parts.length||route.some((value,index)=>
+    (variable.test(value)?bindings[value.slice(1,-1)]:value)!==parts[index]))return 'TEMPLATE_BINDING_URI_MISMATCH';
+}
 export function checkRoutes(input:unknown):Finding[]{
   if(!record(input)||!Array.isArray(input.samples)||input.samples.length>1000||
     (input.requireCoverage!==undefined&&typeof input.requireCoverage!=='boolean')) return [{code:'INVALID_FIXTURE'}];
@@ -47,15 +57,17 @@ export function checkRoutes(input:unknown):Finding[]{
     const definition=parseRoutes(input);
     const {routes,fixed}=definition;
     const samples=input.samples.map((v:unknown)=>{
-      if(typeof v==='string')return {uri:v,parts:segments(v,false),expectedRoute:undefined,expectedStaticResource:undefined};
+      if(typeof v==='string')return {uri:v,parts:segments(v,false),expectedRoute:undefined,expectedStaticResource:undefined,bindingCode:undefined};
       if(!record(v)||typeof v.uri!=='string')throw new Error();
       const {uri,expectedRoute,expectedStaticResource}=v;
+      const parts=segments(uri,false);
       if(expectedStaticResource!==undefined){
-        if(expectedRoute!==undefined||!validIndex(expectedStaticResource,fixed.size))throw new Error();
-        return {uri,parts:segments(uri,false),expectedRoute:undefined,expectedStaticResource};
+        if(expectedRoute!==undefined||Object.hasOwn(v,'bindings')||!validIndex(expectedStaticResource,fixed.size))throw new Error();
+        return {uri,parts,expectedRoute:undefined,expectedStaticResource,bindingCode:undefined};
       }
       if(!validIndex(expectedRoute,routes.length))throw new Error();
-      return {uri,parts:segments(uri,false),expectedRoute,expectedStaticResource:undefined};
+      return {uri,parts,expectedRoute,expectedStaticResource:undefined,
+        bindingCode:Object.hasOwn(v,'bindings')?bindingFinding(v.bindings,routes[expectedRoute],parts):undefined};
     });
     const out:Finding[]=[];
     const covered=new Set<number>();
@@ -67,7 +79,11 @@ export function checkRoutes(input:unknown):Finding[]{
       const matches=matchingRoutes(routes,parts);
       if(matches.length)out.push({code:'STATIC_RESOURCE_PRECEDES_TEMPLATE',staticResource,routes:matches});
     }
-    samples.forEach(({uri,parts:s,expectedRoute,expectedStaticResource},i)=>{
+    samples.forEach(({uri,parts:s,expectedRoute,expectedStaticResource,bindingCode},i)=>{
+      if(bindingCode!==undefined){
+        out.push({code:bindingCode,sample:i,expectedRoute});
+        return;
+      }
       const {routes:matches,staticResource}=resolveSample(definition,uri,s);
       if(expectedStaticResource!==undefined){
         if(staticResource!==undefined){
