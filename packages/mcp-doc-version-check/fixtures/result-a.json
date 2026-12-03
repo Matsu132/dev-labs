@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "library": "mismatch",
+      "version": "2.0.0"
+    },
+    {
+      "library": "missing",
+      "text": "Synthetic example, not shown"
+    },
+    {
+      "library": "ranged",
+      "version": "1.2.0"
+    }
+  ]
+}

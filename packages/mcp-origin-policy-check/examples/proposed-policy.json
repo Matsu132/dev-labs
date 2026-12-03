@@ -1,0 +1,6 @@
+{
+  "hosts": [
+    "service.invalid"
+  ],
+  "origins": []
+}

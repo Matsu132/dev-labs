@@ -1,0 +1,9 @@
+{
+  "events": [
+    {"event":"create","task":"example","status":"working"},
+    {"event":"status","task":"example","status":"input_required"},
+    {"event":"status","task":"example","status":"working"},
+    {"event":"status","task":"example","status":"completed"},
+    {"event":"result","task":"example"}
+  ]
+}

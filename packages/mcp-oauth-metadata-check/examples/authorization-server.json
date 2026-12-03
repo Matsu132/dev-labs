@@ -1,0 +1,7 @@
+{
+  "issuer": "https://issuer.example.invalid",
+  "authorization_endpoint": "https://issuer.example.invalid/authorize",
+  "token_endpoint": "https://issuer.example.invalid/token",
+  "jwks_uri": "https://issuer.example.invalid/keys",
+  "client_id_metadata_document_supported": true
+}

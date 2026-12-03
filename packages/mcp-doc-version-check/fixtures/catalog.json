@@ -1,0 +1,20 @@
+{
+  "libraries": [
+    {
+      "library": "mismatch",
+      "version": "1.1.0"
+    },
+    {
+      "library": "missing",
+      "version": "1.1.0"
+    },
+    {
+      "library": "ranged",
+      "version": "^1.1.0"
+    },
+    {
+      "library": "tagged",
+      "version": "latest"
+    }
+  ]
+}

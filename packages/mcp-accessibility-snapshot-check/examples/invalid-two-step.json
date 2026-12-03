@@ -1,0 +1,15 @@
+{
+  "maxNodes": 2,
+  "steps": [
+    {"nodes": [{"role": "button", "name": "Open details", "ref": "e1"}]},
+    {
+      "nodes": [
+        {"role": "group", "children": [
+          {"role": "textbox", "name": " ", "ref": "e2"},
+          {"role": "link", "name": "Read more", "ref": "e2"}
+        ]}
+      ],
+      "requiredRefs": ["e1"]
+    }
+  ]
+}

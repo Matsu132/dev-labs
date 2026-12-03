@@ -1,0 +1,14 @@
+{
+  "manifest_version": "0.4",
+  "name": "synthetic-example",
+  "version": "1.0.0",
+  "description": "Static metadata fixture",
+  "author": {"name":"Synthetic maintainer"},
+  "server": {
+    "type":"binary",
+    "entry_point":"server/example",
+    "mcp_config":{"command":"inert-fixture-placeholder","args":["${user_config.label}"]}
+  },
+  "user_config":{"label":{"type":"string","title":"Label","description":"Synthetic label"}},
+  "tools":[{"name":"sample","description":"Synthetic description"}]
+}

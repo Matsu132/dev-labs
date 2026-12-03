@@ -1,0 +1,14 @@
+{
+  "label": "beta",
+  "tools": [
+    {
+      "server": "server-one",
+      "name": "fetch_record"
+    },
+    {
+      "server": "server-one",
+      "name": "version_b",
+      "description": "synthetic phrase"
+    }
+  ]
+}

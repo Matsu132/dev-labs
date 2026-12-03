@@ -62,6 +62,28 @@ node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-li
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout. File diagnostics distinguish unreadable input from invalid JSON or an invalid Inspector envelope without printing the path or any input text.
 
+### Local SARIF reports
+
+Use `--format sarif` for one [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html) JSON report:
+
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --format sarif catalog.json > catalog.sarif
+```
+
+The report uses existing finding codes as rule IDs and indexed catalog paths as logical locations. It includes no input paths or values, fabricated file positions, uploads, or hosted integration. A clean catalog emits a run with no results and exits 0; findings still exit 1 and unreadable or malformed input exits 2 without a report. These logical-only results are intended for local consumers, not guaranteed to satisfy hosted upload validation.
+
+### Require one list kind in CI
+
+With `--expect-group tools|resources|prompts|resourceTemplates`, require the selected group to be the only catalog group in the snapshot. An empty array is valid, but a different or mixed catalog produces an `EXPECTED_GROUP` finding and exit 1. Other metadata is permitted.
+
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --expect-group resourceTemplates templates.json
+printf '%s' '{"result":{"resourceTemplates":[]},"appInfo":{}}' |
+  node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --expect-group resourceTemplates -
+```
+
+This assertion is opt-in and works with the existing input and report formats. Without it, mixed snapshots still work normally.
+
 ### Output schema profiles
 
 The default `legacy` profile requires each tool output schema to declare root `type: "object"`. For a snapshot targeting [MCP 2026-07-28](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/server/tools.mdx#output-schema), select the newer output-schema shape explicitly:
@@ -71,6 +93,12 @@ node packages/mcp-catalog-lint/dist/cli.js --output-schema-profile 2026-07-28 ca
 ```
 
 The library accepts `lintCatalog(catalog, '2026-07-28')`; the local MCP tool accepts an optional `outputSchemaProfile` argument of the same value. The newer mode allows Boolean or object JSON Schemas, including schemas for array/scalar outputs, without evaluating any schema or resolving references. It does not change input schema rules, catalog input formats, or report shape.
+
+### Icon metadata shape
+
+Use `--check-icons` to validate optional [MCP icon metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#icons) in tools, prompts, static resources and templates. The checks cover array and object shape, nonblank `src`, `theme` of `light` or `dark`, and sizes of `any` or positive dimensions such as `48x48`. Default linting is unchanged. In the library pass `{checkIcons: true}` as the third argument; the local MCP tool accepts a `checkIcons` Boolean.
+
+This is not a safety or rendering check: it does not resolve, request or decode sources, verify MIME type, or validate image contents. Findings do not contain icon contents or source values.
 
 ### Tool name portability
 
@@ -110,6 +138,10 @@ node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --forma
 ### Prompt argument declarations
 
 When a prompt declares `arguments`, Catalog Lint expects an array of objects with nonblank names, optional string descriptions, and optional Boolean `required` flags. Exact duplicate argument names are reported at later positions within the same prompt. Omitting `arguments` or giving an empty array is valid. The linter does not retrieve or run prompts.
+
+### Optional resource metadata
+
+Static resource `size` is an optional byte count. When supplied, it must be a nonnegative JavaScript safe integer, including zero. Static resources and templates may also declare `mimeType`; the linter checks [media type name syntax](https://www.rfc-editor.org/rfc/rfc6838#section-4.2) in `type/subtype` form, with optional token or quoted parameters. It does not look up registrations, compare declared sizes with actual bytes, validate parameter semantics, or fetch resources. The reports identify locations without including resource metadata values.
 
 ## 日本語の導入
 

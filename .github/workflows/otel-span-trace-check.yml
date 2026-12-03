@@ -1,0 +1,22 @@
+name: OpenTelemetry Span Trace Check
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/otel-span-trace-check/**', '.github/workflows/otel-span-trace-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/otel-span-trace-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/spans.json

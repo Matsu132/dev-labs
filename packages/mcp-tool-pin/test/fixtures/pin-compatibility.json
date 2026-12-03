@@ -1,0 +1,24 @@
+[
+  {
+    "label": "unicode-and-property-order",
+    "pin": {
+      "server": "fixture-server-🌿",
+      "name": "inspect-資料",
+      "digest": "704794537d6f04519fa5d439a22c57a9056e67455e3129efd6c76df33a95d15c"
+    },
+    "approved": "{\"name\":\"inspect-資料\",\"description\":\"カフェ ☕ café\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"é\",\"a\"],\"properties\":{\"é\":{\"type\":\"boolean\"},\"a\":{\"type\":\"null\"}}},\"annotations\":{\"readOnlyHint\":false}}",
+    "equivalent": "{\"annotations\":{\"readOnlyHint\":false},\"inputSchema\":{\"properties\":{\"a\":{\"type\":\"null\"},\"é\":{\"type\":\"boolean\"}},\"required\":[\"é\",\"a\"],\"type\":\"object\"},\"description\":\"カフェ ☕ caf\\u00e9\",\"name\":\"inspect-資料\"}",
+    "changed": "{\"name\":\"inspect-資料\",\"description\":\"カフェ ☕ café\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"a\",\"é\"],\"properties\":{\"é\":{\"type\":\"boolean\"},\"a\":{\"type\":\"null\"}}},\"annotations\":{\"readOnlyHint\":false}}"
+  },
+  {
+    "label": "numbers-arrays-null-and-false",
+    "pin": {
+      "server": "fixture-server-2",
+      "name": "sample-numbers",
+      "digest": "71705da1e70198b7ba22e0853ee5d985f152109e57d876b923ffcb63108e9421"
+    },
+    "approved": "{\"name\":\"sample-numbers\",\"description\":\"Numeric fixtures\",\"inputSchema\":{\"type\":\"object\"},\"examples\":[-0,1e3,1.2500,0.0000001,null,false]}",
+    "equivalent": "{\"examples\":[0,1000,1.25,1e-7,null,false],\"inputSchema\":{\"type\":\"object\"},\"description\":\"Numeric fixtures\",\"name\":\"sample-numbers\"}",
+    "changed": "{\"name\":\"sample-numbers\",\"description\":\"Numeric fixtures\",\"inputSchema\":{\"type\":\"object\"},\"examples\":[-0,1e3,1.2500,0.0000001,false,null]}"
+  }
+]

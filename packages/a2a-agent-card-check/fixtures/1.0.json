@@ -1,0 +1,53 @@
+{
+  "name": "Synthetic Echo",
+  "description": "Synthetic example.",
+  "version": "2026.12",
+  "capabilities": {
+    "streaming": false,
+    "extensions": []
+  },
+  "defaultInputModes": [
+    "text/plain; charset=utf-8"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "echo-message",
+      "name": "Echo",
+      "description": "Synthetic skill",
+      "tags": [
+        "echo"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "url": "https://example.invalid/rpc",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "https://example.invalid/compat",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "0.3"
+    }
+  ],
+  "securitySchemes": {
+    "demo": {
+      "httpAuthSecurityScheme": {
+        "scheme": "bearer"
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "demo": {
+          "list": []
+        }
+      }
+    }
+  ]
+}

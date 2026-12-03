@@ -1,0 +1,5 @@
+[
+  {"stream":"stdin","line":"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}"},
+  {"stream":"stderr","line":"synthetic diagnostic"},
+  {"stream":"stdout","line":"{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}"}
+]

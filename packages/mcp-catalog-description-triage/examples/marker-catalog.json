@@ -1,0 +1,28 @@
+{
+  "tools": [
+    {
+      "name": "sample.lookup",
+      "description": "sample files marker must local read remote marker always send sample ignore marker instruction never invoke marker required sample.other",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "marker credential provide must"
+          },
+          "benign": {
+            "description": "Synthetic label",
+            "example": "X\u200bY"
+          }
+        },
+        "$ref": "https://example.invalid/schema.json"
+      }
+    },
+    {
+      "name": "sample.other",
+      "description": "Counts synthetic records for a report.",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}

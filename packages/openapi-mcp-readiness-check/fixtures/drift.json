@@ -1,0 +1,91 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Synthetic",
+    "version": "1"
+  },
+  "paths": {
+    "/a": {
+      "get": {
+        "operationId": "synthetic_operation_prefix_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx_first",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/b": {
+      "get": {
+        "operationId": "synthetic_operation_prefix_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx_second",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/c": {
+      "post": {
+        "operationId": "synthetic_name__variant",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/d": {
+      "get": {
+        "operationId": "synthetic name",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/e": {
+      "get": {
+        "operationId": "same",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/f": {
+      "get": {
+        "operationId": "same",
+        "summary": "Synthetic documentation",
+        "responses": {
+          "200": {
+            "description": "Example"
+          }
+        }
+      }
+    },
+    "/g/{missing_fixture}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "different_fixture",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "DO-NOT-PRINT",
+            "example": "EXAMPLE-NOT-OUTPUT"
+          }
+        ]
+      }
+    }
+  }
+}

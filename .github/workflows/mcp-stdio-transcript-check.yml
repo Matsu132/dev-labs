@@ -1,0 +1,22 @@
+name: MCP Stdio Transcript Check
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/mcp-stdio-transcript-check/**', '.github/workflows/mcp-stdio-transcript-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/mcp-stdio-transcript-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/clean.json

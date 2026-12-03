@@ -35,6 +35,16 @@ Omitting the reason preserves decision-only checking.
 
 The command returns exit 0 if every assertion matches, 1 for a mismatch, and 2 for invalid input. Its JSON report contains only stable codes and zero-based indexes, not the fixture contents or file path. It does not connect to a server or send headers.
 
+### Lint duplicate allowlist entries
+
+```sh
+node bin/check-fixture.mjs --lint-duplicates examples/policy-fixture.json
+```
+
+The optional flag fails with exit 1 for redundant allowlist entries, in addition to ordinary case mismatches. Hosts compare case-insensitively (including their explicit ports); canonical Origins compare exactly. Each occurrence after the first produces `DUPLICATE_ALLOWLIST_ENTRY`, the group (`hosts` or `origins`), and its zero-based index. Case findings come first, then duplicate Host and Origin findings in input order. The command never reports the entry values or changes the file.
+
+Without this flag duplicate entries are accepted and decisions are unchanged. Invalid input still exits 2. The authoring schema permits duplicates because the lint is optional.
+
 ## Author fixtures with editor validation
 
 Use the checked-in [JSON Schema](schemas/policy-fixture.schema.json) for structure, array limits and completion. With the repository opened as the workspace in VS Code, add this [local schema association](https://code.visualstudio.com/docs/languages/json#_mapping-to-a-schema-in-the-workspace) to your workspace settings:

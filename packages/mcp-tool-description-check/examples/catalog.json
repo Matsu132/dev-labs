@@ -1,0 +1,25 @@
+{
+  "tools": [
+    {
+      "name": "count_pages",
+      "description": "Count the pages in a local document. Use this tool for estimating print length.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "Path to the local document."
+          }
+        }
+      }
+    },
+    {
+      "name": "list_chapters",
+      "description": "List chapter headings when preparing a table of contents.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

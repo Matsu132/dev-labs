@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "demo": {
+      "command": "/synthetic/node",
+      "args": [
+        "/synthetic/server.mjs"
+      ],
+      "env": {
+        "DEMO_TOKEN": "${DEMO_TOKEN}"
+      }
+    }
+  }
+}

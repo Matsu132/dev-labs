@@ -183,3 +183,62 @@ test('later repeat snapshots expose mutations once and preserve older fixtures',
   assert.equal(ambiguous.status,2);
   assert.deepEqual(JSON.parse(ambiguous.stdout),{findings:[invalid]});
 });
+
+test('explicit expected finding only changes single-fixture exit status',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-expected-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const fixture=join(dir,'fixture.json');
+  const flag='--expect-finding';
+  const readOnly='READ_ONLY_MUTATION';
+  writeFileSync(fixture,violation);
+  const ordinary=run(fixture);
+  const accepted=run(flag,readOnly,fixture);
+  assert.equal(ordinary.status,1);
+  assert.equal(accepted.status,0,accepted.stderr);
+  assert.equal(accepted.stdout,ordinary.stdout);
+  assert.equal(accepted.stderr,'');
+  assert.equal(run(flag,'NON_ADDITIVE_CHANGE',fixture).status,1);
+  writeFileSync(fixture,clean);
+  assert.equal(run(flag,readOnly,fixture).status,1);
+});
+
+test('expected finding rejects additional violations or warnings enforced by policy',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-expected-mixed-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const sample=join(dir,'fixture.json');
+  const flag='--expect-finding';
+  writeFileSync(sample,JSON.stringify({
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},
+    before:{resource:1},after:{},afterRepeats:[{resource:2}],
+  }));
+  const extraError=run(flag,'NON_ADDITIVE_CHANGE',sample);
+  assert.equal(extraError.status,1);
+  assert.deepEqual(JSON.parse(extraError.stdout),{findings:[
+    {severity:'error',code:'NON_ADDITIVE_CHANGE'},{severity:'error',code:'NON_IDEMPOTENT_CHANGE'},
+  ]});
+  writeFileSync(sample,JSON.stringify({annotations:{idempotentHint:true},before:{},after:{}}));
+  const warning=run(flag,'REPEAT_NOT_OBSERVED',sample);
+  assert.equal(warning.status,0,warning.stderr);
+  const enforced=run('--require-readonly-declaration',flag,'REPEAT_NOT_OBSERVED',sample);
+  assert.equal(enforced.status,1);
+  assert.equal(enforced.stdout,warning.stdout);
+});
+
+test('expected finding never masks invalid input and is unavailable in batch mode',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-expected-invalid-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const fixture=join(dir,'fixture.json');
+  const flag='--expect-finding';
+  const code='READ_ONLY_MUTATION';
+  writeFileSync(fixture,'{}');
+  const invalidFixture=run(flag,code,fixture);
+  assert.equal(invalidFixture.status,2);
+  assert.deepEqual(JSON.parse(invalidFixture.stdout),{findings:[invalid]});
+  writeFileSync(fixture,'{');
+  assert.equal(run(flag,code,fixture).status,2);
+  assert.equal(run(flag,'INVALID_FIXTURE',fixture).status,2);
+  assert.equal(run(flag,'UNKNOWN',fixture).status,2);
+  assert.equal(run(flag,code,flag,code,fixture).status,2);
+  assert.equal(run(flag,code,'--batch',fixture,fixture).status,2);
+  assert.equal(run(flag).status,2);
+});

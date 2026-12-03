@@ -1,0 +1,6 @@
+[
+  {"method":"message/send","task":"example","created":true,"state":"submitted"},
+  {"method":"message/stream","task":"example","state":"working"},
+  {"method":"message/stream","task":"example","artifacts":["output"]},
+  {"method":"tasks/get","task":"example","state":"completed","artifacts":["output"]}
+]

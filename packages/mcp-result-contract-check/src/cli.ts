@@ -5,11 +5,12 @@ const maxBatchFiles=64;
 const maxBatchInputBytes=1024*1024;
 
 type Source={kind:'schema'; schemaPath:string}|{kind:'catalog'; catalogPath:string; toolName:string};
-function parseArgs(args: string[]): { source: Source; resultPaths: string[]; batch: boolean; failOnWarning: boolean; redactPaths: boolean; jsonRpcResult: boolean; expectedOutcome?: Outcome } | undefined {
+function parseArgs(args: string[]): { source: Source; resultPaths: string[]; batch: boolean; failOnWarning: boolean; redactPaths: boolean; jsonRpcResult: boolean; checkContentBlockShapes: boolean; expectedOutcome?: Outcome } | undefined {
   let batch = false;
   let failOnWarning = false;
   let redactPaths = false;
   let jsonRpcResult = false;
+  let checkContentBlockShapes = false;
   let expectedOutcome: Outcome | undefined;
   let source: Source | undefined;
   let index = 0;
@@ -24,6 +25,8 @@ function parseArgs(args: string[]): { source: Source; resultPaths: string[]; bat
       redactPaths = true;
     } else if (flag === '--jsonrpc-result' && !jsonRpcResult) {
       jsonRpcResult = true;
+    } else if (flag === '--check-content-block-shapes' && !checkContentBlockShapes) {
+      checkContentBlockShapes = true;
     } else if (flag === '--expect-outcome' && expectedOutcome === undefined) {
       const value = args[index++];
       if (value !== 'success' && value !== 'tool-error') return;
@@ -45,7 +48,7 @@ function parseArgs(args: string[]): { source: Source; resultPaths: string[]; bat
   const resultPaths=args.slice(index);
   if(resultPaths.some(path=>!path)||(!batch&&resultPaths.length!==1)||
      (batch&&(resultPaths.length<2||resultPaths.length>maxBatchFiles)))return;
-  return {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,expectedOutcome};
+  return {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,checkContentBlockShapes,expectedOutcome};
 }
 
 const record=(value:unknown):value is Record<string,unknown>=>
@@ -92,15 +95,16 @@ const failed=(findings:Finding[],failOnWarning:boolean)=>
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: check [--fail-on-warning] [--redact-paths] [--jsonrpc-result] [--batch] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json> [...]');
+  console.error('Usage: check [--fail-on-warning] [--redact-paths] [--jsonrpc-result] [--check-content-block-shapes] [--batch] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json> [...]');
   process.exitCode=2;
 } else {
-  const {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,expectedOutcome} = options;
+  const {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,checkContentBlockShapes,expectedOutcome} = options;
+  const checkOptions={checkContentBlockShapes};
   try {
     if(batch){
       const check=source.kind==='catalog'
-        ? prepareCatalogCheck(readBatchJson(source.catalogPath),source.toolName,expectedOutcome)
-        : ((schema:unknown)=>(value:unknown)=>checkResult(schema,value,expectedOutcome))(
+        ? prepareCatalogCheck(readBatchJson(source.catalogPath),source.toolName,expectedOutcome,checkOptions)
+        : ((schema:unknown)=>(value:unknown)=>checkResult(schema,value,expectedOutcome,checkOptions))(
           source.schemaPath==='-'?undefined:readBatchJson(source.schemaPath));
       let status=0;
       const results=resultPaths.map((path,index)=>{
@@ -121,8 +125,8 @@ if (!options) {
       const input:unknown=JSON.parse(readFileSync(resultPaths[0],'utf8'));
       const result=jsonRpcResult?extractResult(input):input;
       const findings=source.kind==='catalog'
-        ? checkCatalogResult(JSON.parse(readFileSync(source.catalogPath,'utf8')),source.toolName,result,expectedOutcome)
-        : checkResult(source.schemaPath==='-'?undefined:JSON.parse(readFileSync(source.schemaPath,'utf8')),result,expectedOutcome);
+        ? checkCatalogResult(JSON.parse(readFileSync(source.catalogPath,'utf8')),source.toolName,result,expectedOutcome,checkOptions)
+        : checkResult(source.schemaPath==='-'?undefined:JSON.parse(readFileSync(source.schemaPath,'utf8')),result,expectedOutcome,checkOptions);
       const reportFindings=redactPaths||jsonRpcResult?redact(findings):findings;
       console.log(JSON.stringify({findings:reportFindings},null,2));
       process.exitCode=failed(findings,failOnWarning)?1:0;

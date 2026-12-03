@@ -1,0 +1,5 @@
+{
+  "messages": [
+    {"method": "tools/list", "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
+  ]
+}

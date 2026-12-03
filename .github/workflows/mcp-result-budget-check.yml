@@ -1,0 +1,28 @@
+name: mcp-result-budget-check
+on:
+  push:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-result-budget-check/**'
+      - '.github/workflows/mcp-result-budget-check.yml'
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-result-budget-check/**'
+      - '.github/workflows/mcp-result-budget-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/mcp-result-budget-check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/exact-budget.json

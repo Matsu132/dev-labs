@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {readFile} from 'node:fs/promises';
+import {toSarif} from './sarif.js';
 import {catalogGroups, lintCatalog, type OutputSchemaProfile} from './lint.js';
 
 const STDIN_LIMIT_BYTES = 1_048_576;
@@ -17,8 +18,9 @@ async function readStdin(): Promise<string> {
   return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(Buffer.concat(chunks, bytes));
 }
 
-type Format = 'text' | 'json';
+type Format = 'text' | 'json' | 'sarif';
 type InputFormat = 'snapshot' | 'inspector-json';
+type CatalogGroup = typeof catalogGroups[number];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -35,19 +37,21 @@ function inspectorResult(value: unknown): Record<string, unknown> {
   return result;
 }
 
-function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile; portableToolNames: boolean} | undefined {
+function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile; portableToolNames: boolean; checkIcons: boolean; expectedGroup?: CatalogGroup} | undefined {
   let file: string | undefined;
   let format: Format | undefined;
   let inputFormat: InputFormat | undefined;
   let profile: OutputSchemaProfile | undefined;
   let portableToolNames = false;
+  let checkIcons = false;
+  let expectedGroup: CatalogGroup | undefined;
   let flags = true;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (flags && arg === '--') { flags = false; continue; }
     if (flags && arg === '--format') {
       const value = args[++i];
-      if (format !== undefined || (value !== 'json' && value !== 'text')) return;
+      if (format !== undefined || (value !== 'json' && value !== 'text' && value !== 'sarif')) return;
       format = value;
       continue;
     }
@@ -63,20 +67,32 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
       profile = value;
       continue;
     }
+    if (flags && arg === '--check-icons') {
+      if (checkIcons) return;
+      checkIcons = true;
+      continue;
+    }
     if (flags && arg === '--portable-tool-names') {
       if (portableToolNames) return;
       portableToolNames = true;
       continue;
     }
+    if (flags && arg === '--expect-group') {
+      const value = catalogGroups.find(group => group === args[i + 1]);
+      if (expectedGroup !== undefined || value === undefined) return;
+      expectedGroup = value;
+      i++;
+      continue;
+    }
     if (file !== undefined || (flags && arg !== '-' && arg.startsWith('-'))) return;
     file = arg;
   }
-  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy', portableToolNames} : undefined;
+  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy', portableToolNames, checkIcons, expectedGroup} : undefined;
 }
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] <catalog.json|->');
+  console.error('Usage: node dist/cli.js [--format text|json|sarif] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] [--check-icons] [--expect-group tools|resources|prompts|resourceTemplates] <catalog.json|->');
   process.exit(2);
 }
 
@@ -86,9 +102,19 @@ try {
   const source = fromStdin ? await readStdin() : await readFile(options.file, 'utf8');
   reading = false;
   const data: unknown = JSON.parse(source);
-  const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data, options.profile, {portableToolNames: options.portableToolNames});
+  const catalog = options.inputFormat === 'inspector-json' ? inspectorResult(data) : data;
+  const findings = lintCatalog(catalog, options.profile, {portableToolNames: options.portableToolNames, checkIcons: options.checkIcons});
+  const expected = options.expectedGroup;
+  if (expected && isRecord(catalog)) {
+    const groups = catalogGroups.filter(group => Object.hasOwn(catalog, group));
+    if (groups.length !== 1 || groups[0] !== expected) {
+      findings.push({code: 'EXPECTED_GROUP', path: `$.${expected}`, message: 'Expected this as the only catalog group'});
+    }
+  }
   if (options.format === 'json') {
     console.log(JSON.stringify({findings}));
+  } else if (options.format === 'sarif') {
+    console.log(JSON.stringify(toSarif(findings)));
   } else {
     for (const finding of findings) console.log(`${finding.code} ${finding.path}: ${finding.message}`);
     if (!findings.length) console.log('Catalog lint passed');

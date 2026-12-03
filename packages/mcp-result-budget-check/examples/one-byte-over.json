@@ -1,0 +1,16 @@
+{
+  "policy": {
+    "maxResultBytes": 47,
+    "maxBlockBytes": 33
+  },
+  "results": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "résumé!"
+        }
+      ]
+    }
+  ]
+}
