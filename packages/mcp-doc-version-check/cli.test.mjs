@@ -51,7 +51,7 @@ test('compares exact prerelease and build suffixes without inspecting document t
 
 test('recognizes documented selector syntax without resolving a range', (t) => {
   const write = tempWriter(t);
-  const versions = ['latest', 'next-beta', '^1.2.3', '~2.0', '1.x', '*', '1.2', '1.0.0 - 2.0.0', '>= 1.0.0 <2.0.0 || 3.x', 'v1.2.3'];
+  const versions = ['latest', 'next-beta', '^1.2.3', '~2.0', '1.x', '*', '1.2', '1.0.0 - 2.0.0', '1.0.0-rc.1 || 2.0.0', '1.0.0-rc.1 - 2.0.0', '1.0.0-rc.1+build || 2.x', '>= 1.0.0 <2.0.0 || 3.x', 'v1.2.3'];
   const libraries = versions.map((version, n) => ({ library: 'test' + n, version }));
   const catalog = write('catalog', { libraries });
   const results = write('result', { results: libraries.map(({ library }) => ({ library, version: '1.2.3' })) });
@@ -72,6 +72,8 @@ test('invalid files, rows, or versions report no underlying data or partial find
     { results: Array(501).fill({ library: 'sample', version: '1.2.3' }) },
     { results: [{ library: 'unexpected', version: '2.0.0' }] },
     { results: [{ library: 'sample', version: '2.0.0' }, { library: 'sample', version: '1.2.3-01' }] },
+    { results: [{ library: 'sample', version: '1.0.0-01 || 2.0.0' }] },
+    { results: [{ library: 'sample', version: '1.0.0-01 - 2.0.0' }] },
     { results: [{ library: 'sample', version: 'https://invalid.example/' }] },
     { results: [{ library: 'sample', version: 123 }] },
   ];

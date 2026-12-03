@@ -11,15 +11,23 @@ const SELECTOR = /^(?:[~^]|[<>]=?|=)?v?(?:[0-9]+|[xX*])(?:\.(?:[0-9]+|[xX*])){0,
 const TAG = /^[A-Za-z][A-Za-z0-9_.-]*$/;
 const usage = 'Usage: node cli.mjs <catalog.json> <result.json> [result.json ...]';
 
+function isExact(value) {
+  const match = EXACT.exec(value);
+  return match !== null && !match[4]?.split('.').some((part) => /^0[0-9]+$/.test(part));
+}
+
+function isSelector(part) {
+  if (!SELECTOR.test(part)) return false;
+  const endpoint = part.replace(/^(?:[~^]|[<>]=?|=)?v?/, '');
+  // Validate complete concrete endpoints individually; partial/wildcard selectors remain supported.
+  return !/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+]\S*)?$/.test(endpoint) || isExact(endpoint);
+}
+
 function classify(value) {
   if (typeof value !== 'string' || value.length > 128 || value !== value.trim()) throw new Error();
-  const exact = EXACT.exec(value);
-  if (exact && !exact[4]?.split('.').some((part) => /^0[0-9]+$/.test(part))) return 'exact';
-  // Do not turn malformed bare versions into a range.
-  if (/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+].*)?$/.test(value)) throw new Error();
+  if (isExact(value)) return 'exact';
   if (TAG.test(value)) return 'nonexact';
   const alternatives = value.split(/\s*\|\|\s*/u);
-  const isSelector = (part) => SELECTOR.test(part);
   if (alternatives.every((part) => {
     const interval = part.split(' - ');
     if (interval.length === 2) return interval.every(isSelector);
