@@ -91,11 +91,15 @@ function component(value, path, rule, root, add) {
   if (result.kind === 'file' && rule.extensions && !rule.extensions.includes(extname(result.path))) add('COMPONENT_FILE_EXTENSION',path);
 }
 
-function components(value, root, prefix, add, strictConflict = false) {
+function components(value, root, prefix, add, {strictConflict = false, manifestless = false} = {}) {
   for (const [key,rule] of Object.entries(componentRules)) {
     if (!has(value,key) || (strictConflict && strictConflictFields.has(key))) continue;
     const entry = value[key];
     const path = prefix + '/' + key;
+    if (manifestless && key === 'hooks') {
+      if (!object(entry)) add('MARKETPLACE_HOOKS_INLINE_OBJECT',path);
+      continue; // Inline metadata only: never inspect hook bodies or open files.
+    }
     if (key === 'commands' && object(entry)) {
       const rows = Object.values(entry);
       if (rows.length > MAX_ENTRIES) { add('COMPONENT_LIMIT',path); continue; }
@@ -125,7 +129,7 @@ export function checkPlugin(pluginRoot, {marketplaceRoot,repoProfile = false} = 
     const result = manifest(root,'plugin.json');
     if (result.status) {
       if (!(optional && result.status === 'MISSING')) add('PLUGIN_MANIFEST_' + result.status,path);
-      return;
+      return result.status === 'MISSING' ? false : undefined;
     }
     const value = result.value;
     if (!validName(value.name)) add('PLUGIN_NAME',path + '/name');
@@ -163,13 +167,13 @@ export function checkPlugin(pluginRoot, {marketplaceRoot,repoProfile = false} = 
     const resolved = resolveRelative(market,entry.source,'directory',true);
     if (resolved.status) { add('MARKETPLACE_SOURCE_' + resolved.status,path + '/source'); continue; }
     const hasManifest = plugin(resolved.path,path + '/manifest',named ? entry.name : undefined,!repoProfile);
-    const strictConflict = hasManifest && entry.strict === false;
+    const strictConflict = hasManifest === true && entry.strict === false;
     if (strictConflict) {
       for (const key of strictConflictFields) {
         if (has(entry,key)) add('MARKETPLACE_MANIFEST_CONFLICT',path + '/' + key);
       }
     }
-    components(entry,resolved.path,path,add,strictConflict);
+    components(entry,resolved.path,path,add,{strictConflict,manifestless:hasManifest === false});
   }
   return findings;
 }

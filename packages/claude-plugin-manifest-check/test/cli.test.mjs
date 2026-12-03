@@ -176,3 +176,26 @@ test('actual CLI reports only conflicting component fields on strict-false local
   })));
   assert.doesNotMatch(result.stdout,/PRIVATE-CONFLICT-MARKER|not-inspected/);
 });
+
+test('actual CLI only permits inline hook objects for local marketplace entries without a manifest', t => {
+  const market = sandbox(t);
+  const local = join(market,'sample');
+  const manifestless = join(market,'manifestless');
+  mkdirSync(manifestless);
+  writeManifest(local,'plugin.json',{name:'sample'});
+  for (const dir of [local,manifestless]) writeFileSync(join(dir,'hooks.json'),'PRIVATE-HOOKS-UNREAD');
+  writeManifest(market,'marketplace.json',{name:'test-market',owner:{name:'Owner'},plugins:[
+    {name:'manifestless',source:'./manifestless',hooks:'./hooks.json'},
+    {name:'manifestless',source:'./manifestless',strict:false,hooks:[{}]},
+    {name:'manifestless',source:'./manifestless',hooks:null},
+    {name:'manifestless',source:'./manifestless',strict:false,hooks:{}},
+    {name:'manifestless',source:'./manifestless'},
+    {name:'sample',source:'./sample',hooks:'./hooks.json'},
+    {name:'external',source:{source:'github',repo:'synthetic/example'},hooks:'./hooks.json'},
+  ]});
+  const result = run(local,'--marketplace',market);
+  assert.deepEqual(decode(result,1),[0,1,2].map(i=>({
+    code:'MARKETPLACE_HOOKS_INLINE_OBJECT',path:'/marketplace/plugins/'+i+'/hooks',
+  })));
+  assert.doesNotMatch(result.stdout,/PRIVATE-HOOKS-UNREAD|hooks\.json/);
+});
