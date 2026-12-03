@@ -89,3 +89,23 @@ test('invalid UTF-8, empty captures, and size limits do not leak input', (t) => 
   const many = run(write('{"type":"STEP_STARTED"}\n'.repeat(2001)));
   assert.deepEqual(JSON.parse(many.stdout).findings.at(-1), { code: 'LINE_LIMIT_EXCEEDED', line: 2001 });
 });
+
+test('long opaque run, message, and call IDs remain valid within line and file bounds', (t) => {
+  const runId = 'synthetic-run-'.repeat(24);
+  const messageId = 'synthetic-message-'.repeat(24);
+  const toolCallId = 'synthetic-tool-'.repeat(24);
+  const path = make(t)([
+    { type: 'RUN_STARTED', runId },
+    { type: 'TEXT_MESSAGE_START', messageId },
+    { type: 'TEXT_MESSAGE_CONTENT', messageId },
+    { type: 'TEXT_MESSAGE_END', messageId },
+    { type: 'TOOL_CALL_START', toolCallId },
+    { type: 'TOOL_CALL_ARGS', toolCallId },
+    { type: 'TOOL_CALL_END', toolCallId },
+    { type: 'TOOL_CALL_RESULT', toolCallId },
+    { type: 'RUN_FINISHED', runId },
+  ]);
+  const result = run(path);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { findings: [], notices: [] });
+});

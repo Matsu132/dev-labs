@@ -19,7 +19,7 @@ const TOOL_FOLLOW = new Set(['TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_RESUL
 const PATCH_OPS = new Set(['add', 'remove', 'replace', 'move', 'copy', 'test']);
 const usage = 'Usage: node cli.mjs <events.jsonl>';
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-const isId = (id) => typeof id === 'string' && id.length <= 128 && id.trim() !== '';
+const isId = (id) => typeof id === 'string' && id.trim() !== '';
 const pointer = (path) => typeof path === 'string' && (path === '' || path.startsWith('/')) && !/~(?![01])/u.test(path);
 
 async function read(path) {
