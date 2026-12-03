@@ -1,0 +1,15 @@
+{"type":"RUN_STARTED","runId":"synthetic-first","threadId":"synthetic-thread","protocolVersion":"1.0"}
+{"type":"TEXT_MESSAGE_START","messageId":"synthetic-message","role":"assistant"}
+{"type":"TEXT_MESSAGE_CONTENT","messageId":"synthetic-message","delta":"Inert sample."}
+{"type":"TEXT_MESSAGE_END","messageId":"synthetic-message"}
+{"type":"TEXT_MESSAGE_START","messageId":"synthetic-second-message","role":"assistant"}
+{"type":"TEXT_MESSAGE_CONTENT","messageId":"synthetic-second-message","delta":"Another inert sample."}
+{"type":"TEXT_MESSAGE_END","messageId":"synthetic-second-message"}
+{"type":"TOOL_CALL_START","toolCallId":"synthetic-call","toolCallName":"inert-example"}
+{"type":"TOOL_CALL_ARGS","toolCallId":"synthetic-call","delta":"{}"}
+{"type":"TOOL_CALL_END","toolCallId":"synthetic-call"}
+{"type":"TOOL_CALL_RESULT","toolCallId":"synthetic-call","messageId":"synthetic-tool-message","role":"tool","content":"Inert result."}
+{"type":"STATE_DELTA","delta":[{"op":"replace","path":"/sample","value":1}]}
+{"type":"RUN_FINISHED","runId":"synthetic-first","threadId":"synthetic-thread"}
+{"type":"RUN_STARTED","runId":"synthetic-second","threadId":"synthetic-thread","protocolVersion":"1.0"}
+{"type":"RUN_ERROR","message":"Inert error."}

@@ -1,0 +1,12 @@
+{"type":"RUN_STARTED","runId":"synthetic-run"}
+{"type":"RUN_STARTED","runId":"synthetic-run"}
+{"type":"UNKNOWN_PRIVATE_TYPE","message":"redacted example"}
+{"type":"TEXT_MESSAGE_CONTENT","messageId":"synthetic-unstarted","delta":"Inert."}
+{"type":"TEXT_MESSAGE_END","messageId":"synthetic-unstarted"}
+{"type":"TOOL_CALL_ARGS","toolCallId":"synthetic-unstarted","delta":"{}"}
+{"type":"TOOL_CALL_END","toolCallId":"synthetic-unstarted"}
+{"type":"TOOL_CALL_RESULT","toolCallId":"synthetic-unstarted","content":"Inert."}
+malformed synthetic JSON
+{"type":"RUN_FINISHED","runId":"synthetic-run"}
+{"type":"STEP_STARTED","stepName":"synthetic-late"}
+{"type":"RUN_STARTED","runId":"synthetic-unfinished"}
