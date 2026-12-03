@@ -1,0 +1,96 @@
+import {posix} from 'node:path';
+
+const maxLinks=10000;
+const external=/^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/\/)/;
+const portablePath=/^[A-Za-z0-9][A-Za-z0-9_ .-]*(?:\/[A-Za-z0-9][A-Za-z0-9_ .-]*)*\.md$/;
+const simpleWikilink=/\[\[([^\x5B\x5D\n]+)\]\]/g;
+const inlineLink=/(?<!!)\[[^\x5B\x5D\n]*\]\(\s*(?:<([^>\n]+)>|([^\s()]+))\s*\)/g;
+
+function wikiTarget(value){
+  const target=value.split('|',1)[0].split('#',1)[0].trim();
+  if(!target||external.test(target))return;
+  return target;
+}
+
+function markdownTarget(value){
+  if(!value||external.test(value)||value.startsWith('/'))return;
+  const raw=value.split('#',1)[0];
+  if(!raw.endsWith('.md'))return;
+  try{
+    const decoded=decodeURIComponent(raw);
+    if(!decoded.startsWith('/')&&!decoded.includes('\\'))return decoded;
+  }catch{return raw;}
+}
+
+/** Resolve link edges against the known vault index, never against the filesystem. */
+export function checkLinks(notes,showPaths=false){
+  const paths=new Map(),names=new Map();
+  for(const [index,note] of notes.entries()){
+    paths.set(note.path,index);
+    const name=posix.basename(note.path,'.md');
+    if(!names.has(name))names.set(name,[]);
+    names.get(name).push(index);
+  }
+  const findings=[],incoming=new Set(),outgoing=new Set();
+  let count=0;
+  function add(source,line,target,kind){
+    if(target===undefined)return;
+    if(++count>maxLinks)throw new Error();
+    let destination;
+    if(kind==='wiki'){
+      const bare=target.replace(/\.md$/,'');
+      if(bare.includes('/')){
+        destination=paths.get(bare+'.md');
+      }else{
+        const matches=names.get(bare)??[];
+        if(matches.length>1){
+          findings.push({code:'AMBIGUOUS_WIKILINK',note:source,line});
+          return;
+        }
+        destination=matches[0];
+      }
+    }else{
+      const path=posix.normalize(posix.join(posix.dirname(notes[source].path),target));
+      if(path!=='..'&&!path.startsWith('../')&&!path.startsWith('/')){
+        destination=paths.get(path);
+      }
+    }
+    if(destination===undefined){
+      findings.push({code:kind==='wiki'?'MISSING_WIKILINK_TARGET':'MISSING_MARKDOWN_TARGET',note:source,line});
+    }else if(destination!==source){
+      outgoing.add(source);
+      incoming.add(destination);
+    }
+  }
+
+  for(const [source,note] of notes.entries()){
+    let fence;
+    for(const [index,raw] of note.body.split(/\r?\n/).entries()){
+      const marker=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw);
+      if(fence){
+        if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&marker[2].trim()==='')fence=undefined;
+        continue;
+      }
+      if(marker){fence=marker[1];continue;}
+      const line=raw.replace(/`[^`\n]*`/g,'');
+      const withoutWiki=line.replace(simpleWikilink,(_,target)=>{
+        add(source,index+1,wikiTarget(target),'wiki');
+        return '';
+      });
+      for(const match of withoutWiki.matchAll(inlineLink))add(source,index+1,markdownTarget(match[1]??match[2]),'markdown');
+    }
+  }
+  const errors=findings.length;
+  for(const [note] of notes.entries()){
+    if(!incoming.has(note))findings.push({code:'NO_INBOUND_LINKS',note});
+    if(!outgoing.has(note))findings.push({code:'NO_OUTBOUND_LINKS',note});
+  }
+  return {
+    exit:errors?1:0,
+    report:{
+      noteCount:notes.length,
+      findings,
+      ...(showPaths?{notes:notes.map(({path},index)=>portablePath.test(path)?{index,path}:{index})}:{}),
+    },
+  };
+}

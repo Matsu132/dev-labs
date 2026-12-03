@@ -1,0 +1,27 @@
+name: mcp-note-vault-link-check
+on:
+  push:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-note-vault-link-check/**'
+      - '.github/workflows/mcp-note-vault-link-check.yml'
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-note-vault-link-check/**'
+      - '.github/workflows/mcp-note-vault-link-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/mcp-note-vault-link-check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test

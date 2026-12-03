@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {test} from 'node:test';
+
+const cli=fileURLToPath(new URL('../bin/check.mjs',import.meta.url));
+const fixture=fileURLToPath(new URL('../examples/vault',import.meta.url));
+
+function expect(args,exit,report){
+  const result=spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});
+  assert.equal(result.status,exit,result.stderr);
+  assert.equal(result.stderr,'');
+  assert.equal(result.stdout,JSON.stringify(report)+'\n');
+}
+function withVault(run){
+  const base=mkdtempSync(join(tmpdir(),'note-vault-'));
+  const vault=join(base,'vault');
+  mkdirSync(vault);
+  try{run(vault,base);}finally{rmSync(base,{recursive:true,force:true});}
+}
+
+test('fixture reports broken links, same-name ambiguity, and isolated directions',()=>{
+  const findings=[
+    {code:'AMBIGUOUS_WIKILINK',note:0,line:2},
+    {code:'MISSING_WIKILINK_TARGET',note:0,line:2},
+    {code:'MISSING_MARKDOWN_TARGET',note:0,line:3},
+    {code:'NO_INBOUND_LINKS',note:1},
+    {code:'NO_OUTBOUND_LINKS',note:1},
+    {code:'NO_OUTBOUND_LINKS',note:3},
+  ];
+  expect([fixture],1,{noteCount:4,findings});
+  expect(['--show-relative-paths',fixture],1,{noteCount:4,findings,notes:[
+    {index:0,path:'Home.md'},{index:1,path:'Lonely.md'},{index:2,path:'a/Guide.md'},{index:3,path:'b/Guide.md'},
+  ]});
+});
+
+test('clean subfolder links pass and external URLs or fenced examples are not opened or counted',()=>{
+  withVault(vault=>{
+    mkdirSync(join(vault,'sub'));
+    writeFileSync(join(vault,'Home.md'),
+      '[[sub/Readme|a note]]\n[external](https://example.invalid/not-local.md)\n```\n[[fenced-away]]\n```\n');
+    writeFileSync(join(vault,'sub','Readme.md'),'[return](../Home.md#title)\n`[[inline-away]]`\n');
+    expect([vault],0,{noteCount:2,findings:[]});
+  });
+});
+
+test('ignores symlink entries and rejects a symlink passed as the root',()=>{
+  withVault((vault,base)=>{
+    mkdirSync(join(base,'other'));
+    writeFileSync(join(base,'other','Private.md'),'unrelated external text\n');
+    writeFileSync(join(vault,'Home.md'),'[[Alias]]\n');
+    symlinkSync(join(base,'other','Private.md'),join(vault,'Alias.md'));
+    symlinkSync(join(base,'other'),join(vault,'other-dir'));
+    symlinkSync(vault,join(base,'vault-alias'));
+    expect([vault],1,{noteCount:1,findings:[
+      {code:'MISSING_WIKILINK_TARGET',note:0,line:1},
+      {code:'NO_INBOUND_LINKS',note:0},
+      {code:'NO_OUTBOUND_LINKS',note:0},
+    ]});
+    expect([join(base,'vault-alias')],2,{findings:[{code:'INVALID_VAULT'}]});
+  });
+});
+
+test('oversized fixture fails without printing the note, name, or root',()=>{
+  withVault(vault=>{
+    writeFileSync(join(vault,'Private.md'),' '.repeat(256*1024+1));
+    expect([vault],2,{findings:[{code:'INVALID_VAULT'}]});
+  });
+});
+
+test('path dictionary omits nonportable names and links outside the fixture never resolve',()=>{
+  withVault((vault,base)=>{
+    writeFileSync(join(base,'neighbor.md'),'not part of the scan');
+    writeFileSync(join(vault,'secret[quote].md'),'[outside](../neighbor.md)\n');
+    expect(['--show-relative-paths',vault],1,{noteCount:1,findings:[
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:1},
+      {code:'NO_INBOUND_LINKS',note:0},
+      {code:'NO_OUTBOUND_LINKS',note:0},
+    ],notes:[{index:0}]});
+  });
+});
