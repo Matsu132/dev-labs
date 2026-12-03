@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "library": "mismatch",
+      "version": "2.0.0"
+    },
+    {
+      "library": "missing",
+      "version": null
+    },
+    {
+      "library": "tagged",
+      "version": "1.1.0"
+    }
+  ]
+}
