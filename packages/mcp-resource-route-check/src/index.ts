@@ -1,4 +1,4 @@
-type Finding = {code:string; routes?:number[]; sample?:number; expectedRoute?:number; actualRoute?:number};
+type Finding = {code:string; routes?:number[]; sample?:number; expectedRoute?:number; actualRoute?:number; staticResource?:number};
 const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const variable=/^\{[A-Za-z_][A-Za-z0-9_]*\}$/;
 const literal=/^[A-Za-z0-9._~-]+$/;
@@ -12,16 +12,27 @@ function segments(s:string,template:boolean):string[] {
   if(new Set(vars).size!==vars.length) throw new Error('repeated variable');
   return [m[1],...parts];
 }
+const matchingRoutes=(routes:string[][],parts:string[])=>routes.flatMap((route,index)=>
+  route.length===parts.length&&route.every((value,segment)=>value===parts[segment]||variable.test(value))?[index]:[]);
 export function checkRoutes(input:unknown):Finding[]{
   if(!record(input)||!Array.isArray(input.templates)||!Array.isArray(input.samples)||input.templates.length>200||input.samples.length>1000||
+    (input.staticResources!==undefined&&(!Array.isArray(input.staticResources)||input.staticResources.length>200))||
     (input.requireCoverage!==undefined&&typeof input.requireCoverage!=='boolean')) return [{code:'INVALID_FIXTURE'}];
   try {
     const routes=input.templates.map((v:unknown)=>{if(typeof v!=='string')throw new Error();return segments(v,true);});
+    const fixed=new Map<string,{index:number; parts:string[]}>();
+    const staticResources=(input.staticResources as unknown[]|undefined)??[];
+    staticResources.forEach((uri,index)=>{
+      if(typeof uri!=='string')throw new Error();
+      const parts=segments(uri,false);
+      if(fixed.has(uri))throw new Error();
+      fixed.set(uri,{index,parts});
+    });
     const samples=input.samples.map((v:unknown)=>{
-      if(typeof v==='string')return {parts:segments(v,false),expectedRoute:undefined};
+      if(typeof v==='string')return {uri:v,parts:segments(v,false),expectedRoute:undefined};
       if(!record(v)||typeof v.uri!=='string'||typeof v.expectedRoute!=='number'||
         !Number.isInteger(v.expectedRoute)||v.expectedRoute<0||v.expectedRoute>=routes.length)throw new Error();
-      return {parts:segments(v.uri,false),expectedRoute:v.expectedRoute};
+      return {uri:v.uri,parts:segments(v.uri,false),expectedRoute:v.expectedRoute};
     });
     const out:Finding[]=[];
     const covered=new Set<number>();
@@ -29,8 +40,17 @@ export function checkRoutes(input:unknown):Finding[]{
       const a=routes[i],b=routes[j];
       if(a.length===b.length&&a.every((v,k)=>v===b[k]||variable.test(v)||variable.test(b[k])))out.push({code:'OVERLAPPING_TEMPLATES',routes:[i,j]});
     }
-    samples.forEach(({parts:s,expectedRoute},i)=>{
-      const matches=routes.flatMap((r,j)=>r.length===s.length&&r.every((v,k)=>v===s[k]||variable.test(v))?[j]:[]);
+    for(const {index:staticResource,parts} of fixed.values()){
+      const matches=matchingRoutes(routes,parts);
+      if(matches.length)out.push({code:'STATIC_RESOURCE_PRECEDES_TEMPLATE',staticResource,routes:matches});
+    }
+    samples.forEach(({uri,parts:s,expectedRoute},i)=>{
+      const staticResource=fixed.get(uri)?.index;
+      if(staticResource!==undefined){
+        if(expectedRoute!==undefined)out.push({code:'SAMPLE_MATCHES_STATIC_RESOURCE',sample:i,expectedRoute,staticResource});
+        return;
+      }
+      const matches=matchingRoutes(routes,s);
       if(matches.length!==1)out.push({code:matches.length?'AMBIGUOUS_SAMPLE':'UNMATCHED_SAMPLE',sample:i,routes:matches});
       else if(expectedRoute!==undefined&&matches[0]!==expectedRoute)out.push({
         code:'UNEXPECTED_SAMPLE_ROUTE',sample:i,expectedRoute,actualRoute:matches[0],

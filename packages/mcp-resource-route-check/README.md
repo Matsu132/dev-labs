@@ -2,7 +2,7 @@
 
 Offline CI developer tool detecting overlapping resource templates and ambiguous or unmatched sample URIs. The MCP TypeScript SDK checks registered templates in sequence; overlapping routes can make selection order-dependent. Unlike Inspector's URI expansion, this checks pairs of routes without executing a server.
 
-Deliberately restricted subset: lowercase scheme and literal lowercase host, optional slash-separated nonempty ASCII unreserved segments, whole-segment simple variables with unique names. No query, fragment, percent encoding, ports, optional or exploded expressions, or URI normalization. Unsupported input fails closed. This is not an RFC 6570 validator or a security boundary. Static resources and SDK-specific matching are not modeled. Reports use zero-based indexes, not URI values.
+Deliberately restricted subset: lowercase scheme and literal lowercase host, optional slash-separated nonempty ASCII unreserved segments, whole-segment simple variables with unique names. No query, fragment, percent encoding, ports, optional or exploded expressions, or URI normalization. Unsupported input fails closed. This is not an RFC 6570 validator or a security boundary. The checker does not attempt general SDK-specific matching. Reports use zero-based indexes, not URI values.
 
 ## Quick start / 日本語導入
 Node.js 26 LTSを使用してください。テンプレートとサンプルURIをJSONに記録し、以下を実行します。
@@ -12,11 +12,11 @@ npm install --ignore-scripts --workspaces=false
 npm run build
 npm run check -- examples/routes.json
 ```
-Exit codes: 0 clean, 1 overlap or sample mismatch, 2 invalid/unsupported fixture. Limits: 200 templates, 1000 samples, 2048 characters per URI. No runtime dependencies.
+Exit codes: 0 clean, 1 overlap, static precedence finding, or sample mismatch, 2 invalid/unsupported fixture. Limits: 200 templates, 200 static resources, 1000 samples, 2048 characters per URI. No runtime dependencies.
 
 ## Interpret a check report
 
-The indexes are zero-based: `sample` points into `samples` and `routes` points into `templates` in the same fixture. Keep the fixture next to the report so reviewers can locate an entry without putting actual URIs into CI comments.
+The indexes are zero-based: `sample` points into `samples` and `routes` points into `templates` and `staticResource` points into `staticResources` in the same fixture. Keep the fixture next to the report so reviewers can locate an entry without putting actual URIs into CI comments.
 
 | Code | Meaning | Next step |
 | --- | --- | --- |
@@ -24,13 +24,29 @@ The indexes are zero-based: `sample` points into `samples` and `routes` points i
 | `AMBIGUOUS_SAMPLE` | The sample matches more than one template. | Review the listed templates; changing route order does not resolve the overlap. |
 | `UNMATCHED_SAMPLE` | No template matches the sample. | Check the sample against the intended template, including scheme, host, and segment count. |
 | `UNEXPECTED_SAMPLE_ROUTE` | A unique route matched, but not the expected one. | Compare `expectedRoute` and `actualRoute` (indexes into `templates`). |
+| `STATIC_RESOURCE_PRECEDES_TEMPLATE` | An exact static resource also matches one or more templates. | Review the static resource and listed template indexes. |
+| `SAMPLE_MATCHES_STATIC_RESOURCE` | A sample asserted a template but selects a static resource. | Use an unclaimed URI to exercise that template. |
 | `INVALID_FIXTURE` | The input shape, a URI, or a budget is unsupported. | Check the supported URI subset and fixture limits before changing routes. |
 
-[The bundled fixture](examples/routes.json) has a sample for the first template only. A clean check means every supplied sample matched exactly one template and there was no template overlap; it does not mean every template had a sample.
+[The bundled fixture](examples/routes.json) has a sample for the first template only. In a template-only fixture without coverage enabled, a clean check does not mean every template had a sample.
+
+### Optional static resources
+
+Declare fixed resources in a fixture's `staticResources` array. Use at most
+200 distinct literal URIs from the supported subset, without template
+variables. When a static URI also matches one or more templates, the checker
+reports `STATIC_RESOURCE_PRECEDES_TEMPLATE` for that static index and the
+matching template indexes. Template-to-template overlap checks stay separate.
+
+An exact static sample selects the fixed resource, even when templates match.
+A string sample matching a static resource is valid, but never counts toward
+template coverage. If the sample has an `expectedRoute`, this is instead
+`SAMPLE_MATCHES_STATIC_RESOURCE`, with the sample, expected template, and
+static resource indexes. The checker does not read the resource.
 
 ### Optional sample coverage
 
-Set `"requireCoverage": true` in the fixture to require at least one unambiguous sample for every template. A missing sample produces `UNCOVERED_TEMPLATE`; its `routes` field contains the zero-based index of the uncovered template. An ambiguous sample or one that fails its optional expected-route assertion does not count toward coverage. The CLI exits 1 when it finds uncovered templates. Without this option, existing fixtures behave as before.
+Set `"requireCoverage": true` in the fixture to require at least one unambiguous sample for every template. A missing sample produces `UNCOVERED_TEMPLATE`; its `routes` field contains the zero-based index of the uncovered template. A static or ambiguous sample, or one that fails its optional expected-route assertion, does not count toward coverage. The CLI exits 1 when it finds uncovered templates. Without this option, existing fixtures behave as before.
 
 ### Optional expected-route assertions
 

@@ -54,3 +54,46 @@ test('indexed samples preserve the restricted URI syntax',t=>{
   const samples=[{uri:'app://host/users/%34',expectedRoute:0}];
   assert.deepEqual(run(t,{templates,samples}),{status:2,report:{findings:[{code:'INVALID_FIXTURE'}]}});
 });
+
+test('static precedence is reported separately from template overlap and does not count toward coverage',t=>{
+  const staticResources=['app://host/users/me','app://host/status'];
+  const samples=['app://host/users/me','app://host/status'];
+  assert.deepEqual(run(t,{templates:[templates[0],'app://host/users/me'],staticResources,samples,requireCoverage:true}),{
+    status:1,report:{findings:[
+      {code:'OVERLAPPING_TEMPLATES',routes:[0,1]},
+      {code:'STATIC_RESOURCE_PRECEDES_TEMPLATE',staticResource:0,routes:[0,1]},
+      {code:'UNCOVERED_TEMPLATE',routes:[0]},
+      {code:'UNCOVERED_TEMPLATE',routes:[1]},
+    ]},
+  });
+});
+
+test('an exact static sample fails an expected-template assertion using indexes only',t=>{
+  const uri='app://host/users/me';
+  assert.deepEqual(run(t,{templates,staticResources:[uri],samples:[{uri,expectedRoute:0}]}),{
+    status:1,report:{findings:[
+      {code:'STATIC_RESOURCE_PRECEDES_TEMPLATE',staticResource:0,routes:[0]},
+      {code:'SAMPLE_MATCHES_STATIC_RESOURCE',sample:0,expectedRoute:0,staticResource:0},
+    ]},
+  });
+});
+
+test('non-overlapping static samples coexist with normal template samples',t=>{
+  const uri='app://host/status';
+  const samples=[uri,'app://host/users/42','app://host/jobs/7'];
+  assert.deepEqual(run(t,{templates,staticResources:[uri],samples,requireCoverage:true}),{
+    status:0,report:{findings:[]},
+  });
+  const legacy={templates,samples:['app://host/users/42','app://host/jobs/7'],requireCoverage:true};
+  assert.deepEqual(run(t,legacy),run(t,{...legacy,staticResources:[]}));
+  assert.deepEqual(run(t,{templates,samples:[uri]}),{
+    status:1,report:{findings:[{code:'UNMATCHED_SAMPLE',sample:0,routes:[]}]},
+  });
+});
+
+test('malformed or oversize static lists fail as invalid fixtures',t=>{
+  for(const staticResources of [null,'app://host/status',[42],['app://host/{id}'],['app://host/%34'],
+    ['app://host/status','app://host/status'],Array.from({length:201},(_,i)=>'app://host/static/'+i)]){
+    assert.deepEqual(run(t,{templates,staticResources,samples:[]}),{status:2,report:{findings:[{code:'INVALID_FIXTURE'}]}});
+  }
+});
