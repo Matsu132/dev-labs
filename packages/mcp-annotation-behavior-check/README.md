@@ -14,6 +14,17 @@ npm run check -- examples/additive.json
 ```
 Exit codes: 0 no errors, 1 observed violation, 2 invalid fixture/input. Reports contain codes only.
 
+### Require repeat evidence in CI
+
+Use `--require-repeat-evidence` to exit 1 when a tool treated as a write claims idempotency but the fixture has no repeat observation (`REPEAT_NOT_OBSERVED`). The default still treats this as a warning. Finding severities and report shape do not change, other warnings do not fail this policy, and invalid input still exits 2.
+
+```sh
+npm run check -- --require-repeat-evidence fixtures/write.json
+npm run check -- --require-repeat-evidence --batch fixtures/write.json fixtures/additive.json
+```
+
+Checking an observed repeat is not proof of idempotency or safety. The checker never invokes the tool.
+
 ### Batch checks
 
 ```sh
