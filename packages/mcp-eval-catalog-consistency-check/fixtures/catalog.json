@@ -1,0 +1,10 @@
+{
+  "tools": [
+    {
+      "name": "fixture_lookup",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
