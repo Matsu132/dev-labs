@@ -8,14 +8,23 @@ export type CodeGraph={nodes:GraphNode[];edges:GraphEdge[];cycles:string[][];unr
 const excluded=new Set(['node_modules','.git','.next','dist','build','coverage','out','.turbo','.cache']);
 const source=/\.(?:[cm]?ts|tsx|[cm]?js|jsx)$/i;
 const slash=(s:string)=>s.split(path.sep).join('/');
-export async function buildGraph(directory:string):Promise<CodeGraph>{
+export async function buildGraph(directory:string,{excludeDirs=[]}:{excludeDirs?:readonly string[]}={}):Promise<CodeGraph>{
+ const skipped=new Set<string>();
+ for(const dir of excludeDirs){
+  if([...dir].some(char=>char.charCodeAt(0)<32||'\\:*?[]{}'.includes(char))||
+    /[+@!]\(/.test(dir)||dir.split('/').some(part=>!part||part==='.'||part==='..')){
+   throw Error('Invalid excluded directory: use a literal slash-separated path relative to the source root');
+  }
+  skipped.add(dir);
+ }
  const root=await realpath(directory);const files=new Map<string,string>();const packageFiles=new Set<string>();let total=0;let visited=0;
+ const id=(full:string)=>slash(path.relative(root,full));
  async function walk(dir:string){
   for(const item of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
    if(++visited>20000)throw Error('Directory entry limit exceeded');
    if(item.name.startsWith('.')||excluded.has(item.name)||item.isSymbolicLink())continue;
    const full=path.join(dir,item.name);
-   if(item.isDirectory()){await walk(full);continue;}
+   if(item.isDirectory()){if(!skipped.has(id(full)))await walk(full);continue;}
    if(!item.isFile())continue;
    if(item.name==='package.json'){packageFiles.add(full);continue;}
    if(!source.test(item.name)||/\.d\.[cm]?ts$/.test(item.name))continue;
@@ -25,7 +34,6 @@ export async function buildGraph(directory:string):Promise<CodeGraph>{
   }
  }
  await walk(root);
- const id=(full:string)=>slash(path.relative(root,full));
  let options:ts.CompilerOptions={module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,allowJs:true};
  // Read only a plain root config, without following extends or plugins.
  const configFile=path.join(root,'tsconfig.json');

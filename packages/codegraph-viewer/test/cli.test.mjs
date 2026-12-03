@@ -197,3 +197,64 @@ test('dependents mode rejects oversized JSON before writing output', t => {
   assert.equal(result.stdout,'');
   assert.throws(()=>readFileSync(output),{code:'ENOENT'});
 });
+
+test('literal directory exclusions skip nested matches without skipping similarly named siblings', t=>{
+  const dir=fixture(t,'acyclic');
+  for(const folder of ['apps/web/generated','apps/web/generated-extra','apps/api/generated','vendor']){
+    mkdirSync(join(dir,folder),{recursive:true});
+    writeFileSync(join(dir,folder,'index.ts'),'export {};');
+  }
+  writeFileSync(join(dir,'a.ts'),"import './apps/web/generated/index';");
+  const original=join(dir,'original.json'),filtered=join(dir,'filtered.json');
+  assert.equal(run(dir,original).status,0);
+  assert.equal(JSON.parse(readFileSync(original,'utf8')).edges.length,1);
+  const result=run('--exclude-dir','apps/web/generated',dir,filtered,'--exclude-dir','vendor');
+  assert.equal(result.status,0,result.stderr);
+  const graph=JSON.parse(readFileSync(filtered,'utf8'));
+  assert.deepEqual(graph.nodes.map(node=>node.id).sort(),[
+    'a.ts','apps/api/generated/index.ts','apps/web/generated-extra/index.ts','b.ts',
+  ]);
+  assert.deepEqual(graph.edges,[]);
+  assert.deepEqual(graph.unresolved,[{from:'a.ts',specifier:'./apps/web/generated/index'}]);
+});
+
+test('excluded directories are skipped before source budgets apply', t=>{
+  const dir=fixture(t,'acyclic'),generated=join(dir,'generated');
+  mkdirSync(generated);
+  writeFileSync(join(generated,'too-large.ts'),' '.repeat(1024*1024+1));
+  const output=join(dir,'graph.json');
+  const original=run(dir,output);
+  assert.equal(original.status,1,original.stderr);
+  assert.match(original.stderr,/Source scan limit exceeded/);
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+  assert.equal(run('--exclude-dir','generated',dir,output).status,0);
+  assert.equal(JSON.parse(readFileSync(output,'utf8')).nodes.length,2);
+});
+
+test('directory exclusions apply to cycle checks and dependent reports',t=>{
+  const dir=fixture(t,'acyclic');
+  mkdirSync(join(dir,'generated'));
+  writeFileSync(join(dir,'a.ts'),"import './b'; import './generated/c';");
+  writeFileSync(join(dir,'generated/c.ts'),"import '../a';");
+  const unfiltered=join(dir,'unfiltered.json'),filtered=join(dir,'filtered.json'),regression=join(dir,'checked.json');
+  assert.equal(run('--fail-on-cycle',dir,unfiltered).status,2);
+  assert.equal(run('--exclude-dir','generated','--fail-on-cycle',dir,filtered).status,0);
+  assert.equal(run('--fail-on-new-cycle',filtered,'--exclude-dir','generated',dir,regression).status,0);
+  const raw=run('--dependents','a.ts',dir);
+  const excluded=run('--dependents','a.ts','--exclude-dir','generated',dir);
+  assert.equal(raw.status,0,raw.stderr);
+  assert.equal(excluded.status,0,excluded.stderr);
+  assert.deepEqual(JSON.parse(raw.stdout).dependents,[{file:'generated/c.ts',depth:1}]);
+  assert.deepEqual(JSON.parse(excluded.stdout).dependents,[]);
+});
+
+test('invalid exclusion forms fail without output and cannot consume a following flag',t=>{
+  const dir=fixture(t,'acyclic'),output=join(dir,'graph.json');
+  for(const value of ['/absolute','C:/generated','C:generated','a\\b','./generated','a/../b','a/./b','a//b','a/','*','a/[x]','a/{x,y}','a/?','a/+(b|c)','--fail-on-cycle']){
+    const result=run(dir,output,'--exclude-dir',value);
+    assert.equal(result.status,1,result.stderr);
+    assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+  }
+  assert.equal(run(dir,output,'--exclude-dir').status,1);
+  assert.equal(run('--',dir,output).status,0);
+});

@@ -4,7 +4,7 @@ import path from 'node:path';
 import {buildGraph,renderHtml} from './index.js';
 import {GraphQuery,resultEnvelope} from './query.js';
 
-const usage = 'Usage: codegraph-viewer [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer --dependents <file> [--depth <1-4>] [source-directory] [output.json]';
+const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]';
 
 function cycleKey(group: string[]): string {
   return JSON.stringify([...group].sort());
@@ -46,6 +46,7 @@ async function loadCycleBaseline(filename: string): Promise<Set<string>> {
 }
 const args=process.argv.slice(2);
 const positional: string[] = [];
+const excludeDirs: string[] = [];
 let flags = true;
 let failOnCycle = false;
 let baselineFile: string | undefined;
@@ -75,6 +76,12 @@ for (let index = 0; index < args.length; index++) {
     else { depth = Number(value); index++; }
     continue;
   }
+  if (flags && arg === '--exclude-dir') {
+    const value = args[index + 1];
+    if (!value || value.startsWith('-')) invalid = true;
+    else { excludeDirs.push(value); index++; }
+    continue;
+  }
   if (flags && arg === '--help') { help = true; continue; }
   if (flags && arg.startsWith('-')) invalid = true;
   else positional.push(arg);
@@ -92,7 +99,7 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
     if (seed) {
       const output = positional[1];
       if (output !== undefined && !/\.json$/i.test(output)) throw Error('Dependents output must end in .json');
-      const graph = await buildGraph(root);
+      const graph = await buildGraph(root,{excludeDirs});
       const result = resultEnvelope(new GraphQuery(graph).runtimeDependents(seed,depth));
       if (result.isError) throw Error('Dependents report exceeds response budget; retry with a lower depth');
       const json = result.content[0].text+'\n';
@@ -102,7 +109,7 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
       const output = path.resolve(positional[1] ?? 'codegraph.html');
       if (!/\.(html|json)$/i.test(output)) throw Error('Output must end in .html or .json');
       const baseline = baselineFile ? await loadCycleBaseline(baselineFile) : undefined;
-      const graph = await buildGraph(root);
+      const graph = await buildGraph(root,{excludeDirs});
       await writeFile(output, /\.json$/i.test(output) ? JSON.stringify(graph,null,2) : renderHtml(graph), {flag:'wx',mode:0o600});
       console.log('Wrote '+output+' ('+graph.nodes.length+' files, '+graph.edges.length+' edges)');
       if (baseline) {
