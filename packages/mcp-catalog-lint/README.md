@@ -62,6 +62,18 @@ node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-li
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout. File diagnostics distinguish unreadable input from invalid JSON or an invalid Inspector envelope without printing the path or any input text.
 
+### Require one list kind in CI
+
+With `--expect-group tools|resources|prompts|resourceTemplates`, require the selected group to be the only catalog group in the snapshot. An empty array is valid, but a different or mixed catalog produces an `EXPECTED_GROUP` finding and exit 1. Other metadata is permitted.
+
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --expect-group resourceTemplates templates.json
+printf '%s' '{"result":{"resourceTemplates":[]},"appInfo":{}}' |
+  node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --expect-group resourceTemplates -
+```
+
+This assertion is opt-in and works with the existing input and report formats. Without it, mixed snapshots still work normally.
+
 ### Output schema profiles
 
 The default `legacy` profile requires each tool output schema to declare root `type: "object"`. For a snapshot targeting [MCP 2026-07-28](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/server/tools.mdx#output-schema), select the newer output-schema shape explicitly:
