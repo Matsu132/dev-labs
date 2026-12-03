@@ -2,8 +2,9 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildGraph,renderHtml} from './index.js';
+import {GraphQuery,resultEnvelope} from './query.js';
 
-const usage = 'Usage: codegraph-viewer [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]';
+const usage = 'Usage: codegraph-viewer [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer --dependents <file> [--depth <1-4>] [source-directory] [output.json]';
 
 function cycleKey(group: string[]): string {
   return JSON.stringify([...group].sort());
@@ -50,18 +51,28 @@ let failOnCycle = false;
 let baselineFile: string | undefined;
 let help = false;
 let invalid = false;
-let baselineArgumentIndex = -1;
-for (const [index, arg] of args.entries()) {
-  if (index === baselineArgumentIndex) continue;
+let seed: string | undefined;
+let depth: number | undefined;
+for (let index = 0; index < args.length; index++) {
+  const arg = args[index];
   if (flags && arg === '--') { flags = false; continue; }
   if (flags && arg === '--fail-on-cycle') { failOnCycle = true; continue; }
   if (flags && arg === '--fail-on-new-cycle') {
     const value = args[index + 1];
     if (baselineFile || !value || value.startsWith('-')) invalid = true;
-    else {
-      baselineFile = value;
-      baselineArgumentIndex = index + 1;
-    }
+    else { baselineFile = value; index++; }
+    continue;
+  }
+  if (flags && arg === '--dependents') {
+    const value = args[index + 1];
+    if (seed || !value || value.startsWith('-')) invalid = true;
+    else { seed = value; index++; }
+    continue;
+  }
+  if (flags && arg === '--depth') {
+    const value = args[index + 1];
+    if (depth !== undefined || !value || !/^[1-4]$/.test(value)) invalid = true;
+    else { depth = Number(value); index++; }
     continue;
   }
   if (flags && arg === '--help') { help = true; continue; }
@@ -69,7 +80,8 @@ for (const [index, arg] of args.entries()) {
   else positional.push(arg);
 }
 
-if (invalid || (failOnCycle && baselineFile) || positional.length > 2) {
+if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselineFile)) ||
+    (depth !== undefined && !seed) || positional.length > 2) {
   console.error(usage);
   process.exitCode = 1;
 } else if (help) {
@@ -77,21 +89,32 @@ if (invalid || (failOnCycle && baselineFile) || positional.length > 2) {
 } else {
   try {
     const root = positional[0] ?? '.';
-    const output = path.resolve(positional[1] ?? 'codegraph.html');
-    if (!/\.(html|json)$/i.test(output)) throw Error('Output must end in .html or .json');
-    const baseline = baselineFile ? await loadCycleBaseline(baselineFile) : undefined;
-    const graph = await buildGraph(root);
-    await writeFile(output, /\.json$/i.test(output) ? JSON.stringify(graph,null,2) : renderHtml(graph), {flag:'wx',mode:0o600});
-    console.log('Wrote '+output+' ('+graph.nodes.length+' files, '+graph.edges.length+' edges)');
-    if (baseline) {
-      const additional = graph.cycles.filter(group => !baseline.has(cycleKey(group)));
-      if (additional.length) {
-        console.error('New runtime dependency cycle groups: '+additional.length);
+    if (seed) {
+      const output = positional[1];
+      if (output !== undefined && !/\.json$/i.test(output)) throw Error('Dependents output must end in .json');
+      const graph = await buildGraph(root);
+      const result = resultEnvelope(new GraphQuery(graph).runtimeDependents(seed,depth));
+      if (result.isError) throw Error('Dependents report exceeds response budget; retry with a lower depth');
+      const json = result.content[0].text+'\n';
+      if (output === undefined) process.stdout.write(json);
+      else await writeFile(path.resolve(output),json,{flag:'wx',mode:0o600});
+    } else {
+      const output = path.resolve(positional[1] ?? 'codegraph.html');
+      if (!/\.(html|json)$/i.test(output)) throw Error('Output must end in .html or .json');
+      const baseline = baselineFile ? await loadCycleBaseline(baselineFile) : undefined;
+      const graph = await buildGraph(root);
+      await writeFile(output, /\.json$/i.test(output) ? JSON.stringify(graph,null,2) : renderHtml(graph), {flag:'wx',mode:0o600});
+      console.log('Wrote '+output+' ('+graph.nodes.length+' files, '+graph.edges.length+' edges)');
+      if (baseline) {
+        const additional = graph.cycles.filter(group => !baseline.has(cycleKey(group)));
+        if (additional.length) {
+          console.error('New runtime dependency cycle groups: '+additional.length);
+          process.exitCode = 2;
+        }
+      } else if (failOnCycle && graph.cycles.length) {
+        console.error('Runtime dependency cycle groups: '+graph.cycles.length);
         process.exitCode = 2;
       }
-    } else if (failOnCycle && graph.cycles.length) {
-      console.error('Runtime dependency cycle groups: '+graph.cycles.length);
-      process.exitCode = 2;
     }
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'Graph generation failed');

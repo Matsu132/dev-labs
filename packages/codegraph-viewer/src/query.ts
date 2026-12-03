@@ -24,12 +24,24 @@ export class GraphQuery{
  inspect(file:string,limit=20){bounded(limit);const n=this.nodes.get(file);if(!n)throw Error('Unknown indexed file; use search first');
  const list=(edges:GraphEdge[],key:'from'|'to')=>{const grouped=new Map<string,{file:string;kinds:string[];typeOnly:boolean}>();for(const e of edges){const id=e[key];const v=grouped.get(id)??{file:id,kinds:[],typeOnly:true};if(!v.kinds.includes(e.kind))v.kinds.push(e.kind);v.typeOnly&&=e.typeOnly;grouped.set(id,v);}const all=[...grouped.values()].sort((a,b)=>ordered(a.file,b.file));return {total:all.length,items:all.slice(0,limit)};};
  return {file,symbolCount:n.symbols.length,locations:(n.locations??[]).slice(0,limit),symbols:n.symbols.slice(0,limit),dependencies:list(this.outgoing.get(file)??[],'to'),dependents:list(this.incoming.get(file)??[],'from'),cycle:this.graph.cycles.some(c=>c.includes(file)),unresolved:this.graph.unresolved.filter(e=>e.from===file).slice(0,limit)};}
- neighborhood(files:string[],direction:'dependencies'|'dependents'|'both'='both',depth=2,limit=25,includeTypes=false){
- bounded(depth,4);bounded(limit);if(!files.length||files.length>5||files.some(f=>!this.nodes.has(f)))throw Error('Unknown indexed file or invalid seeds');
+ private traverse(files:string[],direction:'dependencies'|'dependents'|'both',depth:number,includeTypes:boolean){
+ bounded(depth,4);
+ if(!files.length||files.length>5||files.some(f=>!this.nodes.has(f)))throw Error('Unknown indexed file or invalid seeds');
  const distance=new Map<string,number>();
  const predecessor=new Map<string,string>();
  const queue=[...new Set(files)].sort(ordered);for(const f of queue)distance.set(f,0);
  for(let i=0;i<queue.length;i++){const file=queue[i],d=distance.get(file)!;if(d>=depth)continue;const neighbors=new Set<string>();if(direction!=='dependents')for(const e of this.outgoing.get(file)??[])if(includeTypes||!e.typeOnly)neighbors.add(e.to);if(direction!=='dependencies')for(const e of this.incoming.get(file)??[])if(includeTypes||!e.typeOnly)neighbors.add(e.from);for(const next of [...neighbors].sort(ordered))if(!distance.has(next)){distance.set(next,d+1);predecessor.set(next,file);queue.push(next);}}
+ return {queue,distance,predecessor};
+ }
+ runtimeDependents(file:string,depth=2){
+ const {queue,distance}=this.traverse([file],'dependents',depth,false);
+ const files=queue.slice(1).map(file=>({file,depth:distance.get(file)!}))
+  .sort((a,b)=>a.depth-b.depth||ordered(a.file,b.file));
+ return {file,depth,total:files.length,truncated:files.length>MAX,dependents:files.slice(0,MAX)};
+ }
+ neighborhood(files:string[],direction:'dependencies'|'dependents'|'both'='both',depth=2,limit=25,includeTypes=false){
+ bounded(limit);
+ const {queue,distance,predecessor}=this.traverse(files,direction,depth,includeTypes);
  const ranked=queue.slice(0,limit);const selected=new Set(ranked);const links=this.graph.edges.filter(e=>selected.has(e.from)&&selected.has(e.to)&&(includeTypes||!e.typeOnly));return {seeds:files,direction,depth,total:queue.length,truncated:queue.length>limit,files:ranked.map(file=>({file,distance:distance.get(file),via:predecessor.get(file)??null,symbols:this.nodes.get(file)!.symbols.slice(0,5)})),edgeCount:links.length,edges:links.slice(0,80).map(e=>[e.from,e.to,e.kind,e.typeOnly]),edgesTruncated:links.length>80,scope:'static candidates; inspect source before editing'};}
  diagnostics(limit=15){bounded(limit);return {cycleGroups:this.graph.cycles.length,cycles:this.graph.cycles.slice(0,limit).map(c=>({size:c.length,files:c.slice(0,limit),truncated:c.length>limit})),unresolvedCount:this.graph.unresolved.length,unresolved:this.graph.unresolved.slice(0,limit)};}
 }
