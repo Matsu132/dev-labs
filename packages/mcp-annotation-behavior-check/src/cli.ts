@@ -1,7 +1,26 @@
-import {readFileSync} from 'node:fs';
+import {closeSync,constants,fstatSync,openSync,readSync} from 'node:fs';
 import {checkBehavior,type Finding} from './index.js';
 
-const readFixture=(path:string)=>checkBehavior(JSON.parse(readFileSync(path,'utf8')));
+const maxFixtureBytes=1024*1024;
+const maxBatchFiles=64;
+class FixtureTooLarge extends Error {}
+function readFixture(path:string):Finding[] {
+  const fd=openSync(path,constants.O_RDONLY|constants.O_NONBLOCK);
+  try{
+    if(!fstatSync(fd).isFile())throw new Error('Expected a regular file');
+    const buffer=Buffer.alloc(maxFixtureBytes+1);
+    let length=0;
+    while(length<buffer.length){
+      const read=readSync(fd,buffer,length,buffer.length-length,null);
+      if(read===0)break;
+      length+=read;
+    }
+    if(length>maxFixtureBytes)throw new FixtureTooLarge();
+    return checkBehavior(JSON.parse(buffer.toString('utf8',0,length)));
+  }finally{
+    closeSync(fd);
+  }
+}
 const args=process.argv.slice(2);
 const requireRepeatEvidence=args[0]==='--require-repeat-evidence';
 if(requireRepeatEvidence)args.shift();
@@ -12,6 +31,9 @@ if(args[0]==='--batch'){
   const paths=args.slice(1);
   if(paths.length<2){
     console.error('Usage: check [--require-repeat-evidence] --batch <fixture.json> <fixture.json> [...]');
+    process.exitCode=2;
+  }else if(paths.length>maxBatchFiles){
+    console.error('INVALID_BATCH_COUNT');
     process.exitCode=2;
   }else{
     let batchStatus=0;
@@ -31,5 +53,8 @@ if(args[0]==='--batch'){
     const findings=readFixture(args[0]);
     console.log(JSON.stringify({findings},null,2));
     process.exitCode=status(findings);
-  } catch {console.error('Usage: check [--require-repeat-evidence] <fixture.json> (valid JSON required)');process.exitCode=2;}
+  } catch (error) {
+    console.error(error instanceof FixtureTooLarge?'INVALID_FIXTURE':'Usage: check [--require-repeat-evidence] <fixture.json> (valid JSON required)');
+    process.exitCode=2;
+  }
 }

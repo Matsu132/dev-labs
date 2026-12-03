@@ -77,3 +77,42 @@ test('repeat evidence is an opt-in exit policy in both single and batch modes',t
   ]});
   assert.doesNotMatch(invalidBatch.stdout,/redacted-fixture-value/);
 });
+
+test('fixture bytes are bounded while exact-size files and later batch entries are checked',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-bounds-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [exact,oversized]=['exact.json','private-path.json'].map(name=>join(dir,name));
+  const marker='秘密-fixture-contents';
+  const payload=JSON.stringify({annotations:{readOnlyHint:true},before:{},after:{},extra:marker});
+  const padding=' '.repeat(1024*1024-Buffer.byteLength(payload,'utf8'));
+  writeFileSync(exact,payload+padding);
+  writeFileSync(oversized,payload+padding+' ');
+  const atLimit=run(exact);
+  assert.equal(atLimit.status,0);
+  assert.deepEqual(JSON.parse(atLimit.stdout),{findings:[]});
+  const over=run(oversized);
+  assert.equal(over.status,2);
+  assert.equal(over.stdout,'');
+  assert.equal(over.stderr.trim(),'INVALID_FIXTURE');
+  const mixed=run('--batch',oversized,exact);
+  assert.equal(mixed.status,2);
+  assert.equal(mixed.stderr,'');
+  assert.deepEqual(JSON.parse(mixed.stdout),{results:[{index:0,findings:[invalid]},{index:1,findings:[]}]});
+  assert.doesNotMatch(over.stderr+mixed.stdout,/private-path|fixture-contents|秘密/);
+});
+
+test('batch count allows 64 fixtures and rejects 65 without opening them',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-count-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'fixture.json');
+  writeFileSync(file,clean);
+  const atLimit=run('--batch',...Array<string>(64).fill(file));
+  assert.equal(atLimit.status,0);
+  assert.deepEqual(JSON.parse(atLimit.stdout),{
+    results:Array.from({length:64},(_,index)=>({index,findings:[]})),
+  });
+  const over=run('--batch',...Array<string>(65).fill(join(dir,'private-missing.json')));
+  assert.equal(over.status,2);
+  assert.equal(over.stdout,'');
+  assert.equal(over.stderr.trim(),'INVALID_BATCH_COUNT');
+});
