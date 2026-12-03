@@ -55,3 +55,54 @@ test('compiled CLI rejects invalid pins, candidates, identities and unreadable i
  assertStatus(run('--server',pin.server,files[0],files[1]+'.missing'),2,'invalid_input');
  assertStatus(run('approve','--server',pin.server,...files),2,'invalid_input');
 });
+
+const catalogRun = (server, files) => run('verify-catalog','--server',server,...files);
+
+test('compiled catalog check verifies all approved declarations and preserves the inputs', t => {
+ const approved = JSON.stringify([pin]);
+ const proposed = JSON.stringify({tools:[candidate]});
+ const files = fixtures(t,approved,proposed);
+ const result = catalogRun(pin.server,files);
+ assert.equal(result.status,0,result.stderr);
+ assert.equal(result.stdout,'{"status":"match","counts":{"missing":0,"unapproved":0,"duplicatePins":0,"duplicateTools":0,"changed":0}}\n');
+ assert.equal(result.stderr,'');
+ assert.equal(readFileSync(files[0],'utf8'),approved);
+ assert.equal(readFileSync(files[1],'utf8'),proposed);
+ assert.equal(catalogRun(pin.server,fixtures(t,'[]','{"tools":[]}')).status,0);
+});
+
+test('compiled catalog check reports mixed redacted counts and skips ambiguous comparisons', t => {
+ const approved = [pin,{...pin,name:'private-missing-name'},
+  {...pin,name:'private-duplicate-pin'},{...pin,name:'private-duplicate-pin'}];
+ const tools = [
+  {...candidate,description:'private-changed-description'},
+  {...candidate,name:'private-duplicate-pin'},
+  {...candidate,name:'private-unapproved-tool'},
+  {...candidate,name:'private-unapproved-tool'},
+ ];
+ const result = catalogRun(pin.server,fixtures(t,JSON.stringify(approved),JSON.stringify({tools})));
+ assert.equal(result.status,1,result.stderr);
+ assert.equal(result.stdout,'{"status":"changed","counts":{"missing":1,"unapproved":1,"duplicatePins":1,"duplicateTools":1,"changed":1}}\n');
+ assert.equal(result.stderr,'');
+});
+
+test('compiled catalog check rejects malformed records, other-server pins and bounded input overflow', t => {
+ const tooManyPins = JSON.stringify(Array.from({length:1001},()=>pin));
+ const tooManyTools = JSON.stringify({tools:Array.from({length:1001},()=>candidate)});
+ const boundary = '{"tools":[]}';
+ const largest = boundary + ' '.repeat(1_048_576-boundary.length);
+ assert.equal(catalogRun(pin.server,fixtures(t,'[]',largest)).status,0);
+ for(const [approved,proposed] of [
+  ['null',boundary],
+  [JSON.stringify([{...pin,server:'unexpected-server'}]),boundary],
+  [JSON.stringify([{...pin,digest:'x'}]),boundary],
+  ['[]','{}'],
+  ['[]','{"tools":[{"name":" "}]}'],
+  ['[]','{"tools":[{"name":"unapproved","size":1e400}]}'],
+  ['[]',largest+' '],
+  [tooManyPins,boundary],
+  ['[]',tooManyTools],
+ ]){
+  assertStatus(catalogRun(pin.server,fixtures(t,approved,proposed)),2,'invalid_input');
+ }
+});
