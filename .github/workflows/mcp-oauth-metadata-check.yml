@@ -1,0 +1,27 @@
+name: mcp-oauth-metadata-check
+on:
+  push:
+    paths:
+      - 'packages/mcp-oauth-metadata-check/**'
+      - '.github/workflows/mcp-oauth-metadata-check.yml'
+  pull_request:
+    paths:
+      - 'packages/mcp-oauth-metadata-check/**'
+      - '.github/workflows/mcp-oauth-metadata-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/mcp-oauth-metadata-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test

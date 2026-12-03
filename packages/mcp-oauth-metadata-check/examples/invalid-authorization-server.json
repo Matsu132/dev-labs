@@ -1,0 +1,5 @@
+{
+  "issuer": "https://different.example.invalid",
+  "token_endpoint": "http://different.example.invalid/token",
+  "registration_endpoint": "https://different.example.invalid/register"
+}
