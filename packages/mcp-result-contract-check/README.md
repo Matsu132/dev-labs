@@ -59,6 +59,14 @@ npm run check -- --expect-outcome success --from-catalog examples/catalog.json e
 
 The CLI requires one matching named declaration with an object `outputSchema` supported by the existing validator. Missing names, duplicate matches, missing or invalid schemas, and raw JSON-RPC or Inspector envelopes are invalid input (exit 2), not schema-free mode. A result failing against a valid selected schema exits 1. As with standalone mode, a valid tool-error result skips the success schema. Catalog mode reports severity and finding codes only to avoid disclosing tool names, field paths, or payloads. Both existing outcome and warning flags work in this mode.
 
+### Redact paths in shared reports
+
+Use `--redact-paths` to emit only finding codes and severities. This is useful with standalone schemas, where validation paths may include dynamic keys from the result, and with schema-free checks. Findings, order, and exit status are unchanged. Without the flag, standalone and schema-free checks retain their existing paths; catalog reports are already redacted.
+
+```sh
+npm run check -- --redact-paths examples/schema.json examples/result.json
+```
+
 Reference: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 
 Dependencies: Ajv (MIT); development tooling uses permissive OSS licenses.
