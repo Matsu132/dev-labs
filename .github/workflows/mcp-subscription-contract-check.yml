@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: '26.14.0'
       - run: npm install --ignore-scripts --workspaces=false
       - run: npm run lint
       - run: npm run typecheck
