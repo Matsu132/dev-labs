@@ -8,3 +8,16 @@ test('changed schema',()=>assert.equal(matchesPin(pin,'server-a',{...tool,inputS
 test('different server',()=>assert.equal(matchesPin(pin,'server-b',tool),false));
 test('different name',()=>assert.equal(matchesPin(pin,'server-a',{...tool,name:'other'}),false));
 test('invalid identity',()=>assert.throws(()=>pinTool('server-a',{})));
+
+test('pin generation rejects out-of-range numbers in JSON values',()=>{
+  for(const value of [NaN, Infinity, -Infinity, JSON.parse('1e400')]){
+    assert.throws(()=>pinTool('server-a',{...tool,inputSchema:{type:'object',examples:[{value}]}}),{name:'TypeError',message:'Tool declaration contains a non-finite number'});
+  }
+});
+test('explicit null and finite numbers remain valid distinct values',()=>{
+  const asNull={...tool,inputSchema:{type:'object',examples:[{value:null}]}};
+  const asNumber={...tool,inputSchema:{type:'object',examples:[{value:0}]}};
+  const approved=pinTool('server-a',asNull);
+  assert.equal(matchesPin(approved,'server-a',asNull),true);
+  assert.equal(matchesPin(approved,'server-a',asNumber),false);
+});

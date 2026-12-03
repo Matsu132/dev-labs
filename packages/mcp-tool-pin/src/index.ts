@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 type Json = null | boolean | number | string | Json[] | {[key:string]:Json};
 function canonical(value:Json):string {
+ if(typeof value==='number' && !Number.isFinite(value))throw new TypeError('Tool declaration contains a non-finite number');
  if(value===null || typeof value!=='object')return JSON.stringify(value);
  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
  return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
