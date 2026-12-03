@@ -15,8 +15,14 @@ client-bound requests and responses, and optional `stderr` for logs.
 The `line` field is one complete wire message as text, excluding the
 line separator. Entries on stderr are logs and are not parsed as messages.
 
-This checks MCP-style JSON-RPC object framing, string or finite numeric
-IDs, and correlations across directions. No batch arrays are modeled.
+This checks MCP-style JSON-RPC object framing, strings or exactly representable
+safe integer IDs, and correlations across directions. The checker does not
+coerce fractional numeric IDs or correlate IDs rounded by the JSON parser.
+Structurally valid Parse error (`-32700`) and Invalid Request (`-32600`)
+responses may omit an unreadable ID (MCP) or use `null` (JSON-RPC); these
+responses do not consume an outstanding request. All other responses need
+a valid ID. See the [MCP messages specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/index#error-responses)
+and the [JSON-RPC error response examples](https://www.jsonrpc.org/specification#examples). No batch arrays are modeled.
 Notifications may interleave at any position, so the checker does not apply
 an invented order restriction. MCP initialization and method-level contracts
 are out of scope. A pending request at the end is not itself an error because

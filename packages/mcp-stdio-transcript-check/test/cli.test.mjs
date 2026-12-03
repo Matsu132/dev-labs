@@ -63,3 +63,40 @@ test('invalid and oversized fixtures fail without echoing their data',t=>{
   assert.deepEqual(check(t,[{stream:'stderr',line:' '.repeat(65537)}]),
     {status:2,findings:[{code:'INVALID_FIXTURE',row:0}]});
 });
+
+const numericRequest=(id)=>({stream:'stdin',line:'{"jsonrpc":"2.0","id":'+id+',"method":"ping"}'});
+const numericResponse=(id)=>({stream:'stdout',line:'{"jsonrpc":"2.0","id":'+id+',"result":{}}'});
+
+test('rejects unsafe and fractionally encoded IDs before correlation',t=>{
+  assert.deepEqual(check(t,[
+    numericRequest('9007199254740992'),numericResponse('9007199254740993'),
+    numericRequest('1.25'),numericResponse('1.0000000000000001'),
+    numericRequest('1e-400'),
+  ]),{status:1,findings:[0,1,2,3,4].map(row=>({code:'INVALID_MESSAGE',row}))});
+});
+
+test('accepts exact safe integers expressed in decimal or exponent form',t=>{
+  assert.deepEqual(check(t,[
+    numericRequest('1.0e3'),numericResponse('1000'),
+    numericRequest('9007199254740991'),numericResponse('9007199254740991.0'),
+    numericRequest('-0.0'),numericResponse('0'),
+  ]),{status:0,findings:[]});
+});
+
+test('permits missing or null IDs only for errors where the request ID could not be read',t=>{
+  const parseError={code:-32700,message:'opaque-private-parse-error'};
+  const invalidRequest={code:-32600,message:'opaque-private-invalid-request'};
+  const ordinaryError={code:-32602,message:'opaque-private-invalid-params'};
+  assert.deepEqual(check(t,[
+    request('stdin',1),line('stdout',{error:parseError}),line('stdout',{id:null,error:invalidRequest}),
+    line('stdout',{id:1,error:ordinaryError}),
+  ]),{status:0,findings:[]});
+  assert.deepEqual(check(t,[
+    line('stdout',{error:ordinaryError}),line('stdout',{id:null,error:ordinaryError}),
+    line('stdin',{id:null,method:'ping'}),line('stdout',{id:null,result:{}}),
+    line('stdout',{id:0.5,error:parseError}),line('stdout',{id:null,error:{code:-32700}}),
+    line('stdout',{id:7,error:ordinaryError}),
+  ]),{status:1,findings:[
+    ...[0,1,2,3,4,5].map(row=>({code:'INVALID_MESSAGE',row})),{code:'UNMATCHED_RESPONSE',row:6},
+  ]});
+});
