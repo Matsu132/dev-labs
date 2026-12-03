@@ -100,3 +100,17 @@ test('snapshot input remains explicit if desired and invalid input flags are rej
     assert.equal(res.stdout, '');
   }
 });
+
+test('resource templates are linted through both normalized and Inspector inputs', t => {
+  const catalog = { resourceTemplates: [{ name: 'doc', uriTemplate: 'docs:///{id}' }, { name: 'doc' }] };
+  const normalized = run('--format', 'json', fixture(t, JSON.stringify(catalog)));
+  const wrapped = run('--input-format', 'inspector-json', '--format', 'json', fixture(t, JSON.stringify({ result: catalog })));
+  for (const result of [normalized, wrapped]) {
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(result.stderr, '');
+    assert.deepEqual(JSON.parse(result.stdout).findings.map(({ code, path }) => [code, path]), [
+      ['URI_TEMPLATE', '$.resourceTemplates[1].uriTemplate'],
+    ]);
+  }
+  assert.equal(run('--input-format', 'inspector-json', fixture(t, '{"result":{"resourceTemplates":[]}}')).status, 0);
+});

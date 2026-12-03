@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {readFile} from 'node:fs/promises';
-import {lintCatalog} from './lint.js';
+import {catalogGroups, lintCatalog} from './lint.js';
 
 type Format = 'text' | 'json';
 type InputFormat = 'snapshot' | 'inspector-json';
@@ -13,9 +13,9 @@ function inspectorResult(value: unknown): Record<string, unknown> {
     throw new Error('Expected an Inspector JSON envelope with a result object');
   }
   const result = value.result;
-  const groups = ['tools', 'resources', 'prompts'].filter(group => Object.hasOwn(result, group));
+  const groups = catalogGroups.filter(group => Object.hasOwn(result, group));
   if (!groups.length || groups.some(group => !Array.isArray(result[group]))) {
-    throw new Error('Expected tools, resources, or prompts arrays inside the Inspector result');
+    throw new Error('Expected tools, resources, prompts, or resourceTemplates arrays inside the Inspector result');
   }
   return result;
 }

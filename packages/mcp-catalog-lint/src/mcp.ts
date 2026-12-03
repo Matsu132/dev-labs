@@ -9,7 +9,7 @@ const server = new McpServer({ name: 'mcp-catalog-lint', version: '0.1.0' });
 server.registerTool(
   'lint_catalog',
   {
-    description: 'Check a JSON snapshot of MCP tools, resources, and prompts and return lint findings.',
+    description: 'Check a JSON snapshot of MCP tools, resources, prompts, and resource templates and return lint findings.',
     inputSchema: { catalog: z.json().describe('The catalog snapshot to check') },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
