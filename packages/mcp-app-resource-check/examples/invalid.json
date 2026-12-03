@@ -1,0 +1,13 @@
+{
+  "tools": [{"name":"fixture","_meta":{"ui":{"resourceUri":"ui://synthetic/missing"}}}],
+  "resources": [
+    {"uri":"ui://synthetic/view","mimeType":"text/html;profile=mcp-app"},
+    {"uri":"ui://synthetic/view","mimeType":"text/plain"}
+  ],
+  "contents": [{
+    "uri":"ui://synthetic/view",
+    "mimeType":"text/html",
+    "text":"PRIVATE-SYNTHETIC-BODY",
+    "_meta":{"ui":{"csp":{"resourceDomains":["*","https:","non-origin-marker"]}}}
+  }]
+}
