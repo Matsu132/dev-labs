@@ -75,8 +75,10 @@ if (!options) {
 }
 
 const fromStdin = options.file === '-';
+let reading = true;
 try {
   const source = fromStdin ? await readStdin() : await readFile(options.file, 'utf8');
+  reading = false;
   const data: unknown = JSON.parse(source);
   const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data, options.profile);
   if (options.format === 'json') {
@@ -92,7 +94,9 @@ try {
       ? 'Unable to parse stdin catalog: input exceeds 1048576 bytes'
       : 'Unable to parse stdin catalog: expected a readable UTF-8 JSON document in the selected input format');
   } else {
-    console.error('Unable to parse catalog:', error instanceof Error ? error.message : String(error));
+    console.error(reading
+      ? 'Unable to read catalog file'
+      : 'Unable to parse catalog file: expected JSON in the selected input format');
   }
   process.exitCode = 2;
 }

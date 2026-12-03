@@ -60,7 +60,7 @@ For CI or a program that consumes findings, request a single JSON report:
 ```sh
 node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-lint/examples/catalog.json
 ```
-The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout.
+The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout. File diagnostics distinguish unreadable input from invalid JSON or an invalid Inspector envelope without printing the path or any input text.
 
 ### Output schema profiles
 

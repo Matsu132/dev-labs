@@ -189,3 +189,34 @@ test('duplicate static resource URIs produce stable redacted findings in snapsho
     assert.equal(result.stderr, '');
   }
 });
+
+test('file errors are distinct and never echo local paths or input fragments', t => {
+  const allFormats = [
+    { args: [], valid: '{"tools":[]}' },
+    { args: ['--input-format', 'inspector-json'], valid: '{"result":{"tools":[]}}' },
+  ];
+  const parseMessage = 'Unable to parse catalog file: expected JSON in the selected input format\n';
+  for (const {args, valid} of allFormats) {
+    const good = fixture(t, valid);
+    const malformed = fixture(t, 'private-fragment-a19');
+    const miss = good + '.private-path-b42';
+    const ok = run(...args, '--format', 'json', good);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.deepEqual(JSON.parse(ok.stdout), {findings: []});
+    assert.equal(ok.stderr, '');
+
+    const invalid = run(...args, '--format', 'json', malformed);
+    assert.equal(invalid.status, 2);
+    assert.equal(invalid.stdout, '');
+    assert.equal(invalid.stderr, parseMessage);
+    const unreadable = run(...args, '--format', 'json', miss);
+    assert.equal(unreadable.status, 2);
+    assert.equal(unreadable.stdout, '');
+    assert.equal(unreadable.stderr, 'Unable to read catalog file\n');
+  }
+  const wrongEnvelope = fixture(t, '{"result":{"private-envelope-c51":[]}}');
+  const wrongResult = run('--input-format', 'inspector-json', wrongEnvelope);
+  assert.equal(wrongResult.status, 2);
+  assert.equal(wrongResult.stdout, '');
+  assert.equal(wrongResult.stderr, parseMessage);
+});
