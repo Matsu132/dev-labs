@@ -4,7 +4,7 @@ const maxLinks=10000;
 const external=/^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/\/)/;
 const portablePath=/^[A-Za-z0-9][A-Za-z0-9_ .-]*(?:\/[A-Za-z0-9][A-Za-z0-9_ .-]*)*\.md$/;
 const simpleWikilink=/\[\[([^\x5B\x5D\n]+)\]\]/g;
-const inlineLink=/(?<!!)\[[^\x5B\x5D\n]*\]\(\s*(?:<([^>\n]+)>|([^\s()]+))\s*\)/g;
+const inlineLink=/\[[^\x5B\x5D\n]*\]\(\s*(?:<([^>\n]+)>|([^\s()]+))\s*\)/g;
 
 function wikiTarget(value){
   const target=value.split('|',1)[0].split('#',1)[0].trim();
@@ -110,7 +110,9 @@ export function checkLinks(notes,showPaths=false){
         return ' '.repeat(whole.length);
       });
       for(const match of withoutWiki.matchAll(inlineLink)){
-        if(!escapedOpener(withoutWiki,match.index))add(source,index+1,markdownTarget(match[1]??match[2]),'markdown');
+        const opener=match.index;
+        const image=withoutWiki[opener-1]==='!'&&!escapedOpener(withoutWiki,opener-1);
+        if(!image&&!escapedOpener(withoutWiki,opener))add(source,index+1,markdownTarget(match[1]??match[2]),'markdown');
       }
     }
   }

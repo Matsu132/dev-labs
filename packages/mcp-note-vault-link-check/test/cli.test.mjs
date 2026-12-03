@@ -111,3 +111,13 @@ test('keeps links between escaped backticks while masking genuine same-line code
     ]});
   });
 });
+
+test('distinguishes an escaped exclamation from an image marker',()=>{
+  withVault(vault=>{
+    writeFileSync(join(vault,'A.md'),["\\![missing](Missing.md)","![ignored](Image.md)","\\\\![also ignored](ImageTwo.md)","\\![visible](B.md)"].join('\n')+'\n');
+    writeFileSync(join(vault,'B.md'),'[return](A.md)\n');
+    expect([vault],1,{noteCount:2,findings:[
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:1},
+    ]});
+  });
+});
