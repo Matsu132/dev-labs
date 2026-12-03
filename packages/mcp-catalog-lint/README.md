@@ -101,6 +101,10 @@ node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --forma
 
 `--input-format inspector-json` changes only how the saved input is read; `--format json` independently selects the report format. Bare snapshots still use the default `--input-format snapshot`. Unrelated or malformed Inspector results exit with status 2. Catalog findings refer to paths within the extracted result. The CLI does not run Inspector or contact any MCP server.
 
+### Prompt argument declarations
+
+When a prompt declares `arguments`, Catalog Lint expects an array of objects with nonblank names, optional string descriptions, and optional Boolean `required` flags. Exact duplicate argument names are reported at later positions within the same prompt. Omitting `arguments` or giving an empty array is valid. The linter does not retrieve or run prompts.
+
 ## 日本語の導入
 
 MCPの `tools/list` などのJSONスナップショットを静的検査する開発用ツールです。ツール名の重複、入力・出力スキーマの基本的な形式、Resource URIの欠落を確認します。MCPサーバーには接続せず、ツールも実行しません。`npm ci && npm test --workspace=mcp-catalog-lint` で検証できます。
