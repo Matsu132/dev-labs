@@ -90,3 +90,39 @@ test('event check distinguishes malformed and unsupported inputs and preserves c
  ]}});
  assert.deepEqual(run({requestId:0,rows:[ack(0),event(0)]}),{status:0,report:{findings:[]}});
 });
+
+const savedRequest={jsonrpc:'2.0',id:0,method:'subscriptions/listen',params:{
+ notifications:{toolsListChanged:true,resourceSubscriptions:['sensitive://record']},
+}};
+const wire=(method:string,params:Record<string,unknown>={},id:unknown=0)=>({
+ jsonrpc:'2.0',method,params:{...params,_meta:{'io.modelcontextprotocol/subscriptionId':id}},
+});
+const wireAck=wire('notifications/subscriptions/acknowledged',{notifications:savedRequest.params.notifications});
+
+test('saved RPC notifications handle zero IDs and check the negotiated event filters',()=>{
+ const rows=[wireAck,wire('notifications/tools/list_changed',{ignored:'sensitive-payload'}),wire('notifications/resources/updated',{uri:'sensitive://record'})];
+ assert.deepEqual(run({request:savedRequest,notifications:rows},'--trace-rpc'),{status:0,report:{findings:[]}});
+ const bad=[...rows,wire('notifications/tools/list_changed',{},'0'),wire('notifications/resources/updated',{uri:'sensitive://wrong'})];
+ assert.deepEqual(run({request:savedRequest,notifications:bad},'--trace-rpc'),{status:1,report:{findings:[
+  {code:'WRONG_CORRELATION',row:3},{code:'EVENT_NOT_REQUESTED',row:4},
+ ]}});
+ const reordered=[rows[1],rows[0],rows[2]];
+ assert.deepEqual(run({request:savedRequest,notifications:reordered},'--trace-rpc'),
+  {status:1,report:{findings:[{code:'LATE_ACKNOWLEDGMENT',row:1}]}});
+});
+
+test('saved RPC notifications reject malformed or unsupported envelopes with redacted row indexes',()=>{
+ assert.deepEqual(run({request:{...savedRequest,id:null},notifications:[wireAck]},'--trace-rpc'),
+  {status:2,report:{findings:[{code:'INVALID_TRACE',row:null}]}});
+ const invalid=[
+  wireAck,
+  wire('sensitive-unsupported-method'),
+  {...wire('notifications/tools/list_changed'),id:0},
+  {jsonrpc:'2.0',id:0,result:{resultType:'complete'}},
+  wire('notifications/subscriptions/acknowledged',{notifications:'sensitive-invalid-filter'}),
+ ];
+ assert.deepEqual(run({request:savedRequest,notifications:invalid},'--trace-rpc'),{status:2,report:{findings:[
+  {code:'UNSUPPORTED_EVENT_TYPE',row:1},{code:'INVALID_FRAME',row:2},
+  {code:'INVALID_FRAME',row:3},{code:'INVALID_EVENT_FILTERS',row:4},
+ ]}});
+});

@@ -34,6 +34,12 @@ Use `npm run check -- --trace-events examples/trace-events.json` to also check w
 
 Not-requested and not-honored events are mismatches (exit 1); malformed filters/rows or unsupported event types exit 2. The existing order and correlation checks still apply, and reports contain only codes and row indexes. Plain `--trace` does not require or interpret any event filters or types.
 
+### Check already saved JSON-RPC notification objects
+
+Run `npm run check -- --trace-rpc examples/trace-rpc.json` for a local JSON object with one `request` (the original JSON-RPC 2.0 `subscriptions/listen` request) and a `notifications` array in observed order. Use only the already isolated subscription's acknowledgement and core notifications. The adapter reads the request's `id` and `params.notifications`, the acknowledgement's honored filter, and `params._meta["io.modelcontextprotocol/subscriptionId"]` on each notification. For resource updates it checks the exact `params.uri` against both filters. Numeric ID 0 is valid and does not match string "0".
+
+Reports retain only codes and zero-based notification indexes. Structural or unsupported input exits 2; a well-formed mismatch exits 1. Do not include protocol responses, other subscriptions, or transport logs: this does not import capture formats, correlate separate streams, connect, or replay events. Existing normalized trace modes are unchanged.
+
 Reference: [MCP subscription pattern](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/patterns/subscriptions.mdx).
 
 References:
