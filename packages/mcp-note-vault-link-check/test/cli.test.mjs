@@ -82,3 +82,18 @@ test('path dictionary omits nonportable names and links outside the fixture neve
     ],notes:[{index:0}]});
   });
 });
+
+test('ignores escaped openers and checks the extension after decoding',()=>{
+  withVault(vault=>{
+    writeFileSync(join(vault,'A.md'),[
+      '\\[example](Missing.md)',
+      '\\[[Missing]]',
+      '\\\\[encoded](B%2Emd)',
+      '[missing](Absent%2emd)',
+    ].join('\n')+'\n');
+    writeFileSync(join(vault,'B.md'),'[return](A.md)\n');
+    expect([vault],1,{noteCount:2,findings:[
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:4},
+    ]});
+  });
+});

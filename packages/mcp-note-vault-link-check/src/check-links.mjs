@@ -15,11 +15,15 @@ function wikiTarget(value){
 function markdownTarget(value){
   if(!value||external.test(value)||value.startsWith('/'))return;
   const raw=value.split('#',1)[0];
-  if(!raw.endsWith('.md'))return;
-  try{
-    const decoded=decodeURIComponent(raw);
-    if(!decoded.startsWith('/')&&!decoded.includes('\\'))return decoded;
-  }catch{return raw;}
+  let decoded=raw;
+  try{decoded=decodeURIComponent(raw);}catch{/* treat invalid encodings literally */}
+  if(decoded.endsWith('.md')&&!external.test(decoded)&&!decoded.startsWith('/')&&!decoded.includes('\\'))return decoded;
+}
+
+function escapedOpener(line,index){
+  let backslashes=0;
+  while(index>0&&line[--index]==='\\')backslashes++;
+  return backslashes%2===1;
 }
 
 /** Resolve link edges against the known vault index, never against the filesystem. */
@@ -73,11 +77,13 @@ export function checkLinks(notes,showPaths=false){
       }
       if(marker){fence=marker[1];continue;}
       const line=raw.replace(/`[^`\n]*`/g,'');
-      const withoutWiki=line.replace(simpleWikilink,(_,target)=>{
-        add(source,index+1,wikiTarget(target),'wiki');
-        return '';
+      const withoutWiki=line.replace(simpleWikilink,(whole,target,offset)=>{
+        if(!escapedOpener(line,offset))add(source,index+1,wikiTarget(target),'wiki');
+        return ' '.repeat(whole.length);
       });
-      for(const match of withoutWiki.matchAll(inlineLink))add(source,index+1,markdownTarget(match[1]??match[2]),'markdown');
+      for(const match of withoutWiki.matchAll(inlineLink)){
+        if(!escapedOpener(withoutWiki,match.index))add(source,index+1,markdownTarget(match[1]??match[2]),'markdown');
+      }
     }
   }
   const errors=findings.length;
