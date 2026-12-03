@@ -39,6 +39,27 @@ not be generated. The CLI does not rewrite the baseline. Use a separate,
 nonexistent output path; it may end in `.json` or `.html`. The baseline
 mode cannot be combined with `--fail-on-cycle`.
 
+## Runtime dependents for CI
+
+```sh
+npm run --silent graph -- --dependents src/core.ts --depth 2 ../..
+npm run graph -- --dependents src/core.ts --depth 4 ../.. dependents.json
+```
+
+Choose one exact, slash-separated file path relative to the scan root
+(`src/core.ts`, not `./src/core.ts`). Depth is an integer from 1 to 4 and
+defaults to 2. In this mode the CLI emits only JSON to stdout, or writes it to
+the optional new `.json` file. Use `npm run --silent` to keep npm's own
+output out of a stdout pipeline.
+
+The report contains `file`, the requested `depth`, `total`, `truncated`,
+and up to 40 `dependents` with their shortest `depth`. Entries sort by depth
+then path; the seed and type-only links are excluded, including in cycles.
+The same scan limits and a 16 KiB JSON content budget apply. An unknown seed,
+invalid depth, oversize report, or bad output path exits 1 without producing
+a report. This is static import analysis, not a runtime call graph. It does not
+combine with cycle-check flags.
+
 ## Scope and limits
 
 File-level graph: literal imports, re-exports, dynamic imports, require and import-equals; TS/TSX/JS/JSX/MTS/CTS/MJS/CJS. Root tsconfig compilerOptions (including paths) are read without evaluating plugins or following extends. Relative and configured path alias resolution is restricted to scanned files; external packages are omitted. The graph is static, not a runtime call graph. Named declarations and function-valued variables are listed as symbols, not represented as call edges. Cycles are strongly connected components excluding type-only edges; dynamic imports may never execute. CommonJS require detection is syntactic. Monorepo nested configs, project references, nonliteral imports, generated code and symlinks are not followed. Maximum 500 source files, 20 MiB total, 1 MiB/file, 10,000 edges. Unresolved local imports are displayed. Graph reports include source paths and symbol names; do not publish private reports inadvertently.

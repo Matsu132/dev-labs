@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import process from 'node:process';
@@ -128,4 +128,72 @@ test('baseline mode requires a path and cannot be combined with fail-on-cycle', 
   const result = run('--fail-on-cycle', '--fail-on-new-cycle', baseline);
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /Usage:/);
+});
+
+test('dependents mode reports shortest runtime paths in stable order across cycles', t => {
+  const dir=fixture(t,'runtime');
+  writeFileSync(join(dir,'c.ts'),"import './a';");
+  writeFileSync(join(dir,'d.ts'),"import './b'; import './c';");
+  writeFileSync(join(dir,'e.ts'),"import type {X} from './a'; export type E = X;");
+  writeFileSync(join(dir,'f.ts'),"import './e';");
+  const result=run('--dependents','a.ts',dir);
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stderr,'');
+  assert.deepEqual(JSON.parse(result.stdout),{
+    file:'a.ts',depth:2,total:3,truncated:false,
+    dependents:[{file:'b.ts',depth:1},{file:'c.ts',depth:1},{file:'d.ts',depth:2}],
+  });
+  const output=join(dir,'dependents.json');
+  const direct=run('--dependents','a.ts','--depth','1',dir,output);
+  assert.equal(direct.status,0,direct.stderr);
+  assert.equal(direct.stdout,'');
+  assert.deepEqual(JSON.parse(readFileSync(output,'utf8')),{
+    file:'a.ts',depth:1,total:2,truncated:false,
+    dependents:[{file:'b.ts',depth:1},{file:'c.ts',depth:1}],
+  });
+});
+
+test('dependents mode rejects unknown seeds, invalid depths and incompatible flags without creating a report', t => {
+  const dir=fixture(t,'runtime'),output=join(dir,'dependents.json');
+  const forms=[
+    ['--dependents','absent.ts'],['--dependents','./a.ts'],
+    ['--dependents','a.ts','--depth','0'],['--dependents','a.ts','--depth','5'],
+    ['--dependents','a.ts','--depth','1.5'],['--dependents','a.ts','--fail-on-cycle'],
+    ['--dependents','a.ts','--fail-on-new-cycle','baseline.json'],['--depth','2'],
+  ];
+  for(const flags of forms){
+    const result=run(...flags,dir,output);
+    assert.equal(result.status,1,result.stderr);
+    assert.equal(result.stdout,'');
+    assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+  }
+  const html=join(dir,'dependents.html');
+  assert.equal(run('--dependents','a.ts',dir,html).status,1);
+  assert.throws(()=>readFileSync(html),{code:'ENOENT'});
+});
+
+test('dependents mode caps result rows without hiding the reachable count', t => {
+  const dir=fixture(t,'acyclic');
+  for(let i=0;i<45;i++)writeFileSync(join(dir,'importer-'+String(i).padStart(2,'0')+'.ts'),"import './b';");
+  const result=run('--dependents','b.ts','--depth','1',dir);
+  assert.equal(result.status,0,result.stderr);
+  const report=JSON.parse(result.stdout);
+  assert.equal(report.total,46);
+  assert.equal(report.truncated,true);
+  assert.equal(report.dependents.length,40);
+  assert.equal(report.dependents[0].file,'a.ts');
+  assert.equal(report.dependents[39].file,'importer-38.ts');
+});
+
+test('dependents mode rejects oversized JSON before writing output', t => {
+  const dir=fixture(t,'acyclic');
+  const nested=join(dir,'x'.repeat(185),'y'.repeat(185));
+  mkdirSync(nested,{recursive:true});
+  for(let i=0;i<40;i++)writeFileSync(join(nested,'z'.repeat(100)+i+'.ts'),"import '../../b';");
+  const output=join(dir,'oversize.json');
+  const result=run('--dependents','b.ts','--depth','1',dir,output);
+  assert.equal(result.status,1,result.stderr);
+  assert.match(result.stderr,/response budget/);
+  assert.equal(result.stdout,'');
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
 });
