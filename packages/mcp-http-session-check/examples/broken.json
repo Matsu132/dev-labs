@@ -1,0 +1,85 @@
+{
+  "revision": "2025-11-25",
+  "eventIds": "numeric",
+  "records": [
+    {
+      "initialize": true,
+      "negotiatedVersion": "2025-11-25",
+      "method": "POST",
+      "path": "/fixture",
+      "status": 200,
+      "responseHeaders": {
+        "Mcp-Session-Id": "synthetic-session"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/fixture",
+      "status": 200,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-11-25"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/fixture",
+      "status": 200,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-11-25",
+        "Mcp-Session-Id": "synthetic-wrong"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/fixture",
+      "status": 200,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-11-25",
+        "Mcp-Session-Id": "synthetic-session"
+      },
+      "stream": "sample-a",
+      "events": [
+        "10",
+        "10",
+        "9"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/fixture",
+      "status": 200,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-11-25",
+        "Mcp-Session-Id": "synthetic-session",
+        "Last-Event-ID": "11"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/fixture",
+      "status": 200,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-06-18",
+        "Mcp-Session-Id": "synthetic-session"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/fixture",
+      "status": 204,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-11-25",
+        "Mcp-Session-Id": "synthetic-session"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/fixture",
+      "status": 200,
+      "requestHeaders": {
+        "Mcp-Protocol-Version": "2025-11-25",
+        "Mcp-Session-Id": "synthetic-session"
+      }
+    }
+  ]
+}
