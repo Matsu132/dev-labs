@@ -159,3 +159,19 @@ test('stdin limit counts bytes, accepts the boundary, and does not restrict file
   assert.equal(excess.stderr, 'Unable to parse stdin catalog: input exceeds 1048576 bytes\n');
   assert.equal(run(fixture(t, oversized)).status, 0);
 });
+
+test('output schema profiles are opt-in and combine with stdin and Inspector mode', t => {
+  const tools = [{name:'test', inputSchema:{type:'object'}, outputSchema:{type:'array'}}];
+  const named = fixture(t, JSON.stringify({tools}));
+  const legacy = run('--format', 'json', named);
+  assert.equal(legacy.status, 1);
+  assert.deepEqual(JSON.parse(legacy.stdout).findings.map(f => f.code), ['OUTPUT_SCHEMA']);
+  assert.equal(run('--output-schema-profile', 'legacy', named).status, 1);
+  const modern = pipe(JSON.stringify({result:{tools}}), '--output-schema-profile', '2026-07-28', '--input-format', 'inspector-json', '--format', 'json', '-');
+  assert.equal(modern.status, 0, modern.stderr);
+  assert.deepEqual(JSON.parse(modern.stdout), {findings:[]});
+  const invalid = run('--output-schema-profile', 'unexpected', named);
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.stdout, '');
+  assert.equal(run('--output-schema-profile', 'legacy', '--output-schema-profile', '2026-07-28', named).status, 2);
+});

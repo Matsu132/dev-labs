@@ -62,6 +62,16 @@ node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-li
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout.
 
+### Output schema profiles
+
+The default `legacy` profile requires each tool output schema to declare root `type: "object"`. For a snapshot targeting [MCP 2026-07-28](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/server/tools.mdx#output-schema), select the newer output-schema shape explicitly:
+
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --output-schema-profile 2026-07-28 catalog.json
+```
+
+The library accepts `lintCatalog(catalog, '2026-07-28')`; the local MCP tool accepts an optional `outputSchemaProfile` argument of the same value. The newer mode allows Boolean or object JSON Schemas, including schemas for array/scalar outputs, without evaluating any schema or resolving references. It does not change input schema rules, catalog input formats, or report shape.
+
 ### Read from stdin
 
 Pass an explicit `-` to read one UTF-8 JSON document from stdin instead of a file. Regular file inputs are unchanged. For example:
