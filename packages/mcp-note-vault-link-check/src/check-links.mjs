@@ -103,7 +103,8 @@ export function checkLinks(notes,showPaths=false){
         if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&marker[2].trim()==='')fence=undefined;
         continue;
       }
-      if(marker){fence=marker[1];continue;}
+      // CommonMark forbids backticks in a backtick fence's info string.
+      if(marker&&(marker[1][0]==='~'||!marker[2].includes('`'))){fence=marker[1];continue;}
       const line=maskInlineCode(raw);
       const withoutWiki=line.replace(simpleWikilink,(whole,target,offset)=>{
         if(!escapedOpener(line,offset))add(source,index+1,wikiTarget(target),'wiki');

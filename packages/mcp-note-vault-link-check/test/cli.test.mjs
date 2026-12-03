@@ -121,3 +121,15 @@ test('distinguishes an escaped exclamation from an image marker',()=>{
     ]});
   });
 });
+
+test('rejects backtick info strings containing backticks, but keeps valid fences',()=>{
+  withVault(vault=>{
+    writeFileSync(join(vault,'A.md'),["```example```","[active after inline span](Missing.md)","```notes","[hidden in backtick fence](Hidden.md)","```","~~~notes`annotation`","[hidden in tilde fence](HiddenToo.md)","~~~","[active after both fences](AlsoMissing.md)"].join('\n')+'\n');
+    expect([vault],1,{noteCount:1,findings:[
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:2},
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:9},
+      {code:'NO_INBOUND_LINKS',note:0},
+      {code:'NO_OUTBOUND_LINKS',note:0},
+    ]});
+  });
+});
