@@ -6,6 +6,8 @@ type TraceCode=
  | 'DUPLICATE_ACKNOWLEDGMENT'
  | 'MISSING_CORRELATION'
  | 'WRONG_CORRELATION'
+ | 'UNKNOWN_SUBSCRIPTION_ID'
+ | 'EVENT_BEFORE_ACKNOWLEDGMENT'
  | 'INVALID_EVENT_FILTERS'
  | 'INVALID_EVENT'
  | 'UNSUPPORTED_EVENT_TYPE'
@@ -87,6 +89,52 @@ export function checkSubscriptionTrace(input:unknown, checkEvents=false):TraceFi
   }
  }
  if(!acknowledged)findings.push({code:'MISSING_ACKNOWLEDGMENT',row:null});
+ return findings;
+}
+
+const maxInterleavedIds=32;
+const maxInterleavedRows=2048;
+const interleavedId=(value:unknown):value is string|number=>
+ requestId(value)&&(typeof value!=='string'||value.length<=128);
+
+/** Check ordering per declared ID in a bounded, normalized offline trace. */
+export function checkInterleavedSubscriptionTrace(input:unknown):TraceFinding[] {
+ if(!record(input)||!Array.isArray(input.requestIds)||input.requestIds.length<1||
+    input.requestIds.length>maxInterleavedIds||!Array.isArray(input.rows)||
+    input.rows.length>maxInterleavedRows)return [{code:'INVALID_TRACE',row:null}];
+
+ const subscriptions=new Map<string|number,boolean>();
+ for(const id of input.requestIds as unknown[]){
+  if(!interleavedId(id)||subscriptions.has(id))return [{code:'INVALID_TRACE',row:null}];
+  subscriptions.set(id,false);
+ }
+
+ const rows:unknown[]=input.rows;
+ const findings:TraceFinding[]=[];
+ for(const [row,frame] of rows.entries()){
+  if(!record(frame)||(frame.kind!=='acknowledgment'&&frame.kind!=='event')){
+   findings.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  if(!Object.hasOwn(frame,'subscriptionId')){
+   findings.push({code:'MISSING_CORRELATION',row});
+   continue;
+  }
+  if(!interleavedId(frame.subscriptionId)){
+   findings.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  const acknowledged=subscriptions.get(frame.subscriptionId);
+  if(acknowledged===undefined){
+   findings.push({code:'UNKNOWN_SUBSCRIPTION_ID',row});
+   continue;
+  }
+  if(frame.kind==='acknowledgment'){
+   if(acknowledged)findings.push({code:'DUPLICATE_ACKNOWLEDGMENT',row});
+   else subscriptions.set(frame.subscriptionId,true);
+  }else if(!acknowledged)findings.push({code:'EVENT_BEFORE_ACKNOWLEDGMENT',row});
+ }
+ if([...subscriptions.values()].includes(false))findings.push({code:'MISSING_ACKNOWLEDGMENT',row:null});
  return findings;
 }
 
