@@ -5,6 +5,7 @@ Scope: this repository only. Follow the owner's newer instructions if they chang
 ## Goal and operating limits
 
 - Work in Dot, Codex, and GitHub. Do not add AWS, paid runners, subscriptions, usage top-ups, or other new costs.
+- For GitHub Actions, use only standard GitHub-hosted runners in this public repository. Do not enable metered products, larger runners, paid add-ons, Codespaces, or billing changes. Stop any step whose incremental cost cannot be verified as zero; keep working on free alternatives.
 - Aim for 100 cumulative distinct PRs by the end of 2026-12-05 JST. Count open, closed, and merged PRs once (not issue numbers); report merged and automated dependency PRs separately. Keep doing substantive work toward 100 if the date passes, unless the owner stops it. Do not pad the count with empty, duplicate, or artificially split changes.
 - Use public primary sources for marketing research and evidence-based improvements to this repository. No third-party outreach, ads, or announcements. GitHub Pages is the approved public catalog. Do not publish tags, GitHub Releases, packages, or new deployments without separate authorization.
 - Use a separate branch and the normal PR path. Do not push directly to main, force through a protection rule, skip CI, or expose credentials, personal data, or internal notes in a public change.
