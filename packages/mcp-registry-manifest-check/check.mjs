@@ -6,7 +6,7 @@ const has = (object, name) => Object.hasOwn(object, name);
 const length = value => [...value].length;
 
 function nameShape(value) {
-  if (!text(value) || value !== value.trim() || value.length > 200 || !/^[A-Za-z0-9.-]+\/[A-Za-z0-9._-]+$/.test(value)) return false;
+  if (!text(value) || value !== value.trim() || value.length > 200 || !/^[A-Za-z0-9.-]+\/[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]$/.test(value)) return false;
   const labels = value.split('/')[0].split('.');
   return labels.length >= 2 && labels.every(label => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label));
 }

@@ -67,3 +67,23 @@ test('input handling is bounded and input failures never include paths or excerp
     assert.equal(result.stderr,JSON.stringify({code})+'\n');
   }
 });
+
+test('server name component follows the Registry parser boundaries without echoing names', t => {
+  const dir = mkdtempSync(join(tmpdir(),'registry-name-boundaries-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,'name-fixture.json');
+  const namespace = 'com.example/';
+  for (const suffix of ['a1','A_b.c-Z9','a'.repeat(200-namespace.length)]) {
+    writeFileSync(file,JSON.stringify({...good,name:namespace+suffix}));
+    const result = run(file);
+    assert.equal(result.status,0,result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout),{findings:[]});
+  }
+  for (const suffix of ['_synthetic','synthetic-','.synthetic','synthetic_','a','a'.repeat(201-namespace.length)]) {
+    writeFileSync(file,JSON.stringify({...good,name:namespace+suffix}));
+    const result = run(file);
+    assert.equal(result.status,1,result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout),{findings:[{code:'SERVER_NAME',path:'/name'}]});
+    assert.equal(result.stderr,'');
+  }
+});
