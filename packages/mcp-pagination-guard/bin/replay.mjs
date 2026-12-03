@@ -1,5 +1,28 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { collectCatalog, PaginationError } from '../dist/index.js';
+
+const maxFixtureBytes = 1024 * 1024;
+
+function readRecording(path) {
+  // Check and read the same open file. Nonblocking open avoids waiting for
+  // a writer if a non-file (for example a named pipe) is passed by mistake.
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
+  try {
+    const file = fstatSync(fd);
+    if (!file.isFile() || file.size > maxFixtureBytes) throw new InvalidRecording('INVALID_FIXTURE');
+    const bytes = Buffer.alloc(maxFixtureBytes + 1);
+    let offset = 0;
+    while (offset < bytes.length) {
+      const count = readSync(fd, bytes, offset, bytes.length - offset, null);
+      if (count === 0) break;
+      offset += count;
+    }
+    if (offset > maxFixtureBytes) throw new InvalidRecording('INVALID_FIXTURE');
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes.subarray(0, offset));
+  } finally {
+    closeSync(fd);
+  }
+}
 
 class InvalidRecording extends Error {
   constructor(code, pageIndex = null) {
@@ -63,7 +86,7 @@ async function main() {
   try {
     const parsed = parseArgs(args);
     limits = parsed.limits;
-    pages = parseRecording(JSON.parse(readFileSync(parsed.path, 'utf8')));
+    pages = parseRecording(JSON.parse(readRecording(parsed.path)));
   } catch (error) {
     fail('INVALID_FIXTURE', error instanceof InvalidRecording ? error.pageIndex : null);
     process.exitCode = 2;
