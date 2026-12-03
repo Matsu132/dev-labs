@@ -97,3 +97,17 @@ test('ignores escaped openers and checks the extension after decoding',()=>{
     ]});
   });
 });
+
+test('keeps links between escaped backticks while masking genuine same-line code spans',()=>{
+  withVault(vault=>{
+    writeFileSync(join(vault,'A.md'),["\\`[visible](Missing.md)\\`","`[hidden](NotCounted.md)`","``marker ` [hidden](NotCounted.md)`` [outside](Else.md)","`[inside](NotCounted.md)\\` [after](After.md)","`[unmatched](Last.md)"].join('\n')+'\n');
+    expect([vault],1,{noteCount:1,findings:[
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:1},
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:3},
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:4},
+      {code:'MISSING_MARKDOWN_TARGET',note:0,line:5},
+      {code:'NO_INBOUND_LINKS',note:0},
+      {code:'NO_OUTBOUND_LINKS',note:0},
+    ]});
+  });
+});

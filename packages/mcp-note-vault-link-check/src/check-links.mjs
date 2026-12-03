@@ -26,6 +26,34 @@ function escapedOpener(line,index){
   return backslashes%2===1;
 }
 
+// Find equal-width closing runs in one reverse pass. Backslash escapes are
+// considered before opening a span; inside code a backslash is literal.
+function maskInlineCode(line){
+  const runs=Array.from(line.matchAll(/`+/g),match=>({
+    start:match.index,width:match[0].length,
+  }));
+  const nextByWidth=new Map();
+  for(let i=runs.length-1;i>=0;i--){
+    const run=runs[i];
+    run.open=run.start+(escapedOpener(line,run.start)?1:0);
+    const width=run.start+run.width-run.open;
+    run.close=nextByWidth.get(width);
+    nextByWidth.set(run.width,i);
+  }
+  const masked=[];
+  let last=0;
+  for(let i=0;i<runs.length;i++){
+    const run=runs[i];
+    if(run.close===undefined)continue;
+    const close=runs[run.close];
+    const end=close.start+close.width;
+    masked.push(line.slice(last,run.open),' '.repeat(end-run.open));
+    last=end;
+    i=run.close;
+  }
+  return masked.length?masked.join('')+line.slice(last):line;
+}
+
 /** Resolve link edges against the known vault index, never against the filesystem. */
 export function checkLinks(notes,showPaths=false){
   const paths=new Map(),names=new Map();
@@ -76,7 +104,7 @@ export function checkLinks(notes,showPaths=false){
         continue;
       }
       if(marker){fence=marker[1];continue;}
-      const line=raw.replace(/`[^`\n]*`/g,'');
+      const line=maskInlineCode(raw);
       const withoutWiki=line.replace(simpleWikilink,(whole,target,offset)=>{
         if(!escapedOpener(line,offset))add(source,index+1,wikiTarget(target),'wiki');
         return ' '.repeat(whole.length);
