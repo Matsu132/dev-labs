@@ -8,7 +8,9 @@ const MAX_DEPTH = 12;
 const MAX_FILE_BYTES = 64 * 1024;
 const MAX_SCAN_BYTES = 512 * 1024;
 const MAX_FINDINGS = 1024;
-const usage = 'Usage: node cli.mjs <skill-directory>';
+const MAX_HOSTNAMES_PER_LINE = 16;
+const MAX_URL_LITERAL_BYTES = 2048;
+const usage = 'Usage: node cli.mjs [--show-hostnames] <skill-directory>';
 const SCRIPT = new Set(['.sh', '.bash', '.zsh', '.fish', '.ps1', '.cmd', '.bat', '.js', '.mjs', '.cjs', '.ts', '.py', '.rb', '.pl', '.php', '.exe', '.com', '.bin', '.wasm']);
 const HTTP_LITERAL = /\b(?:https?|wss?):\/\/[^\s<>"'\\]+/i;
 const PROCESS_HINT = /\b(?:child_process|subprocess|shell_execution|process_execution)\b/i;
@@ -26,7 +28,28 @@ function inside(root, target) {
   return !isAbsolute(name) && name !== '..' && !name.startsWith('..' + sep);
 }
 
-async function inspect(rootPath) {
+function endpointHostnames(line) {
+  const names = new Set();
+  for (const [candidate] of line.matchAll(new RegExp(HTTP_LITERAL.source, 'gi'))) {
+    // Strip prose delimiters excluded from the supported hostname syntax.
+    const literal = candidate.replace(/[),.;}]+$/u, '');
+    if (Buffer.byteLength(literal) > MAX_URL_LITERAL_BYTES) continue;
+    let host;
+    try {
+      host = new URL(literal).hostname;
+    } catch {
+      continue;
+    }
+    if (host.length > 253 || !/^(?:[a-z0-9.-]+|\[[a-f0-9:.]+\])$/iu.test(host)) continue;
+    names.add(host);
+    if (names.size > MAX_HOSTNAMES_PER_LINE) {
+      return { hostnames: [...names].slice(0, MAX_HOSTNAMES_PER_LINE).sort(), truncated: true };
+    }
+  }
+  return { hostnames: [...names].sort(), truncated: false };
+}
+
+async function inspect(rootPath, showHostnames) {
   const initial = await lstat(rootPath);
   if (!initial.isDirectory() || initial.isSymbolicLink()) throw new Error();
   const root = await realpath(rootPath);
@@ -48,7 +71,12 @@ async function inspect(rootPath) {
       if (stopped) break;
       const line = index + 1;
       const site = { ...location, line };
-      if (HTTP_LITERAL.test(value)) push('NETWORK_ENDPOINT_LITERAL', 'review', site);
+      if (HTTP_LITERAL.test(value)) {
+        const endpoint = showHostnames ? endpointHostnames(value) : null;
+        if (endpoint?.truncated) limit = true;
+        push('NETWORK_ENDPOINT_LITERAL', 'review',
+          endpoint?.hostnames.length ? { ...site, hostnames: endpoint.hostnames } : site);
+      }
       if (script && NETWORK_HINT.test(value)) push('NETWORK_API_REFERENCE', 'review', site);
       if (script && PROCESS_HINT.test(value)) push('PROCESS_API_REFERENCE', 'review', site);
       const instruction = value.trim().replace(/^(?:[-+*]|\d+[.)])\s+/, '');
@@ -165,8 +193,10 @@ const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === '--help') console.log(usage);
 else {
   try {
-    if (args.length !== 1 || args[0].startsWith('--')) throw new Error();
-    const result = await inspect(args[0]);
+    const showHostnames = args[0] === '--show-hostnames';
+    const paths = showHostnames ? args.slice(1) : args;
+    if (paths.length !== 1 || paths[0].startsWith('--')) throw new Error();
+    const result = await inspect(paths[0], showHostnames);
     console.log(JSON.stringify(result, null, 2));
     process.exitCode = result.findings.length ? 1 : 0;
   } catch {
