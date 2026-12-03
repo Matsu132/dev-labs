@@ -56,6 +56,12 @@ node packages/mcp-catalog-lint/dist/cli.js packages/mcp-catalog-lint/examples/ca
 
 Exit codes: `0` clean, `1` lint findings, `2` invalid input/file. The library function `lintCatalog(value)` returns structured findings. Both the CLI and MCP tool validate snapshots and check basic schema shape. They do not verify pagination or remote connectivity.
 
+For CI or a program that consumes findings, request a single JSON report:
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-lint/examples/catalog.json
+```
+The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout.
+
 ## 日本語の導入
 
 MCPの `tools/list` などのJSONスナップショットを静的検査する開発用ツールです。ツール名の重複、入力・出力スキーマの基本的な形式、Resource URIの欠落を確認します。MCPサーバーには接続せず、ツールも実行しません。`npm ci && npm test --workspace=mcp-catalog-lint` で検証できます。
