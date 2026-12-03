@@ -14,7 +14,7 @@ const charLiteral=/^'(?:[^'\\\r\n]|\\(?:[^\r\n]|x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f_]+
 
 function declarations(text:string){
   const items:{kind:'mod'|'use';value:string}[]=[];
-  let comment=0,delimiter='',escaped=false,scope=0,attribute=false;
+  let comment=0,delimiter='',escaped=false,scope=0,attribute=false,attributeDepth=0;
   for(const line of text.split(/\r\n?|\n/u)){
     const atTop=scope===0&&!delimiter;
     let visible='';
@@ -46,11 +46,26 @@ function declarations(text:string){
       else if('})]'.includes(char))scope=Math.max(0,scope-1);
       visible+=char;
     }
-    if(!atTop)continue;
-    const content=visible.trim();
-    if(content.startsWith('#!['))continue;
-    if(content.startsWith('#[')){attribute=true;continue;}
-    if(!content)continue;
+    if(!atTop&&!attributeDepth)continue;
+    let content=visible.trim();
+    // A same-line item consumes its attributes, even though the item is skipped.
+    while(attributeDepth||content.startsWith('#[')||content.startsWith('#![')){
+      let offset=0;
+      if(!attributeDepth){
+        const inner=content.startsWith('#![');
+        if(!inner)attribute=true;
+        offset=inner?3:2;
+        attributeDepth=1;
+      }
+      while(offset<content.length&&attributeDepth){
+        const token=content[offset++];
+        if(token==='[')attributeDepth++;
+        if(token===']')attributeDepth--;
+      }
+      content=content.slice(offset).trimStart();
+      if(attributeDepth)break;
+    }
+    if(!content||attributeDepth)continue;
     const skip=attribute||scope!==0||!!delimiter||content.length>4096;
     attribute=false;
     if(skip)continue;

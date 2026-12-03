@@ -95,3 +95,27 @@ test('scan skips symlink modules and refuses ambiguous crate roots or oversized 
   assert.equal(run(oversized).status,2);
 });
 
+
+test('an attributed item does not hide the following unrelated declaration',async t=>{
+  const source=[
+    '#[derive(Debug)] struct Marker;',
+    'mod first;',
+    '#[cfg(test)] mod tests { }',
+    'mod second;',
+    '#[path = "ignored.rs"] #[allow(dead_code)] mod ignored;',
+    'use sample_crate::Item;',
+    '#[allow(',
+    '  dead_code',
+    ')] mod multiline;',
+    'mod third;',
+    '#[path = "still_ignored.rs"]',
+    'mod still_ignored;',
+    'mod last;',
+  ].join('\n');
+  const root=await crate(t,{'lib.rs':source,'first.rs':'','second.rs':'','third.rs':'','last.rs':'',
+    'ignored.rs':'','multiline.rs':'','still_ignored.rs':''});
+  const result=run(root);
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).nodes.map(x=>x.id),
+    ['external:sample_crate','first.rs','last.rs','lib.rs','second.rs','third.rs']);
+});
