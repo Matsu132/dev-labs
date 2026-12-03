@@ -32,6 +32,15 @@ const next = await collectCatalog(async cursor => {
 
 Defaults: 100 pages, 10,000 items. Empty cursors are opaque values. No network, filesystem, credential handling or runtime dependencies in the library itself. The caller must supply transport timeouts, byte limits, schema validation and authorization; the item budget is not a memory-byte limit. This is a developer library, not a remote MCP server. SDK integration example is illustrative, not an integration test.
 
+## Cancelling a collection
+
+Pass an optional `signal` alongside the page and item limits. Cancellation rejects with the signal's reason without returning any catalog. The collector does not start another page after cancellation and discards a page that finishes after cancellation. To cancel an in-flight request promptly, also wire the same signal into your own page-fetching transport; the collector does not interrupt unrelated promises.
+
+```ts
+const signal = controller.signal;
+const next = await collectCatalog(cursor => fetchPage(cursor, {signal}), tool => tool.name, {signal});
+```
+
 ## 日本語
 
 MCP Gatewayなどで tools/list を全ページ取得する際、カーソル循環や重複ツール、取得上限超過を検知します。途中で失敗した場合は不完全なカタログを返しません。上記の手順でビルドし、SDKのlistToolsをアダプターとして渡してください。通信タイムアウトや認可は呼び出し元で管理します。
