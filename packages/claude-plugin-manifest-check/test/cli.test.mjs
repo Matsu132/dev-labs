@@ -75,7 +75,7 @@ test('marketplace validates local source directories and manifest name, not remo
   const plugin = join(market,'local');
   writeManifest(plugin,'plugin.json',{name:'local'});
   mkdirSync(join(market,'inline'));
-  writeManifest(market,'marketplace.json',{name:'example-market',plugins:[
+  writeManifest(market,'marketplace.json',{name:'example-market',owner:{name:'Synthetic owner'},plugins:[
     {name:'wrong-name',source:'./local'},
     {name:'missing',source:'./PRIVATE-MISSING'},
     {name:'outside',source:'./../PRIVATE-OUTSIDE'},
@@ -124,4 +124,33 @@ test('existing declared component files and directories are accepted without ope
     mcpServers:['./components/mcp.json',{}],
   });
   assert.deepEqual(decode(run(root),0),[]);
+});
+
+test('actual CLI requires a named marketplace owner and redacts owner values', t => {
+  const market = sandbox(t);
+  const local = join(market,'sample');
+  writeManifest(local,'plugin.json',{name:'sample'});
+  for(const fixture of [{},{owner:'PRIVATE-OWNER-MARKER'},{owner:{}},{owner:{name:' '}}]){
+    writeManifest(market,'marketplace.json',{name:'test-market',plugins:[],...fixture});
+    assert.deepEqual(decode(run(local,'--marketplace',market),1),[
+      {code:'MARKETPLACE_OWNER_NAME',path:'/marketplace/owner/name'},
+    ]);
+  }
+});
+
+test('actual CLI validates HTTPS MCP bundle references without retrieving them', t => {
+  const root=sandbox(t);
+  writeManifest(root,'plugin.json',{name:'sample',mcpServers:[
+    'https://fixture.example.invalid/example.mcpb',
+    'https://fixture.example.invalid/example.dxt?download=1',
+    'https://',
+    'https:///fixture.example.invalid/example.mcpb',
+    'https://fixture.example.invalid:bad/example.mcpb',
+    'https://fixture.example.invalid/PRIVATE-URL-MARKER.json',
+    'https://fixture.example.invalid/file.json?name=example.mcpb',
+    'https://fixture.example.invalid/%zz.mcpb',
+  ]});
+  const result=run(root);
+  assert.deepEqual(decode(result,1),[2,3,4,5,6,7].map(i=>({code:'MCP_BUNDLE_URL',path:'/plugin/mcpServers/'+i})));
+  assert.doesNotMatch(result.stdout,/PRIVATE-URL-MARKER|example\.invalid/);
 });

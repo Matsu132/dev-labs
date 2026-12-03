@@ -71,9 +71,19 @@ const componentRules = {
   mcpServers:{kind:'file',extensions:['.json','.mcpb','.dxt'],inline:true,remoteBundles:true},
 };
 
+function remoteBundleUrl(value) {
+  if (!/^https:\/\/[^/?#]+/i.test(value) || /\s|\\|%(?![A-Fa-f0-9]{2})/.test(value) || !URL.canParse(value)) return false;
+  const url = new URL(value); // Parse metadata only; no DNS, fetching, extraction or execution.
+  return url.protocol === 'https:' && url.hostname.length > 0 &&
+    (url.pathname.endsWith('.mcpb') || url.pathname.endsWith('.dxt'));
+}
+
 function component(value, path, rule, root, add) {
   if (rule.inline && object(value)) return; // Do not inspect or execute inline commands/hook bodies.
-  if (rule.remoteBundles && typeof value === 'string' && /^https:\/\//i.test(value)) return; // Never resolve a remote bundle.
+  if (rule.remoteBundles && typeof value === 'string' && /^https:/i.test(value)) {
+    if (!remoteBundleUrl(value)) add('MCP_BUNDLE_URL',path);
+    return;
+  }
   const result = resolveRelative(root,value,rule.kind,rule.root);
   if (result.status) { add('COMPONENT_PATH_' + result.status,path); return; }
   if (result.kind === 'file' && rule.extensions && !rule.extensions.includes(extname(result.path))) add('COMPONENT_FILE_EXTENSION',path);
@@ -136,6 +146,7 @@ export function checkPlugin(pluginRoot, {marketplaceRoot,repoProfile = false} = 
   if (result.status) { add('MARKETPLACE_MANIFEST_' + result.status,'/marketplace'); return findings; }
   const value = result.value;
   if (!validName(value.name)) add('MARKETPLACE_NAME','/marketplace/name');
+  if (!object(value.owner) || !text(value.owner.name)) add('MARKETPLACE_OWNER_NAME','/marketplace/owner/name');
   if (!Array.isArray(value.plugins) || value.plugins.length > MAX_ENTRIES) {
     add('MARKETPLACE_PLUGINS_ARRAY','/marketplace/plugins');
     return findings;
