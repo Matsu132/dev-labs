@@ -36,12 +36,13 @@ function inspectorResult(value: unknown): Record<string, unknown> {
   return result;
 }
 
-function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile; portableToolNames: boolean; expectedGroup?: CatalogGroup} | undefined {
+function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile; portableToolNames: boolean; checkIcons: boolean; expectedGroup?: CatalogGroup} | undefined {
   let file: string | undefined;
   let format: Format | undefined;
   let inputFormat: InputFormat | undefined;
   let profile: OutputSchemaProfile | undefined;
   let portableToolNames = false;
+  let checkIcons = false;
   let expectedGroup: CatalogGroup | undefined;
   let flags = true;
   for (let i = 0; i < args.length; i++) {
@@ -65,6 +66,11 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
       profile = value;
       continue;
     }
+    if (flags && arg === '--check-icons') {
+      if (checkIcons) return;
+      checkIcons = true;
+      continue;
+    }
     if (flags && arg === '--portable-tool-names') {
       if (portableToolNames) return;
       portableToolNames = true;
@@ -80,12 +86,12 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
     if (file !== undefined || (flags && arg !== '-' && arg.startsWith('-'))) return;
     file = arg;
   }
-  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy', portableToolNames, expectedGroup} : undefined;
+  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy', portableToolNames, checkIcons, expectedGroup} : undefined;
 }
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] [--expect-group tools|resources|prompts|resourceTemplates] <catalog.json|->');
+  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] [--check-icons] [--expect-group tools|resources|prompts|resourceTemplates] <catalog.json|->');
   process.exit(2);
 }
 
@@ -96,7 +102,7 @@ try {
   reading = false;
   const data: unknown = JSON.parse(source);
   const catalog = options.inputFormat === 'inspector-json' ? inspectorResult(data) : data;
-  const findings = lintCatalog(catalog, options.profile, {portableToolNames: options.portableToolNames});
+  const findings = lintCatalog(catalog, options.profile, {portableToolNames: options.portableToolNames, checkIcons: options.checkIcons});
   const expected = options.expectedGroup;
   if (expected && isRecord(catalog)) {
     const groups = catalogGroups.filter(group => Object.hasOwn(catalog, group));
