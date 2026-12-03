@@ -35,11 +35,12 @@ function inspectorResult(value: unknown): Record<string, unknown> {
   return result;
 }
 
-function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile} | undefined {
+function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile; portableToolNames: boolean} | undefined {
   let file: string | undefined;
   let format: Format | undefined;
   let inputFormat: InputFormat | undefined;
   let profile: OutputSchemaProfile | undefined;
+  let portableToolNames = false;
   let flags = true;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -62,15 +63,20 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
       profile = value;
       continue;
     }
+    if (flags && arg === '--portable-tool-names') {
+      if (portableToolNames) return;
+      portableToolNames = true;
+      continue;
+    }
     if (file !== undefined || (flags && arg !== '-' && arg.startsWith('-'))) return;
     file = arg;
   }
-  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy'} : undefined;
+  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy', portableToolNames} : undefined;
 }
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] <catalog.json|->');
+  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] [--portable-tool-names] <catalog.json|->');
   process.exit(2);
 }
 
@@ -80,7 +86,7 @@ try {
   const source = fromStdin ? await readStdin() : await readFile(options.file, 'utf8');
   reading = false;
   const data: unknown = JSON.parse(source);
-  const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data, options.profile);
+  const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data, options.profile, {portableToolNames: options.portableToolNames});
   if (options.format === 'json') {
     console.log(JSON.stringify({findings}));
   } else {

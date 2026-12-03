@@ -72,6 +72,12 @@ node packages/mcp-catalog-lint/dist/cli.js --output-schema-profile 2026-07-28 ca
 
 The library accepts `lintCatalog(catalog, '2026-07-28')`; the local MCP tool accepts an optional `outputSchemaProfile` argument of the same value. The newer mode allows Boolean or object JSON Schemas, including schemas for array/scalar outputs, without evaluating any schema or resolving references. It does not change input schema rules, catalog input formats, or report shape.
 
+### Tool name portability
+
+Use `--portable-tool-names` to enforce the [MCP tool-name recommendations](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#tool-names) as lint findings. A portable tool name is 1–128 ASCII characters: letters, digits, underscore, hyphen, or dot. The check uses the original, case-sensitive name and never trims, rewrites, or prefixes it. Unsupported characters receive a character finding before the ASCII length check.
+
+The default remains unchanged. In the library use `lintCatalog(catalog, 'legacy', {portableToolNames: true})`; in the local MCP tool specify `portableToolNames: true`. This check is independent of the output schema profile and applies only to tool names.
+
 ### Read from stdin
 
 Pass an explicit `-` to read one UTF-8 JSON document from stdin instead of a file. Regular file inputs are unchanged. For example:
