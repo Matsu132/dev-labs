@@ -3,6 +3,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import { isDeepStrictEqual } from 'node:util';
 export type Finding = { severity: 'error' | 'warning'; code: string; path?: string };
 export type Outcome = 'success' | 'tool-error';
+export type CheckOptions = { checkContentBlockShapes?: boolean };
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const draft07 = 'http://json-schema.org/draft-07/schema';
 const draft07Identifiers = new Set([draft07, draft07+'#', 'https://json-schema.org/draft-07/schema', 'https://json-schema.org/draft-07/schema#']);
@@ -19,16 +20,16 @@ function compileSchema(schema: unknown) {
   return validate;
 }
 
-export function checkResult(schema: unknown, result: unknown, expectedOutcome?: Outcome): Finding[] {
-  return checkResultWithSchema(schema === undefined ? undefined : () => compileSchema(schema),result,expectedOutcome);
+export function checkResult(schema: unknown, result: unknown, expectedOutcome?: Outcome, options: CheckOptions = {}): Finding[] {
+  return checkResultWithSchema(schema === undefined ? undefined : () => compileSchema(schema),result,expectedOutcome,options);
 }
 
-export function checkCatalogResult(catalog: unknown, toolName: string, result: unknown, expectedOutcome?: Outcome): Finding[] {
-  return prepareCatalogCheck(catalog,toolName,expectedOutcome)(result);
+export function checkCatalogResult(catalog: unknown, toolName: string, result: unknown, expectedOutcome?: Outcome, options: CheckOptions = {}): Finding[] {
+  return prepareCatalogCheck(catalog,toolName,expectedOutcome,options)(result);
 }
 
 /** Select and compile one catalog schema for one or more saved results. */
-export function prepareCatalogCheck(catalog: unknown, toolName: string, expectedOutcome?: Outcome): (result:unknown)=>Finding[] {
+export function prepareCatalogCheck(catalog: unknown, toolName: string, expectedOutcome?: Outcome, options: CheckOptions = {}): (result:unknown)=>Finding[] {
   if (!record(catalog) || !Array.isArray(catalog.tools) || !toolName) throw new Error('Invalid catalog');
   const tools: unknown[] = catalog.tools;
   let schema: Record<string,unknown> | undefined;
@@ -41,16 +42,26 @@ export function prepareCatalogCheck(catalog: unknown, toolName: string, expected
   if (schema === undefined) throw new Error('Unmatched catalog selection');
   // Validate the advertised contract up front, even when this result is a tool error.
   const validate=compileSchema(schema);
-  return result=>checkResultWithSchema(() => validate,result,expectedOutcome).map(({severity,code})=>({severity,code}));
+  return result=>checkResultWithSchema(() => validate,result,expectedOutcome,options).map(({severity,code})=>({severity,code}));
 }
 
-function checkResultWithSchema(schema: (()=>ReturnType<typeof compileSchema>) | undefined, result: unknown, expectedOutcome?: Outcome): Finding[] {
+function checkResultWithSchema(schema: (()=>ReturnType<typeof compileSchema>) | undefined, result: unknown, expectedOutcome?: Outcome, options: CheckOptions = {}): Finding[] {
   const findings: Finding[] = [];
   if (!record(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== 'boolean')) return [{severity:'error',code:'INVALID_RESULT'}];
   if (result.content.some((b: unknown) => !record(b) || typeof b.type !== 'string' || (b.type === 'text' && typeof b.text !== 'string'))) findings.push({severity:'error',code:'INVALID_CONTENT'});
   if (expectedOutcome !== undefined && findings.length === 0 &&
       expectedOutcome !== (result.isError === true ? 'tool-error' : 'success')) {
     findings.push({severity:'error',code:'UNEXPECTED_OUTCOME',path:'/isError'});
+  }
+  if (options.checkContentBlockShapes) {
+    const malformedTypes = new Set<'image' | 'audio'>();
+    for (const block of result.content as unknown[]) {
+      if (!record(block) || (block.type!=='image' && block.type!=='audio')) continue;
+      if (!Object.hasOwn(block,'data') || typeof block.data!=='string' ||
+          !Object.hasOwn(block,'mimeType') || typeof block.mimeType!=='string') malformedTypes.add(block.type);
+    }
+    if (malformedTypes.has('image')) findings.push({severity:'error',code:'INVALID_IMAGE_CONTENT'});
+    if (malformedTypes.has('audio')) findings.push({severity:'error',code:'INVALID_AUDIO_CONTENT'});
   }
   if (result.isError === true) return findings;
   const present = Object.hasOwn(result,'structuredContent');

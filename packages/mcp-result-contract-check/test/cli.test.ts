@@ -352,3 +352,48 @@ test('batch catalog and RPC modes apply shared expectations and byte limits',t=>
   assert.match(failed.stdout,/RPC_ERROR_RESPONSE/);
   assert.doesNotMatch(failed.stdout+failed.stderr,/sensitive-error/);
 });
+
+test('opt-in media checks validate string fields without exposing saved block contents',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-media-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'fixture.json');
+  const flag='--check-content-block-shapes';
+  const text={type:'text',text:'synthetic-marker'};
+  const extension={type:'private-extension',data:{marker:'private-marker'}};
+  const invalid=[
+    {type:'image',mimeType:'private-image-mime'},
+    {type:'image',data:'private-image-data',mimeType:13},
+    {type:'audio',data:['private-audio-data'],mimeType:'private-audio-mime'},
+    {type:'audio',data:'private-audio-data'},
+  ];
+  writeFileSync(file,JSON.stringify({content:[text,extension,...invalid]}));
+  assert.deepEqual(JSON.parse(run('-',file).stdout),{findings:[]});
+  const strict=run(flag,'-',file);
+  assert.equal(strict.status,1,strict.stderr);
+  assert.deepEqual(JSON.parse(strict.stdout),{findings:[
+    {severity:'error',code:'INVALID_IMAGE_CONTENT'},{severity:'error',code:'INVALID_AUDIO_CONTENT'},
+  ]});
+  assert.doesNotMatch(strict.stdout+strict.stderr,/private-|synthetic-marker|path/);
+  writeFileSync(file,JSON.stringify({content:[text,extension,
+    {type:'image',data:'no decoding',mimeType:'image/png'},
+    {type:'audio',data:'no decoding',mimeType:'audio/wav'},
+  ]}));
+  assert.equal(run(flag,'-',file).status,0);
+});
+
+test('media checks stack with batch, catalog, JSON-RPC and tool-error expectations',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-media-policy-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [catalog,clean,invalid]=['catalog.json','clean.json','invalid.json'].map(name=>join(dir,name));
+  const name='synthetic-tool';
+  writeFileSync(catalog,JSON.stringify({tools:[{name,outputSchema:{type:'object'}}]}));
+  writeFileSync(clean,JSON.stringify({jsonrpc:'2.0',id:0,result:{content:[],isError:true}}));
+  writeFileSync(invalid,JSON.stringify({jsonrpc:'2.0',id:0,result:{content:[{type:'audio',data:'private-payload'}],isError:true}}));
+  const result=run('--batch','--check-content-block-shapes','--jsonrpc-result','--expect-outcome','tool-error',
+    '--from-catalog',catalog,name,clean,invalid);
+  assert.equal(result.status,1,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),{results:[
+    {index:0,findings:[]},{index:1,findings:[{severity:'error',code:'INVALID_AUDIO_CONTENT'}]},
+  ]});
+  assert.doesNotMatch(result.stdout+result.stderr,/private-payload/);
+});
