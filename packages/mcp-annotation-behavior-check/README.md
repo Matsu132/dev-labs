@@ -31,7 +31,9 @@ Checking an observed repeat is not proof of idempotency or safety. The checker n
 npm run check -- --batch fixtures/read-only.json fixtures/additive.json
 ```
 
-Pass at least two explicit file paths. Batch output is a single `{"results":[...]}` JSON object; each entry has a zero-based input `index` and its `findings`. The report does not include file paths or fixture values. A malformed, unreadable or invalid fixture yields `INVALID_FIXTURE` for its own entry and does not stop later entries from being checked. The combined exit code is 2 if any input is invalid, otherwise 1 if any case violates an annotation, otherwise 0. The original single-file output is unchanged.
+Pass between 2 and 64 explicit file paths. Batch output is a single `{"results":[...]}` JSON object; each entry has a zero-based input `index` and its `findings`. The report does not include file paths or fixture values. A malformed, unreadable or invalid fixture yields `INVALID_FIXTURE` for its own entry and does not stop later entries from being checked. The combined exit code is 2 if any input is invalid, otherwise 1 if any case violates an annotation, otherwise 0. The original single-file output is unchanged.
+
+Each fixture must be a regular file and be at most 1 MiB (1,048,576 bytes), including whitespace and multibyte UTF-8. The checker enforces the bound as it reads. An oversized fixture exits 2 in single-file mode and gets a redacted `INVALID_FIXTURE` finding in batch mode; later batch entries are still checked. More than 64 paths gives `INVALID_BATCH_COUNT` and exits 2 without reading any fixtures. Limit failures do not include paths or values.
 
 References:
 - https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/10
