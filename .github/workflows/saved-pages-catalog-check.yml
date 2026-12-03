@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - '.nvmrc'
+      - 'README.md'
+      - 'README.ja.md'
+      - 'scripts/check-readme-parity.mjs'
+      - 'scripts/check-readme-parity.test.mjs'
       - 'scripts/check-pages-catalog.mjs'
       - 'scripts/check-pages-catalog.test.mjs'
       - 'docs/pages-catalog-check.md'
@@ -21,3 +25,5 @@ jobs:
         with:
           node-version-file: '.nvmrc'
       - run: node --test scripts/check-pages-catalog.test.mjs
+      - run: node --test scripts/check-readme-parity.test.mjs
+      - run: node scripts/check-readme-parity.mjs
