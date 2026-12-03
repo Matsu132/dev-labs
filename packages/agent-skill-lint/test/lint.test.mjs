@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { lintSkill } from '../dist/index.js';
+
+const cli = fileURLToPath(new URL('../bin/lint-skill.mjs', import.meta.url));
+const exampleDir = fileURLToPath(new URL('../examples/example-skill', import.meta.url));
+
+const valid = [
+  '---',
+  'name: my-skill',
+  'description: Does a bounded thing. Use when the user asks for that thing.',
+  '---',
+  '',
+  'See [the reference](reference.md).',
+  '',
+].join('\n');
+
+const lint = (skillMarkdown, overrides = {}) =>
+  lintSkill({
+    directoryName: 'my-skill',
+    skillMarkdown,
+    files: ['SKILL.md', 'reference.md'],
+    ...overrides,
+  });
+
+test('accepts a valid skill with a resolvable relative link', () => {
+  assert.deepEqual(lint(valid), []);
+});
+
+test('reports missing frontmatter and stops there', () => {
+  assert.deepEqual(lint('# No frontmatter\n'), [{ code: 'FRONTMATTER_MISSING' }]);
+});
+
+test('reports unterminated or malformed frontmatter lines', () => {
+  const unterminated = '---\nname: my-skill\ndescription: x\n';
+  assert.ok(lint(unterminated).some(f => f.code === 'FRONTMATTER_INVALID'));
+  const malformed = valid.replace('name: my-skill', 'name my-skill');
+  assert.ok(lint(malformed).some(f => f.code === 'FRONTMATTER_INVALID'));
+});
+
+test('checks the name rules and the directory match', () => {
+  assert.ok(lint(valid.replace('name: my-skill', 'name: My_Skill')).some(f => f.code === 'NAME_INVALID'));
+  assert.ok(lint(valid.replace('name: my-skill', `name: ${'a'.repeat(65)}`)).some(f => f.code === 'NAME_INVALID'));
+  assert.ok(lint(valid.replace('name: my-skill', 'name: other-skill')).some(f => f.code === 'NAME_DIRECTORY_MISMATCH'));
+  assert.ok(lint(valid.replace('name: my-skill\n', '')).some(f => f.code === 'NAME_MISSING'));
+});
+
+test('checks description presence and the 1024 character limit', () => {
+  assert.ok(lint(valid.replace(/description: .*/, `description: ${'x'.repeat(1024)}`)).every(f => f.code !== 'DESCRIPTION_TOO_LONG'));
+  assert.ok(lint(valid.replace(/description: .*/, `description: ${'x'.repeat(1025)}`)).some(f => f.code === 'DESCRIPTION_TOO_LONG'));
+  assert.ok(lint(valid.replace(/description: .*\n/, '')).some(f => f.code === 'DESCRIPTION_MISSING'));
+});
+
+test('flags unknown top-level frontmatter fields by name only', () => {
+  const findings = lint(valid.replace('---\nname:', '---\nauthor: someone\nname:'));
+  assert.ok(findings.some(f => f.code === 'UNKNOWN_FRONTMATTER_FIELD' && f.field === 'author'));
+  assert.ok(!JSON.stringify(findings).includes('someone'));
+});
+
+test('flags skills longer than 500 lines', () => {
+  const long = valid + 'line\n'.repeat(500);
+  assert.ok(lint(long).some(f => f.code === 'SKILL_TOO_LONG'));
+});
+
+test('flags broken and escaping relative links without file contents', () => {
+  const body = valid.replace('[the reference](reference.md)', '[gone](missing.md) and [out](../secret.md)');
+  const findings = lint(body);
+  assert.ok(findings.some(f => f.code === 'BROKEN_RELATIVE_LINK' && f.path === 'missing.md'));
+  assert.ok(findings.some(f => f.code === 'LINK_ESCAPES_DIRECTORY'));
+});
+
+function withSkillDir(files, callback) {
+  const dir = mkdtempSync(join(tmpdir(), 'skill-lint-'));
+  const skillDir = join(dir, 'my-skill');
+  mkdirSync(skillDir, { recursive: true });
+  try {
+    for (const [name, content] of Object.entries(files)) {
+      writeFileSync(join(skillDir, name), content);
+    }
+    callback(skillDir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function expectCli(args, status, report) {
+  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+  assert.equal(result.status, status);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout, JSON.stringify(report) + '\n');
+}
+
+test('CLI accepts the bundled example skill', () => {
+  expectCli([exampleDir], 0, { findings: [] });
+});
+
+test('CLI reports findings for a copied valid skill with a broken link', () => {
+  withSkillDir({ 'SKILL.md': valid }, path =>
+    expectCli([path], 1, { findings: [{ code: 'BROKEN_RELATIVE_LINK', path: 'reference.md' }] }));
+});
+
+test('CLI reports a missing SKILL.md as a finding', () => {
+  withSkillDir({ 'reference.md': 'notes' }, path =>
+    expectCli([path], 1, { findings: [{ code: 'SKILL_MD_MISSING' }] }));
+});
+
+test('CLI rejects a missing argument and a non-directory without paths in the report', () => {
+  expectCli([], 2, { code: 'INVALID_INPUT' });
+  expectCli([join(tmpdir(), 'does-not-exist-skill-lint')], 2, { code: 'INVALID_INPUT' });
+});
