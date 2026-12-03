@@ -1,6 +1,6 @@
 # MCP Result Contract Check
 
-Offline developer CLI and TypeScript library for checking recorded MCP tool results against JSON Schema 2020-12. No network calls or tool execution. Successful results are schema-checked; tool errors skip the success schema. Missing matching JSON text fallback is a warning, not a failure. This is not a full MCP envelope validator; asynchronous schemas, remote references and unsupported schema keywords fail closed. Use trusted schemas and bounded fixtures.
+Offline developer CLI and TypeScript library for checking recorded MCP tool results against JSON Schema 2020-12. No network calls or tool execution. Successful results are schema-checked; tool errors skip the success schema. Missing matching JSON text fallback is a warning by default. This is not a full MCP envelope validator; asynchronous schemas, remote references and unsupported schema keywords fail closed. Use trusted schemas and bounded fixtures.
 
 ## Quick start / 日本語導入
 
@@ -18,8 +18,16 @@ npm run check -- examples/schema.json examples/result.json
 | Exit status | What it means | What to do |
 | --- | --- | --- |
 | `0` | No error findings. There may be warnings. | Read `findings` if your policy also tracks warnings. |
-| `1` | The file could be read, but validation returned at least one error. A valid JSON document with an invalid result or unsupported schema also exits 1. | Inspect the finding code and, if present, its JSON path. |
+| `1` | The file could be read, but validation returned at least one error (or a warning with `--fail-on-warning`). A valid JSON document with an invalid result or unsupported schema also exits 1. | Inspect the finding code and, if present, its JSON path. |
 | `2` | Missing CLI arguments, unreadable files, or malformed JSON. | Fix the invocation or repair the fixture before retrying. |
+
+Use `--fail-on-warning` before the file arguments when your CI requires the text fallback as well:
+
+```sh
+npm run check -- --fail-on-warning examples/schema.json examples/result.json
+```
+
+The JSON report and finding severities do not change. Only the exit status changes for warning-only results.
 
 If the tool has no output schema, use a literal `-` in place of the schema path:
 
