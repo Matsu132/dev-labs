@@ -1,0 +1,4 @@
+{"tool":"sample-search","durationMs":40,"outcome":"success"}
+{"tool":"sample-search","durationMs":60,"outcome":"success"}
+{"tool":"sample-search","durationMs":90,"outcome":"success"}
+{"tool":"sample-search","durationMs":100,"outcome":"error"}

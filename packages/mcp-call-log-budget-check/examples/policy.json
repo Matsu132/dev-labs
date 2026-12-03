@@ -1,0 +1,7 @@
+{
+  "global": {
+    "maxDurationMs": 100,
+    "maxErrorRateBps": 2500,
+    "minCalls": 4
+  }
+}
