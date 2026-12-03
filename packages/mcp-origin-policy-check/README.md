@@ -35,6 +35,23 @@ Omitting the reason preserves decision-only checking.
 
 The command returns exit 0 if every assertion matches, 1 for a mismatch, and 2 for invalid input. Its JSON report contains only stable codes and zero-based indexes, not the fixture contents or file path. It does not connect to a server or send headers.
 
+## Author fixtures with editor validation
+
+Use the checked-in [JSON Schema](schemas/policy-fixture.schema.json) for structure, array limits and completion. With the repository opened as the workspace in VS Code, add this [local schema association](https://code.visualstudio.com/docs/languages/json#_mapping-to-a-schema-in-the-workspace) to your workspace settings:
+
+```json
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["**/policy-fixture*.json"],
+      "url": "./packages/mcp-origin-policy-check/schemas/policy-fixture.schema.json"
+    }
+  ]
+}
+```
+
+Do not add a `$schema` property to the fixture itself: the CLI rejects unknown root fields. The schema checks structure and syntax, not exact URL canonicalization or valid ports, the file byte limit, or policy outcomes. Run the CLI above for those checks.
+
 ## References
 
 - https://github.com/modelcontextprotocol/conformance/issues/535 — independent Host and Origin cases
