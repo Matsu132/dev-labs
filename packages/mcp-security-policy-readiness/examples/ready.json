@@ -1,0 +1,9 @@
+{
+  "files": [
+    "README.md",
+    "SECURITY.md"
+  ],
+  "policies": {
+    "SECURITY.md": "# Security policy\n\n## Reporting concerns\n\nContact the synthetic project at security@project.invalid. This fixture describes a private intake process and asks readers not to send sensitive information in public.\n\n## Supported versions\n\nRelease 2.x receives security fixes. Release 1.x is no longer supported.\n"
+  }
+}
