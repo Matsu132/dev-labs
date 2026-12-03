@@ -62,6 +62,17 @@ node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-li
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout.
 
+### Read from stdin
+
+Pass an explicit `-` to read one UTF-8 JSON document from stdin instead of a file. Regular file inputs are unchanged. For example:
+
+```sh
+printf '%s' '{"tools":[]}' | node packages/mcp-catalog-lint/dist/cli.js -
+printf '%s' '{"result":{"tools":[]}}' | node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --format json -
+```
+
+Stdin is limited to 1,048,576 bytes (1 MiB), including any whitespace. An empty, unreadable, malformed or oversized stream, or an invalid Inspector envelope, exits 2 with a diagnostic on stderr and no echoed input. Valid JSON is linted normally: findings still exit 1. Use a named file for larger snapshots or `./-` for a file literally named `-`.
+
 ### Resource template snapshots
 
 Save a `resources/templates/list` result such as `{"resourceTemplates":[{"name":"Document","uriTemplate":"docs:///{id}"}]}`. A template needs a nonblank name and URI template. Catalog Lint reports exact duplicate `uriTemplate` strings within the list, but distinct templates may share a display name. It does not expand the template or infer overlapping routes.

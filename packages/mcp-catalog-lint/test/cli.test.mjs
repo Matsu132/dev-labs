@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {Buffer} from 'node:buffer';
 import {spawnSync} from 'node:child_process';
 import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -113,4 +114,48 @@ test('resource templates are linted through both normalized and Inspector inputs
     ]);
   }
   assert.equal(run('--input-format', 'inspector-json', fixture(t, '{"result":{"resourceTemplates":[]}}')).status, 0);
+});
+
+const pipe = (input, ...args) => spawnSync(process.execPath, [cli, ...args], {input, encoding: 'utf8', timeout: 5000});
+
+test('explicit stdin works in snapshot and Inspector modes without changing reports', t => {
+  const clean = pipe('{"tools":[]}', '-');
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.equal(clean.stdout, 'Catalog lint passed\n');
+  const source = '{"result":{"resources":[{"name":"café"}]}}';
+  const options = ['--input-format', 'inspector-json', '--format', 'json'];
+  const streamed = pipe(source, ...options, '-');
+  const named = run(...options, fixture(t, source));
+  assert.equal(named.status, 1, named.stderr);
+  assert.equal(streamed.status, named.status, streamed.stderr);
+  assert.equal(streamed.stdout, named.stdout);
+  assert.equal(streamed.stderr, '');
+  assert.equal(pipe('{"tools":[]}').status, 2);
+});
+
+test('invalid stdin leaves stdout empty and never echoes fixture text', () => {
+  for (const [text, args] of [
+    ['', ['-']],
+    ['private-fragment-invalid', ['--format', 'json', '-']],
+    ['{"private-fragment":[]}', ['--input-format', 'inspector-json', '-']],
+    [Buffer.from([0x7b, 0xff, 0x7d]), ['-']],
+  ]) {
+    const result = pipe(text, ...args);
+    assert.equal(result.status, 2, String(result.error));
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Unable to parse stdin catalog: expected a readable UTF-8 JSON document in the selected input format\n');
+  }
+});
+
+test('stdin limit counts bytes, accepts the boundary, and does not restrict files', t => {
+  const cap = 1_048_576;
+  const source = '{"tools":[],"description":"🧪"}';
+  const boundary = source + ' '.repeat(cap - Buffer.byteLength(source));
+  assert.equal(pipe(boundary, '-').status, 0);
+  const oversized = boundary + ' ';
+  const excess = pipe(oversized, '--format', 'json', '-');
+  assert.equal(excess.status, 2, String(excess.error));
+  assert.equal(excess.stdout, '');
+  assert.equal(excess.stderr, 'Unable to parse stdin catalog: input exceeds 1048576 bytes\n');
+  assert.equal(run(fixture(t, oversized)).status, 0);
 });
