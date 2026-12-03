@@ -8,12 +8,12 @@ import {fileURLToPath} from 'node:url';
 
 const cli=fileURLToPath(new URL('../src/cli.js',import.meta.url));
 const templates=['app://host/users/{id}','app://host/jobs/{id}'];
-function run(t:TestContext,fixture:unknown){
+function run(t:TestContext,fixture:unknown,flags:string[]=[]){
   const dir=mkdtempSync(join(tmpdir(),'resource-route-tests-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const path=join(dir,'fixture.json');
   writeFileSync(path,JSON.stringify(fixture));
-  const result=spawnSync(process.execPath,[cli,path],{encoding:'utf8',timeout:5000});
+  const result=spawnSync(process.execPath,[cli,...flags,path],{encoding:'utf8',timeout:5000});
   assert.ifError(result.error);
   assert.equal(result.stderr,'');
   assert.doesNotMatch(result.stdout,/app:\/\//);
@@ -95,5 +95,49 @@ test('malformed or oversize static lists fail as invalid fixtures',t=>{
   for(const staticResources of [null,'app://host/status',[42],['app://host/{id}'],['app://host/%34'],
     ['app://host/status','app://host/status'],Array.from({length:201},(_,i)=>'app://host/static/'+i)]){
     assert.deepEqual(run(t,{templates,staticResources,samples:[]}),{status:2,report:{findings:[{code:'INVALID_FIXTURE'}]}});
+  }
+});
+
+test('comparison distinguishes lost, ambiguous, and different unique matches by index',t=>{
+  const before={templates:['app://host/lost/{id}','app://host/ambiguous/{id}','app://host/moved/{id}']};
+  const after={templates:['app://host/ambiguous/{id}','app://host/ambiguous/one','app://host/moved/one']};
+  const samples=['app://host/lost/one','app://host/ambiguous/one','app://host/moved/one'];
+  assert.deepEqual(run(t,{before,after,samples},['--compare']),{status:1,report:{findings:[
+    {code:'SAMPLE_MATCH_MISSING',sample:0,before:{routes:[0]},after:{routes:[]}},
+    {code:'SAMPLE_MATCH_AMBIGUOUS',sample:1,before:{routes:[1]},after:{routes:[0,1]}},
+    {code:'SAMPLE_ROUTE_CHANGED',sample:2,before:{routes:[2]},after:{routes:[2]}},
+  ]}});
+});
+
+test('comparison ignores reorder including ambiguity and static indexes',t=>{
+  const before={templates:['app://host/users/{id}','app://host/jobs/{id}','app://host/users/me'],
+    staticResources:['app://host/status','app://host/hours']};
+  const after={templates:[...before.templates].reverse(),staticResources:[...before.staticResources].reverse()};
+  const samples=['app://host/users/me','app://host/users/42','app://host/status','app://host/missing'];
+  assert.deepEqual(run(t,{before,after,samples},['--compare']),{status:0,report:{findings:[]}});
+});
+
+test('comparison preserves exact static precedence on both sides',t=>{
+  const before={templates,staticResources:['app://host/jobs/7']};
+  const after={templates,staticResources:['app://host/users/42']};
+  const samples=['app://host/users/42','app://host/jobs/7'];
+  assert.deepEqual(run(t,{before,after,samples},['--compare']),{status:1,report:{findings:[
+    {code:'SAMPLE_ROUTE_CHANGED',sample:0,before:{routes:[0]},after:{routes:[],staticResource:0}},
+    {code:'SAMPLE_ROUTE_CHANGED',sample:1,before:{routes:[],staticResource:0},after:{routes:[1]}},
+  ]}});
+});
+
+test('comparison rejects malformed definitions and samples without partial findings',t=>{
+  const before={templates};
+  const after={templates:[templates[1]]};
+  for(const fixture of [
+    {before,after:undefined,samples:[]},
+    {before,after:{templates:['app://host/{+path}']},samples:[]},
+    {before,after:{templates,staticResources:['app://host/{id}']},samples:[]},
+    {before,after,samples:['app://host/users/42','app://host/%34']},
+    {before,after,samples:[{uri:'app://host/users/42',expectedRoute:0}]},
+    {before,after,samples:Array.from({length:1001},()=> 'app://host/users/42')},
+  ]){
+    assert.deepEqual(run(t,fixture,['--compare']),{status:2,report:{findings:[{code:'INVALID_FIXTURE'}]}});
   }
 });

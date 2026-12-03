@@ -65,6 +65,34 @@ An out-of-range or missing index is `INVALID_FIXTURE` (exit 2). A different
 unique route is `UNEXPECTED_SAMPLE_ROUTE` (exit 1) with only indexes, not URI
 values. No match or multiple matches still produce the existing findings.
 
+### Compare two definitions against the same samples
+
+```sh
+npm run check -- --compare route-comparison.json
+```
+
+Use one local JSON fixture with `before` and `after` objects (each with
+`templates` and optional `staticResources`, using the same limits and syntax)
+and a shared `samples` array of literal URI strings. For example:
+
+```json
+{
+  "before": {"templates": ["app://host/users/{id}"]},
+  "after": {"templates": ["app://host/users/me"]},
+  "samples": ["app://host/users/me", "app://host/users/42"]
+}
+```
+
+Only changed sample outcomes are findings: `SAMPLE_MATCH_MISSING`,
+`SAMPLE_MATCH_AMBIGUOUS`, or `SAMPLE_ROUTE_CHANGED`. Each contains the sample
+index and the `before`/`after` matching template indexes or exact static
+resource index. No URI or template text is included. Static matches take
+precedence on both sides. Template identity is the literal declaration, so
+reordering it does not count as a change. An unchanged missing or ambiguous
+sample is not a comparison finding; use the normal single-fixture check for
+overlap, coverage, and expected-template assertions. The same exit codes
+apply: 0 no changes, 1 findings, 2 invalid input. No resources are accessed.
+
 References:
 - https://github.com/modelcontextprotocol/typescript-sdk/blob/main/packages/server/src/server/mcp.ts
 - https://github.com/modelcontextprotocol/typescript-sdk/issues/677
