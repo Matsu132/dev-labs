@@ -4,6 +4,7 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 ## Packages
 
+- [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — offline resource route overlap checker.
 - [mcp-annotation-behavior-check](packages/mcp-annotation-behavior-check/README.md) — offline behavioral annotation checker.
 
 - [mcp-result-contract-check](packages/mcp-result-contract-check/README.md) — offline MCP result contract checker.
