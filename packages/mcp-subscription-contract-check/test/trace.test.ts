@@ -9,12 +9,12 @@ import {fileURLToPath} from 'node:url';
 const cli=fileURLToPath(new URL('../src/cli.js',import.meta.url));
 const ack=(subscriptionId:unknown)=>({kind:'acknowledgment',subscriptionId});
 const event=(subscriptionId:unknown)=>({kind:'event',subscriptionId});
-function run(input:unknown){
+function run(input:unknown, mode='--trace'){
  const directory=mkdtempSync(join(tmpdir(),'subscription-trace-'));
  const path=join(directory,'trace.json');
  try{
   writeFileSync(path,JSON.stringify(input));
-  const result=spawnSync(process.execPath,[cli,'--trace',path],{encoding:'utf8',timeout:10000});
+  const result=spawnSync(process.execPath,[cli,mode,path],{encoding:'utf8',timeout:10000});
   assert.ifError(result.error);
   assert.equal(result.signal,null);
   assert.equal(result.stderr,'');
@@ -54,4 +54,39 @@ test('malformed frames or trace produce exit 2',()=>{
   ]}});
  assert.deepEqual(run({requestId:9007199254740992,rows:[]}),
   {status:2,report:{findings:[{code:'INVALID_TRACE',row:null}]}});
+});
+
+test('opt-in events require both filters and compare resource URIs exactly',()=>{
+ const uri='sensitive://resource';
+ const permitted={
+  requestId:0,
+  requested:{toolsListChanged:true,resourceSubscriptions:[uri,'sensitive://other']},
+  honored:{toolsListChanged:true,resourceSubscriptions:[uri]},
+  rows:[ack(0),{...event(0),eventType:'toolsListChanged'},{...event(0),eventType:'resourceUpdated',uri}],
+ };
+ assert.deepEqual(run(permitted,'--trace-events'),{status:0,report:{findings:[]}});
+ const withMismatches={
+  ...permitted,
+  rows:[...permitted.rows,
+   {...event(0),eventType:'promptsListChanged'},
+   {...event(0),eventType:'resourceUpdated',uri:'sensitive://other'},
+   {...event(0),eventType:'resourceUpdated',uri:uri.toUpperCase()},
+  ],
+ };
+ assert.deepEqual(run(withMismatches,'--trace-events'),{status:1,report:{findings:[
+  {code:'EVENT_NOT_REQUESTED',row:3},{code:'EVENT_NOT_HONORED',row:4},{code:'EVENT_NOT_REQUESTED',row:5},
+ ]}});
+ assert.deepEqual(run(withMismatches),{status:0,report:{findings:[]}});
+});
+
+test('event check distinguishes malformed and unsupported inputs and preserves correlation findings',()=>{
+ const fixture={requestId:0,requested:{},honored:{},rows:[ack(0)]};
+ assert.deepEqual(run({...fixture,requested:{toolsListChanged:'wrong'}},'--trace-events'),
+  {status:2,report:{findings:[{code:'INVALID_EVENT_FILTERS',row:null}]}});
+ const rows=[ack(0),{...event(1),eventType:'sensitive-extension'},{...event(0),eventType:'resourceUpdated'},event(0)];
+ assert.deepEqual(run({...fixture,rows},'--trace-events'),{status:2,report:{findings:[
+  {code:'WRONG_CORRELATION',row:1},{code:'UNSUPPORTED_EVENT_TYPE',row:1},
+  {code:'INVALID_EVENT',row:2},{code:'INVALID_EVENT',row:3},
+ ]}});
+ assert.deepEqual(run({requestId:0,rows:[ack(0),event(0)]}),{status:0,report:{findings:[]}});
 });

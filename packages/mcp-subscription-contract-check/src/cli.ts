@@ -5,14 +5,15 @@ import {checkSubscriptionTrace} from './trace.js';
 try {
   const args=process.argv.slice(2);
   const requireAllRequested=args[0]==='--require-all-requested';
-  const trace=args[0]==='--trace';
+  const traceEvents=args[0]==='--trace-events';
+  const trace=args[0]==='--trace'||traceEvents;
   if(requireAllRequested||trace) args.shift();
   if(args.length!==1) throw new Error('Expected fixture path');
   const input:unknown=JSON.parse(readFileSync(args[0],'utf8'));
   if(trace){
-    const findings=checkSubscriptionTrace(input);
+    const findings=checkSubscriptionTrace(input,traceEvents);
     console.log(JSON.stringify({findings},null,2));
-    process.exitCode=findings.some(f=>f.code==='INVALID_TRACE'||f.code==='INVALID_FRAME')?2:findings.length?1:0;
+    process.exitCode=findings.some(f=>f.code.startsWith('INVALID_')||f.code==='UNSUPPORTED_EVENT_TYPE')?2:findings.length?1:0;
   } else {
     const findings=checkSubscription(input);
     console.log(JSON.stringify({findings},null,2));
@@ -20,4 +21,4 @@ try {
       f.severity==='error'||(requireAllRequested&&f.code==='REQUEST_NOT_GRANTED')
     )?1:0;
   }
-} catch {console.error('Usage: check [--require-all-requested | --trace] <fixture.json>');process.exitCode=2;}
+} catch {console.error('Usage: check [--require-all-requested | --trace | --trace-events] <fixture.json>');process.exitCode=2;}
