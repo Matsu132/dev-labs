@@ -53,3 +53,29 @@ test('new output schema profile accepts shape variants without loosening input s
   assert.deepEqual(lintCatalog({tools:bad}, '2026-07-28').map(f => f.code), bad.flatMap(() => ['INPUT_SCHEMA','OUTPUT_SCHEMA']));
   assert.throws(() => lintCatalog({tools}, 'unsupported'), {name:'RangeError'});
 });
+
+test('reports every later exact static URI without leaking URI values or comparing with templates', () => {
+  const uri = 'private://fixture';
+  const result = lintCatalog({
+    resources: [
+      {name:'shared-display',uri},
+      {name:'other-display',uri},
+      {name:'shared-display',uri},
+      {name:'uppercase',uri:'PRIVATE://fixture'},
+      {name:'surrounded',uri:' '+uri+' '},
+      {name:'blank1',uri:' '},
+      {name:'blank2',uri:' '},
+      {name:'malformed',uri:42},
+    ],
+    resourceTemplates: [{name:'shared-display',uriTemplate:uri}],
+  });
+  assert.deepEqual(result.map(f => [f.code,f.path]), [
+    ['DUPLICATE_URI','$.resources[1].uri'],
+    ['DUPLICATE_NAME','$.resources[2].name'],
+    ['DUPLICATE_URI','$.resources[2].uri'],
+    ['URI','$.resources[5].uri'],
+    ['URI','$.resources[6].uri'],
+    ['URI','$.resources[7].uri'],
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /private:\/\/fixture/i);
+});

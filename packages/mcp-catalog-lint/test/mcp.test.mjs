@@ -52,4 +52,16 @@ test('lists and calls lint_catalog over stdio', { timeout: 10_000 }, async (t) =
     name:'lint_catalog', arguments:{catalog, outputSchemaProfile:'unexpected'},
   });
   assert.equal(unsupported.isError, true);
+
+  const uri = 'private://stdio-fixture';
+  const duplicates = await client.callTool({
+    name: 'lint_catalog',
+    arguments: { catalog: { resources: [
+      { name: 'first', uri },
+      { name: 'second', uri },
+    ], resourceTemplates: [{ name: 'first', uriTemplate: uri }] } },
+  });
+  assert.deepEqual(duplicates.structuredContent, {findings:[
+    {code:'DUPLICATE_URI',path:'$.resources[1].uri',message:'Duplicate URI within static resources'},
+  ]});
 });

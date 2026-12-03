@@ -83,6 +83,10 @@ printf '%s' '{"result":{"tools":[]}}' | node packages/mcp-catalog-lint/dist/cli.
 
 Stdin is limited to 1,048,576 bytes (1 MiB), including any whitespace. An empty, unreadable, malformed or oversized stream, or an invalid Inspector envelope, exits 2 with a diagnostic on stderr and no echoed input. Valid JSON is linted normally: findings still exit 1. Use a named file for larger snapshots or `./-` for a file literally named `-`.
 
+### Static resource identities
+
+Within `resources`, a repeated nonblank URI is a `DUPLICATE_URI` finding at the later index. This check compares exact strings, never prints the URI, and does not infer equivalents or cross-check template URIs. Existing resource name checks still apply.
+
 ### Resource template snapshots
 
 Save a `resources/templates/list` result such as `{"resourceTemplates":[{"name":"Document","uriTemplate":"docs:///{id}"}]}`. A template needs a nonblank name and URI template. Catalog Lint reports exact duplicate `uriTemplate` strings within the list, but distinct templates may share a display name. It does not expand the template or infer overlapping routes.

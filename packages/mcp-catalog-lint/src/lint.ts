@@ -18,6 +18,7 @@ export function lintCatalog(value: unknown, profile: OutputSchemaProfile = 'lega
     if (items === undefined) continue;
     if (!Array.isArray(items)) {add('ARRAY',`$.${group}`,'Expected array');continue;}
     const identifiers = new Set<string>();
+    const resourceUris = new Set<string>();
     for (let i=0;i<items.length;i++) {
       const path=`$.${group}[${i}]`, item:unknown=items[i];
       if (!object(item)) {add('ITEM',path,'Expected object');continue;}
@@ -46,7 +47,15 @@ export function lintCatalog(value: unknown, profile: OutputSchemaProfile = 'lega
         }
       }
       }
-      if (group==='resources' && (typeof item.uri!=='string' || !item.uri.trim())) add('URI',`${path}.uri`,'Resource URI required');
+      if (group === 'resources') {
+        if (typeof item.uri !== 'string' || !item.uri.trim()) {
+          add('URI',`${path}.uri`,'Resource URI required');
+        } else if (resourceUris.has(item.uri)) {
+          add('DUPLICATE_URI',`${path}.uri`,'Duplicate URI within static resources');
+        } else {
+          resourceUris.add(item.uri);
+        }
+      }
     }
   }
   return findings;
