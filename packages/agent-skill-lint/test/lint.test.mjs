@@ -211,3 +211,20 @@ test('CLI checks encoded local files and a link in list continuation prose',()=>
   withSkillDir({'SKILL.md':markdown,'reference.md':'local','reference guide.md':'local'},path=>
     expectCli([path],1,{findings:[{code:'BROKEN_RELATIVE_LINK',path:'list-prose.md'}]}));
 });
+
+test('CLI checks balanced bracket labels and retains physical line boundaries',()=>{
+  const header = ['---', 'name: my-skill', 'description: A synthetic skill.', '---'];
+  const body = ['[notes[part [one]]](reference.md)', '[notes[part [two]]](missing.md)', ''];
+  const lines = [ ...header, ...body, ...Array(500-header.length-body.length).fill('body') ];
+  const markdown = lines.join('\r\n')+'\r\n';
+  withSkillDir({'SKILL.md':markdown,'reference.md':'local'},path=>{
+    const result=spawnSync(process.execPath,[cli,path],{encoding:'utf8',timeout:5000});
+    assert.equal(result.status,1);
+    const report=JSON.parse(result.stdout);
+    assert.deepEqual(report.findings.map(f=>f.code),['BROKEN_RELATIVE_LINK']);
+  });
+  const input = text => lintSkill({skillMarkdown:text,directoryName:'my-skill',files:['reference.md', 'missing.md']});
+  assert.deepEqual(input(lines.join('\n')),[]);
+  assert.deepEqual(input(markdown),[]);
+  assert.deepEqual(input(markdown+'\r\n').map(f=>f.code),['SKILL_TOO_LONG']);
+});

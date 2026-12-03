@@ -173,16 +173,20 @@ function inlineTargets(body: string): string[] {
   const targets: string[] = [];
   // Support inline direct links, including angle destinations and quoted or
   // parenthesized optional titles. Reference-style links are not resolved.
-  const label = /\[(?:[^\[\]\\\n]|\\[^\n])*\]\([ \t]*/g;
   const title = /[ \t]+(?:"(?:[^"\\\n]|\\[^\n])*"|'(?:[^'\\\n]|\\[^\n])*'|\((?:[^()\\\n]|\\[^\n])*\))[ \t]*\)/y;
   const plainEnd = /[ \t]*\)/y;
   const angle = /<([^<>\r\n]*)>/y;
-  for (const match of body.matchAll(label)) {
-    const labelIndex = match.index!;
-    let slashes = 0;
-    while (body[labelIndex-slashes-1] === '\\') slashes++;
-    if (slashes % 2) continue;
-    const start = labelIndex + match[0].length;
+  let depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const char = body[i];
+    if (char === '\n' || char === '\r') { depth = 0; continue; }
+    if (char === '\\' && i + 1 < body.length && !/[\r\n]/.test(body[i+1]!)) { i++; continue; }
+    if (char === '[') { depth++; continue; }
+    if (char !== ']' || depth === 0) continue;
+    depth--;
+    if (body[i+1] !== '(') continue;
+    let start = i + 2;
+    while (body[start] === ' ' || body[start] === '\t') start++;
     let end = start;
     let target: string;
     if (body[start] === '<') {
@@ -208,7 +212,10 @@ function inlineTargets(body: string): string[] {
     }
     plainEnd.lastIndex = end;
     title.lastIndex = end;
-    if (plainEnd.test(body) || title.test(body)) targets.push(target.replace(/\\([()[\]\\])/g,'$1'));
+    const finish = plainEnd.exec(body) ?? title.exec(body);
+    if (!finish) continue;
+    i = finish.index + finish[0].length - 1;
+    targets.push(target.replace(/\\([()[\]\\])/g,'$1'));
   }
   return targets;
 }
@@ -267,7 +274,8 @@ function linkFindings(body: string, files: ReadonlySet<string>): Finding[] {
 export function lintSkill(input: SkillInput): Finding[] {
   const findings: Finding[] = [];
   const lines = input.skillMarkdown.split(/\r?\n/);
-  if (lines.length > MAX_SKILL_LINES) findings.push({ code: 'SKILL_TOO_LONG' });
+  const lineCount = lines.length - (lines.at(-1) === '' ? 1 : 0);
+  if (lineCount > MAX_SKILL_LINES) findings.push({ code: 'SKILL_TOO_LONG' });
 
   const frontmatter = parseFrontmatter(lines);
   if (!frontmatter) {
