@@ -22,6 +22,16 @@ The approved pin must come from trusted storage and contain nonblank `server` an
 
 The report includes no paths, identities, digests, or declaration data. The command reads both files only and cannot create, approve, or change a pin. It does not contact or invoke the server.
 
+### Explain a single declaration change
+
+```sh
+node packages/mcp-tool-pin/dist/cli.js explain --server internal-server approved-pin.json approved-tool.json candidate-tool.json
+```
+
+Pass the existing approved declaration and pin from trusted storage; the baseline must reproduce that pin and use the caller-supplied server ID. All three regular UTF-8 JSON files are subject to the same byte and nesting limits.
+
+A match is still `{"status":"match"}` on stdout (exit 0). A valid change adds only the fixed `categories` array to `{"status":"changed"}` on stdout (exit 1). A different server ID, a baseline that does not reproduce the stored pin, or malformed input returns only `{"status":"invalid_input"}` on stderr (exit 2). No paths, IDs, declarations, hashes or schema keys are printed. The command does not write or approve pins.
+
 ### Check a complete catalog
 
 ```sh

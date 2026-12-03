@@ -135,3 +135,43 @@ test('compiled checks count nested JSON containers, not delimiters inside string
  assert.equal(catalogRun(pin.server,fixtures(t,approved,catalog(61))).status,1);
  assertStatus(catalogRun(pin.server,fixtures(t,approved,catalog(62))),2,'invalid_input');
 });
+
+function explanationFiles(t, proposed = JSON.stringify(candidate), baseline = JSON.stringify(candidate)) {
+ const [approvedPath, candidatePath] = fixtures(t,undefined,proposed);
+ const baselinePath = candidatePath+'.baseline';
+ writeFileSync(baselinePath,baseline);
+ return [approvedPath,baselinePath,candidatePath];
+}
+
+const explainRun = (server, files) => run('explain','--server',server,...files);
+
+test('compiled explanation verifies an approved baseline and leaves all files alone', t => {
+ const original = [JSON.stringify(pin),JSON.stringify(candidate),JSON.stringify(candidate)];
+ const files = explanationFiles(t);
+ assertStatus(explainRun(pin.server,files),0,'match');
+ assert.deepEqual(files.map(file=>readFileSync(file,'utf8')),original);
+});
+
+test('compiled explanation returns only deterministic categories for verified changes', t => {
+ const proposed = JSON.stringify({
+  ...candidate, marker:'private-new-field-value', description:'private-changed-description',
+  inputSchema:{type:'object',properties:{'private-property-name':{type:'string'}}},
+ });
+ const files = explanationFiles(t,proposed);
+ const result = explainRun(pin.server,files);
+ assert.equal(result.status,1,result.stderr);
+ assert.equal(result.stderr,'');
+ assert.equal(result.stdout,'{"status":"changed","categories":["description","input_schema","other"]}\n');
+ assert.equal(readFileSync(files[2],'utf8'),proposed);
+});
+
+test('compiled explanation refuses a wrong server, stale baseline or malformed input without counts or details', t => {
+ const files = explanationFiles(t);
+ const stale = JSON.stringify({...candidate,description:'private-stale-baseline'});
+ assertStatus(explainRun('private-wrong-server',files),2,'invalid_input');
+ assertStatus(explainRun(pin.server,explanationFiles(t,undefined,stale)),2,'invalid_input');
+ assertStatus(explainRun(pin.server,explanationFiles(t,undefined,'{private-malformed')),2,'invalid_input');
+ assertStatus(explainRun(pin.server,explanationFiles(t,'{}')),2,'invalid_input');
+ assertStatus(explainRun(pin.server,[files[0],files[1]+'.missing',files[2]]),2,'invalid_input');
+ assertStatus(explainRun(pin.server,files.slice(0,2)),2,'invalid_input');
+});
