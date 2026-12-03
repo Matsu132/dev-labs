@@ -8,8 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit",
+    "build": "node node_modules/typescript-build/bin/tsc",
+    "typecheck": "node node_modules/typescript-build/bin/tsc --noEmit",
     "lint": "eslint src",
     "test": "npm run build && node --test test/*.test.mjs",
     "graph": "node dist/cli.js",
@@ -18,7 +18,8 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "eslint": "^9.0.0",
-    "typescript-eslint": "^8.0.0"
+    "typescript-eslint": "^8.0.0",
+    "typescript-build": "npm:typescript@7.0.2"
   },
   "bin": {
     "codegraph-viewer": "dist/cli.js",
