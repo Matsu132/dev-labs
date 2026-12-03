@@ -1,5 +1,5 @@
 import {closeSync, constants, fstatSync, openSync, readSync} from 'node:fs';
-import {matchesPin, type ToolPin} from './index.js';
+import {explainPinChange, matchesPin, type ToolPin} from './index.js';
 
 function text(value: unknown): value is string {
  return typeof value === 'string' && value.trim().length > 0;
@@ -122,8 +122,30 @@ function verifyCatalog(args:string[]):{status:'match'|'changed'; counts:Counts}|
  }
 }
 
+type ExplainResult = Extract<ReturnType<typeof explainPinChange>, {status:'match'|'changed'}> |
+ {status:'invalid_input'};
+
+function explain(args:string[]):ExplainResult {
+ const [flag, server, pinPath, baselinePath, candidatePath] = args;
+ if(args.length!==5 || flag!=='--server' || !text(server) || !pinPath || !baselinePath || !candidatePath){
+  return {status:'invalid_input'};
+ }
+ try {
+  const pin = readBoundedJson(pinPath);
+  if(!approvedPin(pin) || pin.server!==server)return {status:'invalid_input'};
+  const baseline = readBoundedJson(baselinePath) as Parameters<typeof explainPinChange>[1];
+  const candidate = readBoundedJson(candidatePath) as Parameters<typeof explainPinChange>[2];
+  const result = explainPinChange(pin,baseline,candidate);
+  if(result.status==='match' || result.status==='changed')return result;
+  return {status:'invalid_input'};
+ } catch {
+  return {status:'invalid_input'};
+ }
+}
+
 const args = process.argv.slice(2);
-const result = args[0] === 'verify-catalog' ? verifyCatalog(args.slice(1)) : {status:verify(args)};
+const result = args[0] === 'verify-catalog' ? verifyCatalog(args.slice(1)) :
+ args[0] === 'explain' ? explain(args.slice(1)) : {status:verify(args)};
 const report = JSON.stringify(result);
 if(result.status === 'invalid_input')console.error(report);
 else console.log(report);
