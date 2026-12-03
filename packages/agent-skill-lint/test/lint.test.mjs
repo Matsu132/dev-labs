@@ -134,6 +134,7 @@ test('checks titled and angle links but ignores inline, indented and fenced code
     '[space](<a file.md> "Title")',
     '[parens](file(v1).md "Title")',
     ticks.repeat(2)+'[not-a-link](example-code.md)'+ticks.repeat(2),
+    '',
     '    [code](indented.md)',
     ticks.repeat(3)+'md',
     '[code](fenced.md)',
@@ -227,4 +228,39 @@ test('CLI checks balanced bracket labels and retains physical line boundaries',(
   assert.deepEqual(input(lines.join('\n')),[]);
   assert.deepEqual(input(markdown),[]);
   assert.deepEqual(input(markdown+'\r\n').map(f=>f.code),['SKILL_TOO_LONG']);
+});
+
+
+test('keeps indented paragraph continuations but skips isolated indented code',()=>{
+  const markdown=valid+[
+    'See the references:',
+    '    [missing](continuation.md)',
+    '\t[outside](../outside.md)',
+    '',
+    '    [not prose](example-code.md)',
+    '',
+    '## Separate heading',
+    '    [not prose](heading-code.md)',
+  ].join('\n');
+  assert.deepEqual(lint(markdown),[
+    {code:'BROKEN_RELATIVE_LINK',path:'continuation.md'},
+    {code:'LINK_ESCAPES_DIRECTORY',path:'outside.md'},
+  ]);
+});
+
+test('pairs backtick runs only within a block and unescapes punctuation',()=>{
+  const tick=String.fromCharCode(96);
+  const markdown=valid+[
+    'First literal '+tick,
+    '',
+    '[missing](missing-paragraph.md)',
+    '',
+    'Second literal '+tick,
+    '',
+    'Example '+tick+'[not prose](within-span.md)',
+    '  '+tick+' [guide](reference\\_guide.md) [plus](<note\\+guide.md>)',
+  ].join('\n');
+  assert.deepEqual(lint(markdown,{files:['reference.md','reference_guide.md','note+guide.md']}),[
+    {code:'BROKEN_RELATIVE_LINK',path:'missing-paragraph.md'},
+  ]);
 });

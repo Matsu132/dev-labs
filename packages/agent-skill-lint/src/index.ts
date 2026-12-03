@@ -106,8 +106,9 @@ function proseOnly(body: string): string {
   const listIndents: number[] = [];
   let fence: {marker:string; length:number; container:number} | undefined;
   const fenceMarker = /^ {0,3}([~]{3,}|[\x60]{3,})(.*)$/;
+  let paragraph = false;
   const prose = body.split('\n').map(original => {
-    if (original.trim() === '') return '';
+    if (original.trim() === '') { paragraph = false; return ''; }
     // CommonMark counts leading tabs as movement to the next four-column stop.
     const line = original.replace(/^[ \t]+/, indent => {
       let columns = 0;
@@ -125,6 +126,7 @@ function proseOnly(body: string): string {
       // An outdent ends a nested list container and its unclosed fence.
       fence = undefined;
     }
+    const priorContainer = listIndents[listIndents.length-1] ?? 0;
     while (listIndents.length && indentation < listIndents[listIndents.length-1]!) listIndents.pop();
     let container = listIndents[listIndents.length-1] ?? 0;
     let content = line.slice(container);
@@ -136,12 +138,23 @@ function proseOnly(body: string): string {
     }
     const marker = fenceMarker.exec(content);
     if (marker) {
+      paragraph = false;
       fence = { marker: marker[1]![0]!, length: marker[1]!.length, container };
       return '';
     }
-    // A four-column indent counts from the current container, not the page.
-    return /^ {4}/.test(content) ? '' : line;
+    const boundary = item !== null || priorContainer !== container;
+    if (boundary) paragraph = false;
+    // Indented code cannot interrupt an open paragraph. A heading or thematic
+    // break is a separate block and cannot start a prose continuation.
+    if (/^ {4}/.test(content) && !paragraph) return '';
+    const standalone = /^ {0,3}(?:#{1,6}(?:[ \t]|$)|([-*_])(?: *\1){2,} *$|[-=]+ *$)/.test(content);
+    paragraph = !standalone;
+    return boundary || standalone ? '\n'+line+(standalone ? '\n' : '') : line;
   }).join('\n');
+  return prose.split(/\n{2,}/).map(stripCodeSpans).join('\n\n');
+}
+
+function stripCodeSpans(prose: string): string {
   // A code span closes only at the next backtick run of exactly the same size.
   const runs = [...prose.matchAll(/[\x60]+/g)];
   const next = new Map<number, number>();
@@ -215,7 +228,7 @@ function inlineTargets(body: string): string[] {
     const finish = plainEnd.exec(body) ?? title.exec(body);
     if (!finish) continue;
     i = finish.index + finish[0].length - 1;
-    targets.push(target.replace(/\\([()[\]\\])/g,'$1'));
+    targets.push(target.replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/g,'$1'));
   }
   return targets;
 }
