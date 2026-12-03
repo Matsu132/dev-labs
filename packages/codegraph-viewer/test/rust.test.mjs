@@ -119,3 +119,14 @@ test('an attributed item does not hide the following unrelated declaration',asyn
   assert.deepEqual(JSON.parse(result.stdout).nodes.map(x=>x.id),
     ['external:sample_crate','first.rs','last.rs','lib.rs','second.rs','third.rs']);
 });
+
+test('a normal string continuation does not escape a closing quote on the next line',async t=>{
+  const source=['const S: &str = "'+String.fromCharCode(92),'";','mod next_file;',
+    'const Q: &str = "'+String.fromCharCode(92),'use inert_package::Item;','";',
+    'use reported_package::Item;'].join('\n');
+  const root=await crate(t,{'lib.rs':source,'next_file.rs':''});
+  const result=run(root);
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).nodes.map(x=>x.id),
+    ['external:reported_package','lib.rs','next_file.rs']);
+});

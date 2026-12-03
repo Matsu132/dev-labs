@@ -16,6 +16,8 @@ function declarations(text:string){
   const items:{kind:'mod'|'use';value:string}[]=[];
   let comment=0,delimiter='',escaped=false,scope=0,attribute=false,attributeDepth=0;
   for(const line of text.split(/\r\n?|\n/u)){
+    // A physical newline consumes any trailing escape, not the open delimiter.
+    escaped=false;
     const atTop=scope===0&&!delimiter;
     let visible='';
     for(let i=0;i<line.length;i++){
