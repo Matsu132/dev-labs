@@ -1,0 +1,37 @@
+{
+  "name": "io.example/fixture",
+  "version": "1.2.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@example/fixture",
+      "version": "1.2.3",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SYNTHETIC_REQUIRED",
+          "isRequired": true
+        },
+        {
+          "name": "SYNTHETIC_OPTION"
+        }
+      ]
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "example_fixture",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PYTHON_SAMPLE",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}
