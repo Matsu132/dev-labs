@@ -1,0 +1,5 @@
+{
+  "name":"example-fixtures",
+  "owner":{"name":"Synthetic example"},
+  "plugins":[{"name":"sample-tools","source":"./plugins/sample-tools"}]
+}
