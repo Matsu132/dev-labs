@@ -166,25 +166,22 @@ export function checkSubscriptionLifecycle(input:unknown):TraceFinding[] {
    findings.push({code:'INVALID_FRAME',row});
    continue;
   }
+  const hasId=Object.hasOwn(frame,'subscriptionId');
+  if(!isTransportEnd&&!hasId){
+   findings.push({code:'MISSING_CORRELATION',row});
+   continue;
+  }
+  if(isTransportEnd?hasId:!boundedTraceId(frame.subscriptionId)){
+   findings.push({code:'INVALID_FRAME',row});
+   continue;
+  }
   if(terminal){
    findings.push({code:isTerminal?'DUPLICATE_TERMINAL_MARKER':'ROW_AFTER_TERMINAL_MARKER',row});
    continue;
   }
   if(isTransportEnd){
-   if(Object.hasOwn(frame,'subscriptionId')){
-    findings.push({code:'INVALID_FRAME',row});
-    continue;
-   }
    findings.push({code:kind==='transport-interrupted'?'TRANSPORT_INTERRUPTED':'CAPTURE_ENDED',row});
    terminal=true;
-   continue;
-  }
-  if(!Object.hasOwn(frame,'subscriptionId')){
-   findings.push({code:'MISSING_CORRELATION',row});
-   continue;
-  }
-  if(!boundedTraceId(frame.subscriptionId)){
-   findings.push({code:'INVALID_FRAME',row});
    continue;
   }
   if(frame.subscriptionId!==expected){
