@@ -87,3 +87,28 @@ test('server name component follows the Registry parser boundaries without echoi
     assert.equal(result.stderr,'');
   }
 });
+
+test('literal URL syntax and exact non-SemVer releases match the local Registry preflight', t => {
+  const dir = mkdtempSync(join(tmpdir(),'registry-url-version-shape-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,'registry-shape-fixture.json');
+  const check = manifest => {
+    writeFileSync(file,JSON.stringify(manifest));
+    const result = run(file);
+    assert.equal(result.stderr,'');
+    return [result.status,JSON.parse(result.stdout).findings];
+  };
+  for (const version of ['release candidate 1','x-release']) {
+    assert.deepEqual(check({...good,version,packages:[{registryType:'npm',identifier:'fixture',version,transport:{type:'stdio'}}]}),[0,[]]);
+  }
+  for (const url of ['https://example.invalid:abc/mcp','https://example.invalid/%zz']) {
+    const manifest = {...good,remotes:[{type:'sse',url}],packages:[{
+      registryType:'npm',identifier:'fixture',transport:{type:'streamable-http',url},
+    }]};
+    assert.deepEqual(check(manifest),[1,[
+      {code:'PACKAGE_TRANSPORT_URL',path:'/packages/0/transport/url'},
+      {code:'REMOTE_URL',path:'/remotes/0/url'},
+    ]]);
+  }
+  assert.deepEqual(check({...good,remotes:[{type:'streamable-http',url:'https://{tenant}.example.invalid:{port}/{path}'}]}),[0,[]]);
+});

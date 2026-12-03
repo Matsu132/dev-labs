@@ -11,16 +11,29 @@ function nameShape(value) {
   return labels.length >= 2 && labels.every(label => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label));
 }
 
+// Match the range-like forms recognized by the Registry; other version identifiers may be non-SemVer.
+const versionRange = [
+  /^\s*(?:\^|~|>=|<=|>|<|=)\s*v?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?\s*$/,
+  /^\s*v?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?\s-\s*v?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?\s*$/,
+  /^\s*(?:v?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?\s*)(?:\|\|\s*v?\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?\s*)+$/,
+];
+const dottedVersion = /^\s*(?:v?\d+|x|X|\*)(?:\.(?:\d+|x|X|\*)){1,2}(?:-[0-9A-Za-z.-]+)?\s*$/;
+
 function exactVersion(value) {
-  if (!text(value) || length(value) > 255 || value.toLowerCase() === 'latest') return false;
-  // The Registry permits non-SemVer identifiers, but not a range or wildcard selection.
-  return !/[\s*^~<>=|]/.test(value) && !/^(?:v?\d+\.)*[xX](?:\.(?:\d+|[xX]))*(?:$|-)/.test(value);
+  if (!text(value) || length(value) > 255 || value === 'latest') return false;
+  return !versionRange.some(pattern => pattern.test(value)) &&
+    !(dottedVersion.test(value) && /[xX*]/.test(value));
 }
 
 function endpoint(value, remote) {
   if (typeof value !== 'string' || /\s/.test(value)) return false;
-  // The schema permits URL templates. Do not expand variables or try to resolve a host.
-  return (remote ? /^https:\/\/[^/?#]+/ : /^https?:\/\/[^/?#]+/).test(value);
+  const hasAuthority = (remote ? /^https:\/\/[^/?#]+/ : /^https?:\/\/[^/?#]+/).test(value);
+  if (!hasAuthority) return false;
+  // Keep supported URL templates unexpanded: the conformance of their substituted values is not checked here.
+  if (/\{[^{}]+\}/.test(value)) return true;
+  if (/[{}\\]/.test(value) || /%(?![0-9A-Fa-f]{2})/.test(value)) return false;
+  // URL.canParse performs a local syntax check, including the port and host, without a request or DNS lookup.
+  return URL.canParse(value);
 }
 
 export function checkManifest(value) {
