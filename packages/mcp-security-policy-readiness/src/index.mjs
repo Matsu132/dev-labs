@@ -63,6 +63,7 @@ function signals(text){
       if(level<=reportingLevel)reportingLevel=0;
       if(level<=versionLevel)versionLevel=0;
       if(reporting.test(title))reportingLevel=level;
+      if(reportingLevel&&contactIn(title))contact=true;
       if(versions.test(title)&&supported.test(title))versionLevel=level;
       continue;
     }

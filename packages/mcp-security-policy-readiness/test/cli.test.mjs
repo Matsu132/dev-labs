@@ -83,3 +83,23 @@ test('invalid inventories never echo passed names or text',()=>{
   }
   expect(undefined,2,report);
 });
+
+test('recognizes a route on reporting headings but not an unrelated sibling heading',()=>{
+  const file='SECURITY.md';
+  const versions='\n## Supported versions\nRelease 2.x receives fixes. Release 1.x is unsupported.\n'+
+    'This synthetic supporting text records the expected readiness guidance for a sample project test.';
+  for(const heading of [
+    '## Contact security@project.invalid',
+    '## Report privately via [intake](https://reporter.invalid/intake)',
+    '## Report privately\n### Intake https://reporter.invalid/intake',
+  ]){
+    withInventory({files:[file],policies:{[file]:heading+versions}},path=>expect(path,0,{
+      policies:[{file,contentSaved:true,contact:true,versionGuidance:true}],findings:[],
+    }));
+  }
+  withInventory({files:[file],policies:{[file]:'## Contact\n## About https://project.invalid/info'+versions}},
+    path=>expect(path,1,{
+      policies:[{file,contentSaved:true,contact:false,versionGuidance:true}],
+      findings:[{code:'CONTACT_ROUTE_MISSING',file}],
+    }));
+});
