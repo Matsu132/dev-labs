@@ -1,3 +1,5 @@
+import { namedCharacterReferences } from './named-character-references.js';
+
 export type FindingCode =
   | 'FRONTMATTER_MISSING'
   | 'FRONTMATTER_INVALID'
@@ -137,7 +139,7 @@ function proseOnly(body: string): string {
       content = line.slice(container);
     }
     const marker = fenceMarker.exec(content);
-    if (marker) {
+    if (marker && (marker[1]![0] === '~' || !marker[2]!.includes('\x60'))) {
       paragraph = false;
       fence = { marker: marker[1]![0]!, length: marker[1]!.length, container };
       return '';
@@ -228,9 +230,27 @@ function inlineTargets(body: string): string[] {
     const finish = plainEnd.exec(body) ?? title.exec(body);
     if (!finish) continue;
     i = finish.index + finish[0].length - 1;
-    targets.push(target.replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])/g,'$1'));
+    targets.push(normalizeMarkdownDestination(target));
   }
   return targets;
+}
+
+// Decode once, in source order: an escaped ampersand or &amp; must not
+// start a second reference. The URL is classified only after this pass.
+function normalizeMarkdownDestination(target: string): string {
+  const windows1252 = '\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
+  return target.replace(
+    /\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,31}));/g,
+    (original, escaped: string | undefined, decimal: string | undefined, hex: string | undefined, name: string | undefined) => {
+      if (escaped !== undefined) return escaped;
+      if (name !== undefined)
+        return Object.hasOwn(namedCharacterReferences, name) ? namedCharacterReferences[name]! : original;
+      const value = decimal !== undefined ? Number(decimal) : Number.parseInt(hex!, 16);
+      if (value === 0 || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff)) return '\ufffd';
+      if (value >= 0x80 && value <= 0x9f) return windows1252[value - 0x80]!;
+      return String.fromCodePoint(value);
+    },
+  );
 }
 
 function linkFindings(body: string, files: ReadonlySet<string>): Finding[] {

@@ -264,3 +264,37 @@ test('pairs backtick runs only within a block and unescapes punctuation',()=>{
     {code:'BROKEN_RELATIVE_LINK',path:'missing-paragraph.md'},
   ]);
 });
+
+
+test('same-line backticks do not open a fence and hide subsequent links',()=>{
+  const ticks=String.fromCharCode(96).repeat(3);
+  const markdown=valid+[
+    ticks+'example'+ticks,
+    '',
+    '[reference](ordinary-missing.md)',
+    '',
+    '~~~info '+ticks,
+    '[not prose](example-only.md)',
+    '~~~',
+  ].join('\n');
+  assert.deepEqual(lint(markdown),[
+    {code:'BROKEN_RELATIVE_LINK',path:'ordinary-missing.md'},
+  ]);
+});
+
+test('resolves Markdown character references once before splitting URL components',()=>{
+  const markdown=valid+[
+    '[space](reference&#32;guide.md)',
+    '[hex](reference&#x20;guide.md)',
+    '[named](sample&copy;.md)',
+    '[named pair](sample&NotEqualTilde;.md)',
+    '[query](reference.md&quest;tab=1)',
+    '[fragment](reference.md&num;section)',
+    '[single decode](reference&amp;copy;.md)',
+    '[escaped ampersand](reference\\&copy;.md)',
+    '[unknown name](reference&ZZUnknown;.md)',
+  ].join('\n');
+  assert.deepEqual(lint(markdown,{files:[
+    'reference.md','reference guide.md','sample©.md','sample≂̸.md','reference&copy;.md','reference&ZZUnknown;.md',
+  ]}),[]);
+});
