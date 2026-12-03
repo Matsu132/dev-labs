@@ -4,8 +4,9 @@ import path from 'node:path';
 import {buildGraph,renderHtml} from './index.js';
 import {GraphQuery,resultEnvelope} from './query.js';
 import {renderMermaid} from './mermaid.js';
+import {checkBoundaries,loadBoundaryRules} from './boundaries.js';
 
-const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --mermaid [source-directory] [output.mmd]';
+const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --mermaid [source-directory] [output.mmd]\n       codegraph-viewer [--exclude-dir <directory>]... --boundaries <rules.json> [source-directory] [output.json]';
 
 function cycleKey(group: string[]): string {
   return JSON.stringify([...group].sort());
@@ -53,6 +54,7 @@ let failOnCycle = false;
 let mermaid = false;
 let failOnUnresolved = false;
 let baselineFile: string | undefined;
+let boundaryFile: string | undefined;
 let help = false;
 let invalid = false;
 let seed: string | undefined;
@@ -67,6 +69,12 @@ for (let index = 0; index < args.length; index++) {
     const value = args[index + 1];
     if (baselineFile || !value || value.startsWith('-')) invalid = true;
     else { baselineFile = value; index++; }
+    continue;
+  }
+  if (flags && arg === '--boundaries') {
+    const value = args[index + 1];
+    if (boundaryFile || !value || value.startsWith('-')) invalid = true;
+    else { boundaryFile = value; index++; }
     continue;
   }
   if (flags && arg === '--dependents') {
@@ -94,6 +102,7 @@ for (let index = 0; index < args.length; index++) {
 
 if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselineFile || failOnUnresolved)) ||
     (mermaid && (seed || failOnCycle || baselineFile || failOnUnresolved)) ||
+    (boundaryFile && (seed || mermaid || failOnCycle || baselineFile || failOnUnresolved)) ||
     (depth !== undefined && !seed) || positional.length > 2) {
   console.error(usage);
   process.exitCode = 1;
@@ -102,7 +111,19 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
 } else {
   try {
     const root = positional[0] ?? '.';
-    if (mermaid) {
+    if (boundaryFile) {
+      const output = positional[1];
+      if (output !== undefined && !/\.json$/i.test(output)) throw Error('Boundary report output must end in .json');
+      const rules = await loadBoundaryRules(boundaryFile).catch(()=>{throw Error('Invalid boundary rules: expected a local JSON file with 1–64 literal from/to directory pairs (64 KiB max)');});
+      const graph = await buildGraph(root,{excludeDirs});
+      const report = checkBoundaries(graph,rules);
+      const result = resultEnvelope(report);
+      if (result.isError) throw Error('Boundary report exceeds response budget');
+      const json = result.content[0].text+'\n';
+      if (output === undefined) process.stdout.write(json);
+      else await writeFile(path.resolve(output),json,{flag:'wx',mode:0o600});
+      if(report.total)process.exitCode = 2;
+    } else if (mermaid) {
       const output = path.resolve(positional[1] ?? 'codegraph.mmd');
       if (!/\.mmd$/i.test(output)) throw Error('Mermaid output must end in .mmd');
       const graph = await buildGraph(root,{excludeDirs});

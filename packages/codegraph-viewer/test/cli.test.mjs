@@ -371,3 +371,75 @@ test('Mermaid output checks its encoded byte limit before writing', {skip: proce
   assert.match(res.stderr,/exceeds 32 KiB/);
   assert.throws(()=>readFileSync(output),{code:'ENOENT'});
 });
+
+test('boundaries check directed runtime edges and full directory segments',t=>{
+  const dir=fixture(t,'acyclic');
+  for(const folder of ['domain/nested','ui','ui-kit','types'])mkdirSync(join(dir,folder),{recursive:true});
+  writeFileSync(join(dir,'domain/nested/a.ts'),[
+    "import '../../ui/b'; export {x} from '../../ui/b';",
+    "import '../../ui-kit/u';",
+    "import type {Y} from '../../types/t';",
+  ].join('\n'));
+  writeFileSync(join(dir,'ui/b.ts'),"import '../domain/nested/a'; export const x=1;");
+  writeFileSync(join(dir,'ui-kit/u.ts'),'export {};');
+  writeFileSync(join(dir,'types/t.ts'),'export type Y=number;');
+  const rules=join(dir,'boundaries.json');
+  writeFileSync(rules,JSON.stringify([
+    {from:'domain',to:'ui'},
+    {from:'domain/nested',to:'ui'},
+    {from:'domain',to:'types'},
+    {from:'ui',to:'ui-kit'},
+  ]));
+  const result=run('--boundaries',rules,dir);
+  assert.equal(result.status,2,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),{total:2,truncated:false,findings:[
+    {rule:0,from:'domain/nested/a.ts',to:'ui/b.ts'},
+    {rule:1,from:'domain/nested/a.ts',to:'ui/b.ts'},
+  ]});
+  const filtered=run('--boundaries',rules,'--exclude-dir','domain',dir);
+  assert.equal(filtered.status,0,filtered.stderr);
+  assert.deepEqual(JSON.parse(filtered.stdout),{total:0,truncated:false,findings:[]});
+});
+
+test('boundary rules and outputs remain bounded, and existing output is not overwritten',t=>{
+  const dir=fixture(t,'acyclic');
+  mkdirSync(join(dir,'lib'));mkdirSync(join(dir,'ui'));
+  writeFileSync(join(dir,'lib/a.ts'),"import '../ui/b';");
+  writeFileSync(join(dir,'ui/b.ts'),'export {};');
+  const rules=join(dir,'boundaries.json'),output=join(dir,'results.json');
+  writeFileSync(rules,JSON.stringify(Array.from({length:52},()=>({from:'lib',to:'ui'}))));
+  const result=run('--boundaries',rules,dir,output);
+  assert.equal(result.status,2,result.stderr);
+  assert.equal(result.stdout,'');
+  const saved=readFileSync(output,'utf8');
+  const report=JSON.parse(saved);
+  assert.equal(report.total,52);
+  assert.equal(report.truncated,true);
+  assert.equal(report.findings.length,50);
+  assert.deepEqual(report.findings.at(-1),{rule:49,from:'lib/a.ts',to:'ui/b.ts'});
+  assert.equal(run('--boundaries',rules,dir,output).status,1);
+  assert.equal(readFileSync(output,'utf8'),saved);
+});
+
+test('invalid literal paths or rule inputs fail without creating a report',t=>{
+  const dir=fixture(t,'acyclic'),rules=join(dir,'boundaries.json'),output=join(dir,'results.json');
+  const invalid=[
+    'null','[]','[{}]','[',
+    JSON.stringify(Array.from({length:65},()=>({from:'domain',to:'ui'}))),
+    ' '.repeat(65537),
+    ...['../domain','/domain','C:/domain','domain/*','domain/.','domain//nested','domain/(thing)/+(foo)']
+      .map(from=>JSON.stringify([{from,to:'ui'}])),
+    JSON.stringify([{from:'domain',to:'ui',extra:true}]),
+  ];
+  for(const input of invalid){
+    writeFileSync(rules,input);
+    const result=run('--boundaries',rules,dir,output);
+    assert.equal(result.status,1,result.stderr);
+    assert.match(result.stderr,/Invalid boundary rules/);
+    assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+  }
+  writeFileSync(rules,'[{"from":"domain","to":"ui"}]');
+  const conflict=run('--boundaries',rules,'--fail-on-cycle',dir,output);
+  assert.equal(conflict.status,1,conflict.stderr);
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+});

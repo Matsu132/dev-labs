@@ -120,6 +120,35 @@ An oversized graph fails with exit 1 without writing a partial diagram.
 unresolved-import and dependents modes. The default HTML and explicit JSON
 reports are unchanged.
 
+## Check directory boundaries
+
+Save a local JSON array of forbidden directory pairs, for example:
+
+```json
+[{"from":"src/domain","to":"src/ui"}]
+```
+
+```sh
+npm run --silent graph -- --boundaries boundaries.json ../..
+npm run graph -- --boundaries boundaries.json ../.. violations.json
+```
+
+Each rule disallows resolved runtime imports **from** files below the first
+directory **to** files below the second. Prefixes are exact, case-sensitive,
+slash-separated paths from the scan root. Full path segments are matched:
+`src/ui` does not match `src/ui-kit`. Rules cannot contain globs or absolute,
+empty, or dot/parent segments. The rule file is limited to 64 KiB, 1–64 rules,
+and 512 characters per prefix. No configurations or source files are executed.
+
+The report includes `total`, `truncated`, and at most 50 `findings`,
+ordered by zero-based rule index and relative endpoint paths. Parallel runtime
+edges count once per rule; overlapping rules each report matching pairs.
+Type-only and unresolved imports are not boundary edges. The JSON goes to
+stdout (quiet npm command above) or a new `.json` file. Exit 0 means no
+violations, 2 means violations, and 1 means invalid input or a scan/output
+failure; reports above the 16 KiB response budget are not written.
+`--exclude-dir` applies, but this is separate from other report and CI modes.
+
 ## Scope and limits
 
 File-level graph: literal imports, re-exports, dynamic imports, require and import-equals; TS/TSX/JS/JSX/MTS/CTS/MJS/CJS. Root tsconfig compilerOptions (including paths) are read without evaluating plugins or following extends. Relative and configured path alias resolution is restricted to scanned files; external packages are omitted. The graph is static, not a runtime call graph. Named declarations and function-valued variables are listed as symbols, not represented as call edges. Cycles are strongly connected components excluding type-only edges; dynamic imports may never execute. CommonJS require detection is syntactic. Monorepo nested configs, project references, nonliteral imports, generated code and symlinks are not followed. Maximum 500 source files, 20 MiB total, 1 MiB/file, 10,000 edges. Unresolved local imports are displayed. Graph reports include source paths and symbol names; do not publish private reports inadvertently.
