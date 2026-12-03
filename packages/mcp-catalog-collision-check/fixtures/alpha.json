@@ -1,0 +1,20 @@
+{
+  "label": "alpha",
+  "tools": [
+    {
+      "server": "server-one",
+      "name": "fetch_record",
+      "description": "É"
+    },
+    {
+      "server": "server-two",
+      "name": "fetch_record",
+      "description": "sample data"
+    },
+    {
+      "server": "server-one",
+      "name": "version_a",
+      "description": "synthetic phrase"
+    }
+  ]
+}
