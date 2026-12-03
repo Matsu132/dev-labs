@@ -33,7 +33,12 @@ function lintPromptArguments(value: unknown, path: string, add: (code: string, p
   }
 }
 
-export function lintCatalog(value: unknown, profile: OutputSchemaProfile = 'legacy'): Finding[] {
+export type CatalogLintOptions = { portableToolNames?: boolean };
+export function lintCatalog(
+  value: unknown,
+  profile: OutputSchemaProfile = 'legacy',
+  {portableToolNames = false}: CatalogLintOptions = {},
+): Finding[] {
   if (!outputSchemaProfiles.includes(profile)) throw new RangeError('Unsupported output schema profile');
 
   const findings: Finding[] = [];
@@ -69,6 +74,13 @@ export function lintCatalog(value: unknown, profile: OutputSchemaProfile = 'lega
         }
       }
       if (group==='tools') {
+        if (portableToolNames && typeof item.name === 'string' && item.name.trim()) {
+          if (/[^A-Za-z0-9_.-]/.test(item.name)) {
+            add('TOOL_NAME_CHARACTERS',`${path}.name`,'Expected ASCII letters, digits, underscores, hyphens, or dots');
+          } else if (item.name.length > 128) {
+            add('TOOL_NAME_LENGTH',`${path}.name`,'Expected at most 128 ASCII characters');
+          }
+        }
         if (!object(item.inputSchema) || item.inputSchema.type!=='object') add('INPUT_SCHEMA',`${path}.inputSchema`,'Expected object JSON Schema');
         if (item.outputSchema !== undefined) {
         const schema = item.outputSchema;
