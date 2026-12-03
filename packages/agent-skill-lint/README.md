@@ -28,7 +28,7 @@ The command prints one JSON report and exits 0 when there are no findings, 1 whe
 - `description` is present and at most 1,024 characters.
 - Top-level frontmatter fields are limited to the specification set: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`.
 - `SKILL.md` is at most 500 lines (the specification's progressive-disclosure guidance).
-- Single-line inline Markdown links in the body (including optional titles and angle-bracket destinations) resolve to files inside the skill directory; links that escape the directory with `..` are reported separately. External URLs, same-page anchors, reference-style links, and links written as code examples are not checked.
+- Single-line inline Markdown links in the body (including optional titles and angle-bracket destinations) resolve to files inside the skill directory; links that escape the directory with `..` are reported separately. Decode percent-encoded local path components before checking the skill-relative file list; malformed encodings produce an invalid-link finding without printing the target. External URLs, same-page anchors, reference-style links, and links written as code examples are not checked. Indented code is measured relative to a containing list item.
 
 Frontmatter parsing intentionally supports only the scalar subset above plus a one-level indented mapping of simple scalar strings under `metadata:`. Metadata values are not otherwise interpreted. Full YAML features (block scalars, flow mappings, anchors) are outside scope; a skill that needs them gets `FRONTMATTER_INVALID` rather than a partial parse.
 

@@ -8,6 +8,7 @@ export type FindingCode =
   | 'DESCRIPTION_TOO_LONG'
   | 'UNKNOWN_FRONTMATTER_FIELD'
   | 'SKILL_TOO_LONG'
+  | 'INVALID_RELATIVE_LINK'
   | 'BROKEN_RELATIVE_LINK'
   | 'LINK_ESCAPES_DIRECTORY';
 
@@ -102,19 +103,44 @@ function parseFrontmatter(lines: readonly string[]): Frontmatter | undefined {
 }
 
 function proseOnly(body: string): string {
-  let fence: {marker:string; length:number} | undefined;
-  const prose = body.split('\n').map(line => {
-    const marker = /^ {0,3}([~]{3,}|[\x60]{3,})(.*)$/.exec(line);
+  const listIndents: number[] = [];
+  let fence: {marker:string; length:number; container:number} | undefined;
+  const fenceMarker = /^ {0,3}([~]{3,}|[\x60]{3,})(.*)$/;
+  const prose = body.split('\n').map(original => {
+    if (original.trim() === '') return '';
+    // CommonMark counts leading tabs as movement to the next four-column stop.
+    const line = original.replace(/^[ \t]+/, indent => {
+      let columns = 0;
+      for (const ch of indent) columns += ch === '\t' ? 4 - columns % 4 : 1;
+      return ' '.repeat(columns);
+    });
+    const indentation = /^ */.exec(line)![0].length;
     if (fence) {
-      if (marker && marker[1]?.[0] === fence.marker && marker[1].length >= fence.length &&
-          marker[2]?.trim() === '') fence = undefined;
-      return '';
+      if (indentation >= fence.container) {
+        const marker = fenceMarker.exec(line.slice(fence.container));
+        if (marker && marker[1]?.[0] === fence.marker && marker[1].length >= fence.length &&
+            marker[2]?.trim() === '') fence = undefined;
+        return '';
+      }
+      // An outdent ends a nested list container and its unclosed fence.
+      fence = undefined;
     }
+    while (listIndents.length && indentation < listIndents[listIndents.length-1]!) listIndents.pop();
+    let container = listIndents[listIndents.length-1] ?? 0;
+    let content = line.slice(container);
+    const item = /^( {0,3})([-+*]|\d{1,9}[.)])( {1,4})(?=\S)/.exec(content);
+    if (item) {
+      container += item[0].length;
+      listIndents.push(container);
+      content = line.slice(container);
+    }
+    const marker = fenceMarker.exec(content);
     if (marker) {
-      fence = { marker: marker[1]![0]!, length: marker[1]!.length };
+      fence = { marker: marker[1]![0]!, length: marker[1]!.length, container };
       return '';
     }
-    return /^(?: {4}|\t)/.test(line) ? '' : line;
+    // A four-column indent counts from the current container, not the page.
+    return /^ {4}/.test(content) ? '' : line;
   }).join('\n');
   // A code span closes only at the next backtick run of exactly the same size.
   const runs = [...prose.matchAll(/[\x60]+/g)];
@@ -192,8 +218,25 @@ function linkFindings(body: string, files: ReadonlySet<string>): Finding[] {
   const seen = new Set<string>();
   for (const raw of inlineTargets(proseOnly(body))) {
     if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(raw)) continue;
-    const target = raw.split('#')[0]!.split('?')[0]!;
-    if (target === '') continue;
+    const pathPart = raw.split(/[?#]/,1)[0]!;
+    if (pathPart === '') continue;
+    let target: string;
+    try {
+      target = decodeURIComponent(pathPart);
+      if (/[\x00-\x1f\x7f]/.test(target)) throw new Error();
+    } catch {
+      if (!seen.has('invalid-relative')) findings.push({ code: 'INVALID_RELATIVE_LINK' });
+      seen.add('invalid-relative');
+      continue;
+    }
+    // Decode before all boundary and segment checks, but do not output an
+    // absolute target or resolve any link against the live filesystem.
+    if (/^(?:[/\\]|[a-z]:)/i.test(target)) {
+      if (!seen.has('absolute-relative')) findings.push({ code: 'LINK_ESCAPES_DIRECTORY' });
+      seen.add('absolute-relative');
+      continue;
+    }
+    target = target.replaceAll('\\','/');
     const segments: string[] = [];
     let escapes = false;
     for (const segment of target.replace(/^\.\//, '').split('/')) {

@@ -165,3 +165,49 @@ test('CLI resolves dot directory aliases and counts all visited entries',()=>{
     expectCli([path],2,{code:'INVALID_INPUT'});
   });
 });
+
+test('encoded link destinations use decoded local path components only',()=>{
+  const body=[
+    '[space](reference%20guide.md#heading)',
+    '[Unicode](notes%E6%97%A5.md)',
+    '[nested](examples%2Fguide.md "Guide")',
+    '[encoded hash](notes%23sample.md?view=one)',
+    '[bad encoding](broken%xy.md)',
+  ].join('\n');
+  assert.deepEqual(lint(valid+body,{files:[
+    'SKILL.md','reference.md','reference guide.md','notes日.md','examples/guide.md','notes#sample.md',
+  ]}),[{code:'INVALID_RELATIVE_LINK'}]);
+});
+
+test('retains indented list continuations but excludes list-relative code',()=>{
+  const ticks=String.fromCharCode(96).repeat(3);
+  const body=[
+    '- Read the synthetic notes:',
+    '',
+    '    [missing](list-prose.md)',
+    '',
+    '      [not prose](list-code.md)',
+    '',
+    '  '+ticks,
+    '  [not prose](list-fence.md)',
+    '  '+ticks,
+    '',
+    '  1. Read a nested reference:',
+    '',
+    '     [nested](nested-prose.md)',
+    '',
+    'After the list.',
+    '',
+    '    [not prose](standalone-code.md)',
+  ].join('\n');
+  assert.deepEqual(lint(valid+body),[
+    {code:'BROKEN_RELATIVE_LINK',path:'list-prose.md'},
+    {code:'BROKEN_RELATIVE_LINK',path:'nested-prose.md'},
+  ]);
+});
+
+test('CLI checks encoded local files and a link in list continuation prose',()=>{
+  const markdown=valid+'\n- More synthetic references:\n\n    [marked](list-prose.md)\n\n[space](reference%20guide.md)\n';
+  withSkillDir({'SKILL.md':markdown,'reference.md':'local','reference guide.md':'local'},path=>
+    expectCli([path],1,{findings:[{code:'BROKEN_RELATIVE_LINK',path:'list-prose.md'}]}));
+});
