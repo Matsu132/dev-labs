@@ -54,6 +54,21 @@ Use a nonempty JSON array of pages in request order. Each page has an `items` ar
 
 The CLI prints one JSON object. Exit 0 returns page and item counts, exit 1 reports a guard rejection (such as `CURSOR_CYCLE` or `DUPLICATE_ID`), and exit 2 reports invalid input (such as `MISSING_PAGE`, `CURSOR_MISMATCH`, `TRAILING_PAGES`, or `INVALID_FIXTURE`). Reports never include cursor values, identities, or local paths. No connections are made.
 
+### Optional page and item limits
+
+```sh
+node bin/replay.mjs --max-pages 3 --max-items 250 --diagnostics examples/recording.json
+```
+
+Put flags before the fixture path. Supply each limit at most once as decimal
+digits representing a positive safe integer (at most 9007199254740991).
+Omitted limits retain the collector defaults of 100 pages and 10,000 items.
+A recording that completes exactly at a limit succeeds; a continuation beyond
+the page limit or a page that would put the item count above the item limit
+fails with `PAGE_LIMIT` or `ITEM_LIMIT` and exit 1. Invalid options return
+`INVALID_FIXTURE` and exit 2. Use `--` before a fixture name that starts with
+two dashes. These limits do not cap the input file's byte size.
+
 ### Optional page-index diagnostics
 
 ```sh

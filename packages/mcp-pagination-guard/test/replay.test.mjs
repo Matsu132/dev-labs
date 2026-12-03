@@ -119,3 +119,34 @@ test('diagnostics redact file paths and JSON parse details', () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('custom page and item limits allow exact boundaries', () => {
+  const recording = [
+    { items: ['private-first'], nextCursor: 'private-cursor' },
+    { requestCursor: 'private-cursor', items: ['private-second'] },
+  ];
+  expectReplay(recording, 0, { pages: 2, items: 2 }, ['--max-pages', '2', '--max-items', '2']);
+  expectReplay(recording, 0, { pages: 2, items: 2 }, ['--max-items', '9007199254740991', '--']);
+});
+
+test('one page or item beyond a custom limit keeps the report redacted', () => {
+  const recording = [
+    { items: ['private-first'], nextCursor: 'private-cursor' },
+    { requestCursor: 'private-cursor', items: ['private-second'] },
+  ];
+  expectReplay(recording, 1, { code: 'PAGE_LIMIT' }, ['--max-pages', '1']);
+  expectReplay(recording, 1, { code: 'ITEM_LIMIT' }, ['--max-items', '1']);
+  expectReplay(recording, 1, { code: 'PAGE_LIMIT', pageIndex: 1 }, ['--max-pages', '1', '--diagnostics']);
+  expectReplay(recording, 1, { code: 'ITEM_LIMIT', pageIndex: 1 }, ['--diagnostics', '--max-items', '1']);
+});
+
+test('custom limit flags reject duplicate or invalid values before replay', () => {
+  const recording = [{ items: [] }];
+  for (const value of ['0', '-1', '1.5', '1e2', '0x10', ' ', 'Infinity', '9007199254740992', '']) {
+    expectReplay(recording, 2, { code: 'INVALID_FIXTURE' }, ['--max-pages', value]);
+  }
+  expectReplay(recording, 2, { code: 'INVALID_FIXTURE' }, ['--max-pages']);
+  expectReplay(recording, 2, { code: 'INVALID_FIXTURE' }, ['--max-pages', '1', '--max-pages', '2']);
+  expectReplay(recording, 2, { code: 'INVALID_FIXTURE', pageIndex: null },
+    ['--max-items', '1', '--diagnostics', '--max-items', '2']);
+});

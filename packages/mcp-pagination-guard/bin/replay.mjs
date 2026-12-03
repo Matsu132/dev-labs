@@ -25,16 +25,45 @@ function parseRecording(input) {
   });
 }
 
+function parseArgs(args) {
+  const limits = {};
+  let diagnosticsSeen = false;
+  let path;
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index];
+    if (path !== undefined) throw new InvalidRecording('INVALID_FIXTURE');
+    if (arg === '--') {
+      path = args[++index];
+    } else if (arg === '--diagnostics') {
+      if (diagnosticsSeen) throw new InvalidRecording('INVALID_FIXTURE');
+      diagnosticsSeen = true;
+    } else if (arg === '--max-pages' || arg === '--max-items') {
+      const key = arg === '--max-pages' ? 'maxPages' : 'maxItems';
+      const raw = args[++index];
+      if (limits[key] !== undefined || !raw || !/^[0-9]+$/.test(raw)) throw new InvalidRecording('INVALID_FIXTURE');
+      const value = Number(raw);
+      if (!Number.isSafeInteger(value) || value < 1) throw new InvalidRecording('INVALID_FIXTURE');
+      limits[key] = value;
+    } else if (arg.startsWith('--')) {
+      throw new InvalidRecording('INVALID_FIXTURE');
+    } else {
+      path = arg;
+    }
+  }
+  if (!path) throw new InvalidRecording('INVALID_FIXTURE');
+  return { path, limits };
+}
+
 async function main() {
   const args = process.argv.slice(2);
-  const diagnostics = args[0] === '--diagnostics';
-  const recordingArgs = diagnostics ? args.slice(1) : args;
+  const endOfFlags = args.indexOf('--');
+  const diagnostics = (endOfFlags === -1 ? args : args.slice(0, endOfFlags)).includes('--diagnostics');
   const fail = (code, pageIndex) => console.log(JSON.stringify(diagnostics ? { code, pageIndex } : { code }));
-  let pages;
+  let pages, limits;
   try {
-    const [path] = recordingArgs;
-    if (recordingArgs.length !== 1 || !path) throw new InvalidRecording('INVALID_FIXTURE');
-    pages = parseRecording(JSON.parse(readFileSync(path, 'utf8')));
+    const parsed = parseArgs(args);
+    limits = parsed.limits;
+    pages = parseRecording(JSON.parse(readFileSync(parsed.path, 'utf8')));
   } catch (error) {
     fail('INVALID_FIXTURE', error instanceof InvalidRecording ? error.pageIndex : null);
     process.exitCode = 2;
@@ -49,7 +78,7 @@ async function main() {
       if (!page) return Promise.reject(new InvalidRecording('MISSING_PAGE', pageIndex));
       if (page.requestCursor !== cursor) return Promise.reject(new InvalidRecording('CURSOR_MISMATCH', pageIndex));
       return Promise.resolve({ items: page.items, nextCursor: page.nextCursor });
-    }, identity => identity);
+    }, identity => identity, limits);
     if (index !== pages.length) throw new InvalidRecording('TRAILING_PAGES', index);
     console.log(JSON.stringify({ pages: index, items: catalog.length }));
   } catch (error) {
