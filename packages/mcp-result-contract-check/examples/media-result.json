@@ -1,0 +1,7 @@
+{
+  "content": [
+    {"type":"text","text":"Synthetic shape-only fixture"},
+    {"type":"image","data":"AA==","mimeType":"image/png"},
+    {"type":"audio","data":"AA==","mimeType":"audio/wav"}
+  ]
+}

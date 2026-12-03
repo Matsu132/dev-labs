@@ -80,6 +80,14 @@ npm run check -- --batch --from-catalog examples/catalog.json example_tool fixtu
 
 The report is `{"results":[...]}` with zero-based indexes in input order and only finding codes and severities. Invalid input files or invalid JSON-RPC envelopes leave redacted per-row findings and do not stop later entries. Invalid input exits 2 even if another result violates the contract (exit 1). Unreadable or unselectable shared input exits 2 without a per-result report. Single-file mode and its output are unchanged.
 
+### Check image and audio block shapes
+
+Use `--check-content-block-shapes` to require string `data` and `mimeType` fields on each image and audio block. A malformed block yields a fixed `INVALID_IMAGE_CONTENT` or `INVALID_AUDIO_CONTENT` error, at most once per type and without field values or paths. The checker does not decode data, validate MIME syntax or the encoding, fetch resources, or inspect extension blocks. Existing text checks and default behavior are unchanged. The option works with standalone, saved catalog, JSON-RPC, and batch inputs, including tool-error results.
+
+```sh
+npm run check -- --check-content-block-shapes - examples/media-result.json
+```
+
 ### Redact paths in shared reports
 
 Use `--redact-paths` to emit only finding codes and severities. This is useful with standalone schemas, where validation paths may include dynamic keys from the result, and with schema-free checks. Findings, order, and exit status are unchanged. Without the flag, standalone and schema-free checks retain their existing paths; catalog reports are already redacted.
