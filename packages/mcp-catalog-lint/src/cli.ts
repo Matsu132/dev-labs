@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {readFile} from 'node:fs/promises';
-import {catalogGroups, lintCatalog} from './lint.js';
+import {catalogGroups, lintCatalog, type OutputSchemaProfile} from './lint.js';
 
 const STDIN_LIMIT_BYTES = 1_048_576;
 class StdinLimitError extends Error {}
@@ -35,10 +35,11 @@ function inspectorResult(value: unknown): Record<string, unknown> {
   return result;
 }
 
-function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat} | undefined {
+function parseArgs(args: string[]): {file: string; format: Format; inputFormat: InputFormat; profile: OutputSchemaProfile} | undefined {
   let file: string | undefined;
   let format: Format | undefined;
   let inputFormat: InputFormat | undefined;
+  let profile: OutputSchemaProfile | undefined;
   let flags = true;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -55,15 +56,21 @@ function parseArgs(args: string[]): {file: string; format: Format; inputFormat: 
       inputFormat = value;
       continue;
     }
+    if (flags && arg === '--output-schema-profile') {
+      const value = args[++i];
+      if (profile !== undefined || (value !== 'legacy' && value !== '2026-07-28')) return;
+      profile = value;
+      continue;
+    }
     if (file !== undefined || (flags && arg !== '-' && arg.startsWith('-'))) return;
     file = arg;
   }
-  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot'} : undefined;
+  return file ? {file, format: format ?? 'text', inputFormat: inputFormat ?? 'snapshot', profile: profile ?? 'legacy'} : undefined;
 }
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] <catalog.json|->');
+  console.error('Usage: node dist/cli.js [--format text|json] [--input-format snapshot|inspector-json] [--output-schema-profile legacy|2026-07-28] <catalog.json|->');
   process.exit(2);
 }
 
@@ -71,7 +78,7 @@ const fromStdin = options.file === '-';
 try {
   const source = fromStdin ? await readStdin() : await readFile(options.file, 'utf8');
   const data: unknown = JSON.parse(source);
-  const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data);
+  const findings = lintCatalog(options.inputFormat === 'inspector-json' ? inspectorResult(data) : data, options.profile);
   if (options.format === 'json') {
     console.log(JSON.stringify({findings}));
   } else {

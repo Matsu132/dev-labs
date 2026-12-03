@@ -1,8 +1,12 @@
 export type Finding = { code: string; path: string; message: string };
 export const catalogGroups = ['tools', 'resources', 'prompts', 'resourceTemplates'] as const;
+export const outputSchemaProfiles = ['legacy', '2026-07-28'] as const;
+export type OutputSchemaProfile = typeof outputSchemaProfiles[number];
 type ObjectValue = Record<string, unknown>;
 const object = (v: unknown): v is ObjectValue => typeof v === 'object' && v !== null && !Array.isArray(v);
-export function lintCatalog(value: unknown): Finding[] {
+export function lintCatalog(value: unknown, profile: OutputSchemaProfile = 'legacy'): Finding[] {
+  if (!outputSchemaProfiles.includes(profile)) throw new RangeError('Unsupported output schema profile');
+
   const findings: Finding[] = [];
   const add = (code: string, path: string, message: string) => findings.push({code,path,message});
   if (!object(value)) return [{code:'ROOT',path:'$',message:'Expected an object containing tools, resources, prompts or resourceTemplates arrays'}];
@@ -33,7 +37,14 @@ export function lintCatalog(value: unknown): Finding[] {
       }
       if (group==='tools') {
         if (!object(item.inputSchema) || item.inputSchema.type!=='object') add('INPUT_SCHEMA',`${path}.inputSchema`,'Expected object JSON Schema');
-        if (item.outputSchema !== undefined && (!object(item.outputSchema) || item.outputSchema.type!=='object')) add('OUTPUT_SCHEMA',`${path}.outputSchema`,'Expected object JSON Schema');
+        if (item.outputSchema !== undefined) {
+        const schema = item.outputSchema;
+        if (profile === 'legacy' && (!object(schema) || schema.type !== 'object')) {
+          add('OUTPUT_SCHEMA',`${path}.outputSchema`,'Expected object JSON Schema');
+        } else if (profile === '2026-07-28' && !object(schema) && typeof schema !== 'boolean') {
+          add('OUTPUT_SCHEMA',`${path}.outputSchema`,'Expected JSON Schema object or boolean');
+        }
+      }
       }
       if (group==='resources' && (typeof item.uri!=='string' || !item.uri.trim())) add('URI',`${path}.uri`,'Resource URI required');
     }

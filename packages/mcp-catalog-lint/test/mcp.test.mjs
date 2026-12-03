@@ -39,4 +39,17 @@ test('lists and calls lint_catalog over stdio', { timeout: 10_000 }, async (t) =
   assert.deepEqual(templates.structuredContent.findings.map(({ code, path }) => [code, path]), [
     ['DUPLICATE_URI_TEMPLATE', '$.resourceTemplates[2].uriTemplate'],
   ]);
+
+  const toolWithBooleanOutput = { name: 'bool', inputSchema: {type:'object'}, outputSchema: false };
+  const catalog = {tools:[toolWithBooleanOutput]};
+  const legacy = await client.callTool({ name:'lint_catalog', arguments:{catalog} });
+  assert.deepEqual(legacy.structuredContent.findings.map(f => f.code), ['OUTPUT_SCHEMA']);
+  const modern = await client.callTool({
+    name:'lint_catalog', arguments:{catalog, outputSchemaProfile:'2026-07-28'},
+  });
+  assert.deepEqual(modern.structuredContent, {findings:[]});
+  const unsupported = await client.callTool({
+    name:'lint_catalog', arguments:{catalog, outputSchemaProfile:'unexpected'},
+  });
+  assert.equal(unsupported.isError, true);
 });

@@ -43,3 +43,13 @@ test('reports malformed entries, required fields, and exact duplicate URI templa
     ['URI_TEMPLATE', '$.resourceTemplates[4].uriTemplate'],
   ]);
 });
+
+test('new output schema profile accepts shape variants without loosening input schema rules', () => {
+  const schemas = [{type:'array'}, {type:'number'}, {type:['string','null']}, {$ref:'#/example'}, true, false];
+  const tools = schemas.map((outputSchema, i) => ({ name: String(i), inputSchema: {type:'object'}, outputSchema }));
+  assert.deepEqual(lintCatalog({tools}, '2026-07-28'), []);
+  assert.equal(lintCatalog({tools}).filter(f => f.code === 'OUTPUT_SCHEMA').length, schemas.length);
+  const bad = [null, [], 42, 'object'].map((outputSchema, i) => ({name:String(i), inputSchema:{type:'string'}, outputSchema}));
+  assert.deepEqual(lintCatalog({tools:bad}, '2026-07-28').map(f => f.code), bad.flatMap(() => ['INPUT_SCHEMA','OUTPUT_SCHEMA']));
+  assert.throws(() => lintCatalog({tools}, 'unsupported'), {name:'RangeError'});
+});
