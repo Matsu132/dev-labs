@@ -208,3 +208,44 @@ test('unmarked schemas keep 2020-12 tuple semantics',t=>{
     assert.equal(output.status,expected,output.stdout+output.stderr);
   }
 });
+
+test('redacted standalone reports hide nested dynamic keys without altering findings or status',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-redact-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const schema=join(dir,'schema.json'),result=join(dir,'result.json');
+  const value={records:{'private-dynamic/key':{count:'private-synthetic-value'}}};
+  writeFileSync(schema,JSON.stringify({type:'object',properties:{records:{type:'object',
+    additionalProperties:{type:'object',properties:{count:{type:'integer'}}}}}}));
+  writeFileSync(result,JSON.stringify({content:[],structuredContent:value}));
+  const normal=run(schema,result),redacted=run('--redact-paths',schema,result);
+  assert.equal(normal.status,1,normal.stderr);
+  assert.equal(redacted.status,normal.status,redacted.stderr);
+  assert.deepEqual(JSON.parse(normal.stdout),{findings:[
+    {severity:'error',code:'SCHEMA_type',path:'/records/private-dynamic~1key/count'},
+    {severity:'warning',code:'MISSING_MATCHING_TEXT_FALLBACK'},
+  ]});
+  assert.deepEqual(JSON.parse(redacted.stdout),{findings:[
+    {severity:'error',code:'SCHEMA_type'},
+    {severity:'warning',code:'MISSING_MATCHING_TEXT_FALLBACK'},
+  ]});
+  assert.doesNotMatch(redacted.stdout+redacted.stderr,/private-|\/records|path/);
+});
+
+test('redaction combines with schema-free outcome and warning policies',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-redact-free-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const result=join(dir,'result.json');
+  writeFileSync(result,JSON.stringify({content:[],structuredContent:{key:'private-marker'}}));
+  const redacted=run('--redact-paths','--fail-on-warning','--expect-outcome','tool-error','-',result);
+  assert.equal(redacted.status,1,redacted.stderr);
+  assert.deepEqual(JSON.parse(redacted.stdout),{findings:[
+    {severity:'error',code:'UNEXPECTED_OUTCOME'},
+    {severity:'warning',code:'MISSING_MATCHING_TEXT_FALLBACK'},
+  ]});
+  assert.doesNotMatch(redacted.stdout+redacted.stderr,/private-marker|\/isError/);
+  assert.equal(run('--redact-paths','-',result).status,0);
+  assert.equal(run('--redact-paths','--fail-on-warning','-',result).status,1);
+  assert.equal(run('--redact-paths','--redact-paths','-',result).status,2);
+  writeFileSync(result,'{');
+  assert.equal(run('--redact-paths','-',result).status,2);
+});
