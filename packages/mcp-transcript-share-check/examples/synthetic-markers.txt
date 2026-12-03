@@ -1,0 +1,7 @@
+HEADER MARKER ONLY: -----BEGIN PRIVATE KEY-----
+sk-SYNTHETIC.MARKER.NEVER.ISSUED ghp_SYNTHETIC.MARKER
+github_pat_SYNTHETIC.MARKER
+AKIA-SYNTHETIC.MARKER
+token = SYNTHETIC-MARKER-ONLY
+Authorization: Bearer SYNTHETIC-MARKER-ONLY
+https://dummy-user:synthetic-marker@example.invalid/fixture
