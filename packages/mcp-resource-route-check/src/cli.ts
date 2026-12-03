@@ -1,8 +1,11 @@
 import {readFileSync} from 'node:fs';
-import {checkRoutes} from './index.js';
+import {checkRoutes,compareRoutes} from './index.js';
 try {
- if(process.argv.length!==3)throw new Error();
- const findings=checkRoutes(JSON.parse(readFileSync(process.argv[2],'utf8')));
+ const [first,second]=process.argv.slice(2);
+ const compare=first==='--compare';
+ if(process.argv.length!==(compare?4:3))throw new Error();
+ const fixture:unknown=JSON.parse(readFileSync(compare?second:first,'utf8'));
+ const findings=compare?compareRoutes(fixture):checkRoutes(fixture);
  console.log(JSON.stringify({findings},null,2));
  process.exitCode=findings.some(f=>f.code==='INVALID_FIXTURE')?2:findings.length?1:0;
-}catch{console.error('Usage: check <fixture.json>');process.exitCode=2;}
+}catch{console.error(process.argv[2]==='--compare'?'Usage: check --compare <fixture.json>':'Usage: check <fixture.json>');process.exitCode=2;}
