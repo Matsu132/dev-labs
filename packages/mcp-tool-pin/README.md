@@ -4,6 +4,24 @@ A zero-runtime-dependency TypeScript helper for pinning approved MCP tool declar
 
 With Node.js 26 LTS, run `npm ci && npm test --workspace=mcp-tool-pin` from the repository root, then run `node packages/mcp-tool-pin/examples/check.mjs`. The workspace builds with TypeScript 7. ESLint uses the root TypeScript 6 dependency required by `typescript-eslint`. Use pinTool(serverId, tool) only after independent review; persist the returned pin in trusted configuration. Use matchesPin before invocation. Any changed field requires review. Inputs must be parsed JSON values; arrays retain order. Non-finite numbers are rejected with a TypeError, including numbers outside the runtime range after parsing. The server identity must be assigned by the trusted caller, not supplied by the remote peer. This is not authentication, authorization, or proof of actual behavior; a server can change behavior without changing its declaration. Do not automatically approve new pins. No network calls.
 
+## Verify from CI
+
+After building the workspace, pass the trusted server ID and two local JSON files explicitly:
+
+```sh
+node packages/mcp-tool-pin/dist/cli.js --server internal-server approved-pin.json candidate-tool.json
+```
+
+The approved pin must come from trusted storage and contain nonblank `server` and `name` strings and a 64-character lowercase SHA-256 hex `digest`. Pass the server ID from independently trusted configuration, not from either input file. The candidate is one tool declaration, not a whole catalog.
+
+| Exit | JSON status | Stream |
+| --- | --- | --- |
+| 0 | `match` | stdout |
+| 1 | `changed` (including a different server ID) | stdout |
+| 2 | `invalid_input` | stderr |
+
+The report includes no paths, identities, digests, or declaration data. The command reads both files only and cannot create, approve, or change a pin. It does not contact or invoke the server.
+
 ## Update an existing pin
 
 1. Keep the previously approved declaration alongside its pin in trusted storage. A pin stores the server ID, tool name, and digest, not the declaration needed to review a diff.
