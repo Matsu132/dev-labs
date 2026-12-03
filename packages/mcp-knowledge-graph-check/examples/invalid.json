@@ -1,0 +1,46 @@
+{
+  "requireObservations": true,
+  "entities": [
+    {
+      "name": "Sample-Library",
+      "entityType": "location",
+      "observations": [
+        "Synthetic location"
+      ]
+    },
+    {
+      "name": "Sample-Notebook",
+      "entityType": "object",
+      "observations": [
+        "Synthetic object"
+      ]
+    },
+    {
+      "name": "Sample-Library",
+      "entityType": "location",
+      "observations": []
+    }
+  ],
+  "relations": [
+    {
+      "from": "Sample-Library",
+      "to": "Sample-Notebook",
+      "relationType": "contains"
+    },
+    {
+      "from": "Sample-Notebook",
+      "to": "Sample-Library",
+      "relationType": "contains"
+    },
+    {
+      "from": "Sample-Library",
+      "to": "Sample-Notebook",
+      "relationType": "contains"
+    },
+    {
+      "from": "Missing-A",
+      "to": "Missing-B",
+      "relationType": " CONTAINS "
+    }
+  ]
+}
