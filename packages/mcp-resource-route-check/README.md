@@ -27,6 +27,10 @@ The indexes are zero-based: `sample` points into `samples` and `routes` points i
 
 [The bundled fixture](examples/routes.json) has a sample for the first template only. A clean check means every supplied sample matched exactly one template and there was no template overlap; it does not mean every template had a sample.
 
+### Optional sample coverage
+
+Set `"requireCoverage": true` in the fixture to require at least one unambiguous sample for every template. A missing sample produces `UNCOVERED_TEMPLATE`; its `routes` field contains the zero-based index of the uncovered template. A sample that matches multiple templates does not count for any of them. The CLI exits 1 when it finds uncovered templates. Without this option, existing fixtures behave as before.
+
 References:
 - https://github.com/modelcontextprotocol/typescript-sdk/blob/main/packages/server/src/server/mcp.ts
 - https://github.com/modelcontextprotocol/typescript-sdk/issues/677

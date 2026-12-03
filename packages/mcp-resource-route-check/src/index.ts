@@ -13,11 +13,13 @@ function segments(s:string,template:boolean):string[] {
   return [m[1],...parts];
 }
 export function checkRoutes(input:unknown):Finding[]{
-  if(!record(input)||!Array.isArray(input.templates)||!Array.isArray(input.samples)||input.templates.length>200||input.samples.length>1000) return [{code:'INVALID_FIXTURE'}];
+  if(!record(input)||!Array.isArray(input.templates)||!Array.isArray(input.samples)||input.templates.length>200||input.samples.length>1000||
+    (input.requireCoverage!==undefined&&typeof input.requireCoverage!=='boolean')) return [{code:'INVALID_FIXTURE'}];
   try {
     const routes=input.templates.map((v:unknown)=>{if(typeof v!=='string')throw new Error();return segments(v,true);});
     const samples=input.samples.map((v:unknown)=>{if(typeof v!=='string')throw new Error();return segments(v,false);});
     const out:Finding[]=[];
+    const covered=new Set<number>();
     for(let i=0;i<routes.length;i++)for(let j=i+1;j<routes.length;j++){
       const a=routes[i],b=routes[j];
       if(a.length===b.length&&a.every((v,k)=>v===b[k]||variable.test(v)||variable.test(b[k])))out.push({code:'OVERLAPPING_TEMPLATES',routes:[i,j]});
@@ -25,6 +27,10 @@ export function checkRoutes(input:unknown):Finding[]{
     samples.forEach((s,i)=>{
       const matches=routes.flatMap((r,j)=>r.length===s.length&&r.every((v,k)=>v===s[k]||variable.test(v))?[j]:[]);
       if(matches.length!==1)out.push({code:matches.length?'AMBIGUOUS_SAMPLE':'UNMATCHED_SAMPLE',sample:i,routes:matches});
+      else if(input.requireCoverage===true)covered.add(matches[0]);
+    });
+    if(input.requireCoverage===true)routes.forEach((_,index)=>{
+      if(!covered.has(index))out.push({code:'UNCOVERED_TEMPLATE',routes:[index]});
     });
     return out;
   }catch{return [{code:'INVALID_FIXTURE'}];}
