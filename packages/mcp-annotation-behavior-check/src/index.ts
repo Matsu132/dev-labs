@@ -1,6 +1,10 @@
 import {isDeepStrictEqual} from 'node:util';
 type State = Record<string, unknown>;
-const record = (v:unknown): v is State => typeof v === 'object' && v !== null && !Array.isArray(v);
+const record = (v:unknown): v is State => {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
+  const prototype:unknown=Object.getPrototypeOf(v);
+  return prototype===Object.prototype || prototype===null;
+};
 export type Finding = {severity:'error'|'warning';code:string};
 export function checkBehavior(input:unknown): Finding[] {
   if (!record(input) || !record(input.annotations) || !record(input.before) || !record(input.after)) return [{severity:'error',code:'INVALID_FIXTURE'}];
