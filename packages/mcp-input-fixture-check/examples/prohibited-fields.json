@@ -1,0 +1,18 @@
+{
+  "rounds": [
+    {
+      "requestId": "metadata-only",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "password": {"type": "string"},
+          "apiKey": {"type": "string"},
+          "auth": {"type": "string", "description": "Access token"},
+          "payment": {"type": "string", "title": "Card number"}
+        },
+        "required": []
+      },
+      "retry": {"requestId": "metadata-only", "answers": {}}
+    }
+  ]
+}

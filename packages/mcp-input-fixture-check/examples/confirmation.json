@@ -1,0 +1,13 @@
+{
+  "rounds": [
+    {
+      "requestId": "confirmation-1",
+      "schema": {
+        "type": "object",
+        "properties": {"confirmation": {"type": "string", "description": "Type the demo repository name."}},
+        "required": ["confirmation"]
+      },
+      "retry": {"requestId": "confirmation-1", "answers": {"confirmation": "example-repo"}}
+    }
+  ]
+}
