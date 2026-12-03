@@ -1,0 +1,27 @@
+name: agent-skill-evals-check
+on:
+  push:
+    paths:
+      - 'packages/agent-skill-evals-check/**'
+      - '.github/workflows/agent-skill-evals-check.yml'
+  pull_request:
+    paths:
+      - 'packages/agent-skill-evals-check/**'
+      - '.github/workflows/agent-skill-evals-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/agent-skill-evals-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.14.0'
+      - run: npm test

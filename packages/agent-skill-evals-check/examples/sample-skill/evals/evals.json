@@ -1,0 +1,4 @@
+{
+  "skill_name":"sample-skill",
+  "evals":[{"id":0,"prompt":"Describe the synthetic text fixture.","expected_output":"A short description.","files":["evals/files/sample.txt"]}]
+}

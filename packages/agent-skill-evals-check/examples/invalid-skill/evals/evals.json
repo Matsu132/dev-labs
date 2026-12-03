@@ -1,0 +1,8 @@
+{
+  "skill_name":"different-synthetic-skill",
+  "evals":[
+    {"id":0,"prompt":"","expected_output":" ","files":["evals/missing-synthetic.txt","../outside-synthetic.txt"]},
+    {"id":0,"prompt":"Synthetic prompt.","expected_output":"Synthetic result."},
+    {"id":1.5,"prompt":"Synthetic prompt.","expected_output":"Synthetic result."}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name":"agent-skill-evals-check",
+  "version":"0.1.0",
+  "private":true,
+  "type":"module",
+  "license":"MIT",
+  "engines":{"node":">=26.14.0 <27"},
+  "scripts":{"check":"node bin/check.mjs","test":"node --test test/*.test.mjs"}
+}
