@@ -23,13 +23,31 @@ The indexes are zero-based: `sample` points into `samples` and `routes` points i
 | `OVERLAPPING_TEMPLATES` | Two templates can match the same resource, even if no sample does. | Check both template indexes and make their literal segments distinct. |
 | `AMBIGUOUS_SAMPLE` | The sample matches more than one template. | Review the listed templates; changing route order does not resolve the overlap. |
 | `UNMATCHED_SAMPLE` | No template matches the sample. | Check the sample against the intended template, including scheme, host, and segment count. |
+| `UNEXPECTED_SAMPLE_ROUTE` | A unique route matched, but not the expected one. | Compare `expectedRoute` and `actualRoute` (indexes into `templates`). |
 | `INVALID_FIXTURE` | The input shape, a URI, or a budget is unsupported. | Check the supported URI subset and fixture limits before changing routes. |
 
 [The bundled fixture](examples/routes.json) has a sample for the first template only. A clean check means every supplied sample matched exactly one template and there was no template overlap; it does not mean every template had a sample.
 
 ### Optional sample coverage
 
-Set `"requireCoverage": true` in the fixture to require at least one unambiguous sample for every template. A missing sample produces `UNCOVERED_TEMPLATE`; its `routes` field contains the zero-based index of the uncovered template. A sample that matches multiple templates does not count for any of them. The CLI exits 1 when it finds uncovered templates. Without this option, existing fixtures behave as before.
+Set `"requireCoverage": true` in the fixture to require at least one unambiguous sample for every template. A missing sample produces `UNCOVERED_TEMPLATE`; its `routes` field contains the zero-based index of the uncovered template. An ambiguous sample or one that fails its optional expected-route assertion does not count toward coverage. The CLI exits 1 when it finds uncovered templates. Without this option, existing fixtures behave as before.
+
+### Optional expected-route assertions
+
+To catch a sample that still matches uniquely but is routed to the wrong template, use an object with `uri` and a zero-based `expectedRoute` in `samples`:
+
+```json
+{
+  "templates": ["app://host/users/{id}", "app://host/jobs/{id}"],
+  "samples": [{"uri": "app://host/users/42", "expectedRoute": 0}, "app://host/jobs/7"],
+  "requireCoverage": true
+}
+```
+
+The asserted route must be an integer index into the fixture's `templates`.
+An out-of-range or missing index is `INVALID_FIXTURE` (exit 2). A different
+unique route is `UNEXPECTED_SAMPLE_ROUTE` (exit 1) with only indexes, not URI
+values. No match or multiple matches still produce the existing findings.
 
 References:
 - https://github.com/modelcontextprotocol/typescript-sdk/blob/main/packages/server/src/server/mcp.ts
