@@ -22,6 +22,16 @@ The approved pin must come from trusted storage and contain nonblank `server` an
 
 The report includes no paths, identities, digests, or declaration data. The command reads both files only and cannot create, approve, or change a pin. It does not contact or invoke the server.
 
+### Check a complete catalog
+
+```sh
+node packages/mcp-tool-pin/dist/cli.js verify-catalog --server internal-server approved-pins.json candidate-catalog.json
+```
+
+Provide a JSON array of existing approved pins, all for the exact caller-supplied server ID, and a normalized JSON object with a `tools` array. Each file must be a local regular UTF-8 JSON file of at most 1 MiB (1,048,576 bytes); each array accepts up to 1,000 entries. An empty set matches an empty catalog.
+
+The exit codes and streams are the same as the single check. On valid input, the report contains `status` and five counts: `missing` and `unapproved` count distinct absent names; `duplicatePins` and `duplicateTools` count rows beyond the first occurrence on each side; `changed` counts different declarations whose names are unique on both sides. Duplicate names fail rather than choosing a declaration to compare. Wrong-server pins and malformed inputs return `invalid_input` without counts or payloads. This command neither writes approvals nor connects to an MCP server.
+
 ## Update an existing pin
 
 1. Keep the previously approved declaration alongside its pin in trusted storage. A pin stores the server ID, tool name, and digest, not the declaration needed to review a diff.

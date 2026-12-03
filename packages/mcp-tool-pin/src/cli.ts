@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {closeSync, constants, fstatSync, openSync, readFileSync, readSync} from 'node:fs';
 import {matchesPin, type ToolPin} from './index.js';
 
 function text(value: unknown): value is string {
@@ -28,8 +28,79 @@ function verify(args: string[]): 'match' | 'changed' | 'invalid_input' {
  }
 }
 
-const status = verify(process.argv.slice(2));
-const report = JSON.stringify({status});
-if(status === 'invalid_input')console.error(report);
+const CATALOG_MAX_BYTES = 1_048_576;
+const CATALOG_MAX_ENTRIES = 1000;
+type Declaration = Extract<Parameters<typeof matchesPin>[2], Record<string, unknown>> & {name:string};
+type Counts = {missing:number; unapproved:number; duplicatePins:number; duplicateTools:number; changed:number};
+
+function readBoundedJson(path:string):unknown {
+ const fd = openSync(path,constants.O_RDONLY | constants.O_NONBLOCK);
+ try {
+  const stat = fstatSync(fd);
+  if(!stat.isFile() || stat.size > CATALOG_MAX_BYTES)throw new Error('Expected a bounded regular file');
+  const data = Buffer.alloc(CATALOG_MAX_BYTES + 1);
+  let bytes = 0;
+  while(bytes < data.length){
+   const read = readSync(fd,data,bytes,data.length-bytes,null);
+   if(read === 0)break;
+   bytes += read;
+  }
+  if(bytes > CATALOG_MAX_BYTES)throw new Error('Input too large');
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data.subarray(0,bytes)),(_key,value:unknown)=>{
+   if(typeof value==='number' && !Number.isFinite(value))throw new Error('Invalid number');
+   return value;
+  });
+ } finally {
+  closeSync(fd);
+ }
+}
+
+function namedTool(value:unknown):value is Declaration {
+ if(value===null || typeof value!=='object' || Array.isArray(value))return false;
+ const row = value as Record<string,unknown>;
+ return Object.hasOwn(row,'name') && text(row.name);
+}
+
+function indexNames<T extends {name:string}>(items:T[]){
+ const unique = new Map<string,T>();
+ const repeated = new Set<string>();
+ let extra = 0;
+ for(const item of items){
+  if(unique.has(item.name)){repeated.add(item.name);extra++;}
+  else unique.set(item.name,item);
+ }
+ return {unique, repeated, extra};
+}
+
+function verifyCatalog(args:string[]):{status:'match'|'changed'; counts:Counts}|{status:'invalid_input'} {
+ const [flag, server, pinsPath, catalogPath] = args;
+ if(args.length!==4 || flag!=='--server' || !text(server) || !pinsPath || !catalogPath)return {status:'invalid_input'};
+ try {
+  const pins = readBoundedJson(pinsPath);
+  const catalog = readBoundedJson(catalogPath);
+  if(!Array.isArray(pins) || pins.length>CATALOG_MAX_ENTRIES || !pins.every(approvedPin) ||
+   pins.some(pin=>pin.server!==server) || catalog===null || typeof catalog!=='object' || Array.isArray(catalog) ||
+   !Object.hasOwn(catalog,'tools'))return {status:'invalid_input'};
+  const tools = (catalog as Record<string,unknown>).tools;
+  if(!Array.isArray(tools) || tools.length>CATALOG_MAX_ENTRIES || !tools.every(namedTool))return {status:'invalid_input'};
+  const approved = indexNames(pins);
+  const proposed = indexNames(tools);
+  const counts:Counts = {missing:0, unapproved:0, duplicatePins:approved.extra, duplicateTools:proposed.extra, changed:0};
+  for(const [name,pin] of approved.unique){
+   const tool = proposed.unique.get(name);
+   if(!tool)counts.missing++;
+   else if(!approved.repeated.has(name) && !proposed.repeated.has(name) && !matchesPin(pin,server,tool))counts.changed++;
+  }
+  for(const name of proposed.unique.keys())if(!approved.unique.has(name))counts.unapproved++;
+  return {status:Object.values(counts).some(count=>count>0) ? 'changed' : 'match',counts};
+ } catch {
+  return {status:'invalid_input'};
+ }
+}
+
+const args = process.argv.slice(2);
+const result = args[0] === 'verify-catalog' ? verifyCatalog(args.slice(1)) : {status:verify(args)};
+const report = JSON.stringify(result);
+if(result.status === 'invalid_input')console.error(report);
 else console.log(report);
-process.exitCode = status === 'match' ? 0 : status === 'changed' ? 1 : 2;
+process.exitCode = result.status === 'match' ? 0 : result.status === 'changed' ? 1 : 2;
