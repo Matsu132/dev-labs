@@ -13,7 +13,7 @@ References:
 
 ## Install and test
 
-Use Node.js 26 or later. Run these commands from the repository root.
+Use Node.js 26 LTS. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -28,7 +28,7 @@ The workspace uses TypeScript 7 for builds and type checks. The root TypeScript 
 
 ## Codex
 
-Install Git and Node.js 26+. Run this once to register the stdio server:
+Install Git and Node.js 26 LTS. Run this once to register the stdio server:
 
 ```sh
 codex mcp add mcp-catalog-lint -- npm exec --yes --package=git+https://github.com/Matsu132/dev-labs.git#main -- mcp-catalog-lint

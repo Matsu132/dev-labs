@@ -27,7 +27,7 @@ Packages have their own setup and test instructions. Follow the package README t
 
 ## Use from Codex
 
-With Git and Node.js 26+ installed, register the MCP server directly from GitHub:
+With Git and Node.js 26 LTS installed (26.14.0 or later in the 26.x line; see `.nvmrc`), register the MCP server directly from GitHub:
 
 ```sh
 codex mcp add mcp-catalog-lint -- npm exec --yes --package=git+https://github.com/Matsu132/dev-labs.git#main -- mcp-catalog-lint

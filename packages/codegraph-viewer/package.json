@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=26.14.0 <27"
   },
   "scripts": {
     "build": "node node_modules/typescript-build/bin/tsc",

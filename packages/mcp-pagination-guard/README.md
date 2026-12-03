@@ -10,7 +10,7 @@ References: [MCP pagination](https://modelcontextprotocol.io/specification/2025-
 
 ## Build
 
-Node.js 26+, from this directory:
+Node.js 26 LTS, from this directory:
 
 ```sh
 npm install --ignore-scripts

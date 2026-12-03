@@ -1,7 +1,7 @@
 name: MCP Subscription Contract Check
 on:
   pull_request:
-    paths: ['packages/mcp-subscription-contract-check/**', '.github/workflows/mcp-subscription-contract-check.yml']
+    paths: ['.nvmrc', 'packages/mcp-subscription-contract-check/**', '.github/workflows/mcp-subscription-contract-check.yml']
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version-file: '.nvmrc'
       - run: npm install --ignore-scripts --workspaces=false
       - run: npm run lint
       - run: npm run typecheck
