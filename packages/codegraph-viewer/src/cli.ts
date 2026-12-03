@@ -3,8 +3,9 @@ import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildGraph,renderHtml} from './index.js';
 import {GraphQuery,resultEnvelope} from './query.js';
+import {renderMermaid} from './mermaid.js';
 
-const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]';
+const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --mermaid [source-directory] [output.mmd]';
 
 function cycleKey(group: string[]): string {
   return JSON.stringify([...group].sort());
@@ -49,6 +50,7 @@ const positional: string[] = [];
 const excludeDirs: string[] = [];
 let flags = true;
 let failOnCycle = false;
+let mermaid = false;
 let failOnUnresolved = false;
 let baselineFile: string | undefined;
 let help = false;
@@ -59,6 +61,7 @@ for (let index = 0; index < args.length; index++) {
   const arg = args[index];
   if (flags && arg === '--') { flags = false; continue; }
   if (flags && arg === '--fail-on-unresolved') { failOnUnresolved = true; continue; }
+  if (flags && arg === '--mermaid') { mermaid = true; continue; }
   if (flags && arg === '--fail-on-cycle') { failOnCycle = true; continue; }
   if (flags && arg === '--fail-on-new-cycle') {
     const value = args[index + 1];
@@ -90,6 +93,7 @@ for (let index = 0; index < args.length; index++) {
 }
 
 if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselineFile || failOnUnresolved)) ||
+    (mermaid && (seed || failOnCycle || baselineFile || failOnUnresolved)) ||
     (depth !== undefined && !seed) || positional.length > 2) {
   console.error(usage);
   process.exitCode = 1;
@@ -98,7 +102,13 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
 } else {
   try {
     const root = positional[0] ?? '.';
-    if (seed) {
+    if (mermaid) {
+      const output = path.resolve(positional[1] ?? 'codegraph.mmd');
+      if (!/\.mmd$/i.test(output)) throw Error('Mermaid output must end in .mmd');
+      const graph = await buildGraph(root,{excludeDirs});
+      await writeFile(output, renderMermaid(graph), {flag:'wx',mode:0o600});
+      console.log('Wrote '+output);
+    } else if (seed) {
       const output = positional[1];
       if (output !== undefined && !/\.json$/i.test(output)) throw Error('Dependents output must end in .json');
       const graph = await buildGraph(root,{excludeDirs});

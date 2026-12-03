@@ -307,3 +307,67 @@ test('the unresolved gate rejects dependents and preserves existing output',t=>{
   assert.equal(failure.status,1,failure.stderr);
   assert.equal(readFileSync(output,'utf8'),'keep this');
 });
+
+test('Mermaid output is deterministic, directed, and omits type-only and duplicate edges', t=>{
+  const dir=fixture(t,'acyclic');
+  writeFileSync(join(dir,'a.ts'),"import './b'; export {x} from './b'; import type {Y} from './c';");
+  writeFileSync(join(dir,'b.ts'),'export const x = 1;');
+  writeFileSync(join(dir,'c.ts'),'export type Y = number;');
+  const first=join(dir,'first.mmd'),second=join(dir,'second.mmd');
+  for(const output of [first,second]){
+    const res=run('--mermaid',dir,output);
+    assert.equal(res.status,0,res.stderr);
+  }
+  assert.equal(readFileSync(first,'utf8'),'flowchart LR\n  n0["a.ts"]\n  n1["b.ts"]\n  n2["c.ts"]\n  n0 --> n1\n');
+  assert.equal(readFileSync(first,'utf8'),readFileSync(second,'utf8'));
+});
+
+test('Mermaid output keeps punctuation inert and never overwrites', t=>{
+  const dir=fixture(t,'acyclic');
+  writeFileSync(join(dir,"odd %{x} [#] &!.ts"),'export {};');
+  const output=join(dir,'graph.mmd');
+  assert.equal(run('--mermaid',dir,output).status,0);
+  const result=readFileSync(output,'utf8');
+  assert.match(result,/  n2\["odd _u0025__u007B_x_u007D_ _u005B__u0023__u005D_ _u0026__u0021_\.ts"\]/);
+  assert.doesNotMatch(result,/%|[{#&!]/);
+  const duplicate=run('--mermaid',dir,output);
+  assert.equal(duplicate.status,1,duplicate.stderr);
+  assert.equal(readFileSync(output,'utf8'),result);
+});
+
+test('Mermaid output rejects oversized diagrams and incompatible modes before creating a file', t=>{
+  const dir=fixture(t,'acyclic');
+  const output=join(dir,'graph.mmd');
+  for(const flags of [['--fail-on-cycle'],['--fail-on-unresolved'],['--dependents','a.ts']]){
+    assert.equal(run('--mermaid',...flags,dir,output).status,1);
+    assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+  }
+  for(let i=0;i<99;i++)writeFileSync(join(dir,'source'+i+'.ts'),'export {};');
+  const res=run('--mermaid',dir,output);
+  assert.equal(res.status,1,res.stderr);
+  assert.match(res.stderr,/exceeds 100 nodes/);
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+});
+
+test('Mermaid output rejects too many distinct runtime arrows', t=>{
+  const dir=fixture(t,'acyclic'),output=join(dir,'graph.mmd');
+  for(let i=0;i<15;i++) {
+    const imports=Array.from({length:15},(_,j)=>"import './module"+j+"';").join('\n');
+    writeFileSync(join(dir,'module'+i+'.ts'),imports);
+  }
+  const res=run('--mermaid',dir,output);
+  assert.equal(res.status,1,res.stderr);
+  assert.match(res.stderr,/exceeds 200 runtime edges/);
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+});
+
+test('Mermaid output checks its encoded byte limit before writing', {skip: process.platform === 'win32'}, t=>{
+  const dir=fixture(t,'acyclic'),output=join(dir,'large.mmd');
+  const nested=join(dir,'x'.repeat(180),'y'.repeat(180));
+  mkdirSync(nested,{recursive:true});
+  for(let i=0;i<95;i++)writeFileSync(join(nested,'source'+i+'.ts'),'export {};');
+  const res=run('--mermaid',dir,output);
+  assert.equal(res.status,1,res.stderr);
+  assert.match(res.stderr,/exceeds 32 KiB/);
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+});
