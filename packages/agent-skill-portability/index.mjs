@@ -25,6 +25,10 @@ const read = (path, limit, firstLine = false) => {
   } finally {closeSync(fd);}
 };
 function scan(root) {
+  if (!root) throw Error();
+  // POSIX lstat follows a final link when the argument ends with a slash.
+  // Strip directory suffixes without resolving any parent components.
+  root = root.replace(/(?:\/+\.)*\/+$/, '').replace(/(?:\/\.)+$/, '') || '/';
   if (!lstatSync(root).isDirectory()) throw Error();
   const lines = read(join(root,'SKILL.md'), MAX).split(/\r?\n/);
   const end = lines.indexOf('---',1);

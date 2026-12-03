@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -38,4 +38,24 @@ test('metadata values are checked like body text without leaking matched words',
    {code:'HOST_HOOK',classification:'host-specific',line:3},
    {code:'HOST_COMMAND',classification:'host-specific',line:6},
  ]}]);
+});
+
+test('ordinary directory suffixes do not dereference a final root link',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'skill-port-root-'));
+ try {
+   const skill=join(dir,'skill');
+   mkdirSync(skill);
+   writeFileSync(join(skill,'SKILL.md'),base+'---\nNeutral body.');
+   const alias=join(dir,'alias');
+   symlinkSync('skill',alias,'dir');
+   const call=path=>spawnSync(process.execPath,[fileURLToPath(new URL('./index.mjs',import.meta.url)),path],{encoding:'utf8'});
+   assert.equal(call(skill+'/').status,0);
+   assert.equal(call(skill+'/./').status,0);
+   for(const suffix of ['', '/', '//', '/./']) {
+     const result=call(alias+suffix);
+     assert.equal(result.status,2);
+     assert.equal(result.stderr,'');
+     assert.deepEqual(JSON.parse(result.stdout),{code:'INVALID_SKILL_INPUT'});
+   }
+ } finally {rmSync(dir,{recursive:true,force:true});}
 });
