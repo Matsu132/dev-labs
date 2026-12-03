@@ -14,6 +14,14 @@ npm run check -- examples/additive.json
 ```
 Exit codes: 0 no errors, 1 observed violation, 2 invalid fixture/input. Reports contain codes only.
 
+### Batch checks
+
+```sh
+npm run check -- --batch fixtures/read-only.json fixtures/additive.json
+```
+
+Pass at least two explicit file paths. Batch output is a single `{"results":[...]}` JSON object; each entry has a zero-based input `index` and its `findings`. The report does not include file paths or fixture values. A malformed, unreadable or invalid fixture yields `INVALID_FIXTURE` for its own entry and does not stop later entries from being checked. The combined exit code is 2 if any input is invalid, otherwise 1 if any case violates an annotation, otherwise 0. The original single-file output is unchanged.
+
 References:
 - https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/10
 - https://github.com/github/github-mcp-server/issues/2483
