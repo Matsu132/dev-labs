@@ -1,0 +1,5 @@
+{
+  "transport": "streamable-http",
+  "capabilities": {"tools": {}},
+  "tools": []
+}

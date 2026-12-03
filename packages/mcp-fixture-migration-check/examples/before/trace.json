@@ -1,0 +1,7 @@
+{
+  "messages": [
+    {"method": "initialize"},
+    {"method": "notifications/initialized"},
+    {"method": "tools/list", "headers": {"Mcp-Session-Id": "synthetic"}}
+  ]
+}
