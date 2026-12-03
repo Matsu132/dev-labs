@@ -17,6 +17,10 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: npm
+    directory: /packages/mcp-annotation-behavior-check
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
     directory: /packages/mcp-resource-route-check
     schedule:
       interval: weekly
