@@ -1,0 +1,7 @@
+{
+  "name": "synthetic-invalid-name",
+  "description": "",
+  "version": "^1.2.3",
+  "packages": [{"registryType":"","identifier":null,"version":"1.x","transport":{"type":"unknown"}}],
+  "remotes": [{"type":"stdio","url":"synthetic-not-an-endpoint"}]
+}
