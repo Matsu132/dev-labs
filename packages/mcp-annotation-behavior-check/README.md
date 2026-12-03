@@ -2,7 +2,7 @@
 
 Offline fixture-based behavioral checks for MCP tool annotations. Unlike catalog linting, this compares observed state before and after calls, including a repeat with identical arguments. No MCP connection or tool execution, no runtime dependencies.
 
-Use JSON objects mapping stable resource IDs to complete resource values. Capture isolated snapshots after successful calls; do not include credentials. A read-only call must preserve state; a non-destructive write must preserve every existing resource and its value; an idempotent write must preserve state on repetition. Missing repeat evidence or read-only hint produces warnings. Nested edits count as changes to the resource; choose resource granularity appropriately. This cannot prove behavior for all inputs, observe transient effects or check openWorldHint. Never use this as an authorization gate.
+Use plain JSON objects mapping stable resource IDs to complete resource values. In library calls, snapshots and annotations must be records, not maps, dates, arrays, or class instances. Capture isolated snapshots after successful calls; do not include credentials. A read-only call must preserve state; a non-destructive write must preserve every existing resource and its value; an idempotent write must preserve state on repetition. Missing repeat evidence or read-only hint produces warnings. Nested edits count as changes to the resource; choose resource granularity appropriately. This cannot prove behavior for all inputs, observe transient effects or check openWorldHint. Never use this as an authorization gate.
 
 ## Quick start / 日本語導入
 Node.js 22以上で、実行前・実行後・同一引数での再実行後の状態をJSONに保存して検証します。
