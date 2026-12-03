@@ -3,12 +3,13 @@ import {readdir,readFile,realpath,stat} from 'node:fs/promises';
 import path from 'node:path';
 export type SymbolLocation={name:string;kind:string;line:number;endLine:number};
 export type GraphNode={id:string;symbols:string[];locations?:SymbolLocation[]};
-export type GraphEdge={from:string;to:string;kind:'import'|'export'|'dynamic'|'require';typeOnly:boolean};
+export type ImportLocation={line:number;column:number};
+export type GraphEdge={from:string;to:string;kind:'import'|'export'|'dynamic'|'require';typeOnly:boolean;importLocation?:ImportLocation};
 export type CodeGraph={nodes:GraphNode[];edges:GraphEdge[];cycles:string[][];unresolved:{from:string;specifier:string}[]};
 const excluded=new Set(['node_modules','.git','.next','dist','build','coverage','out','.turbo','.cache']);
 const source=/\.(?:[cm]?ts|tsx|[cm]?js|jsx)$/i;
 const slash=(s:string)=>s.split(path.sep).join('/');
-export async function buildGraph(directory:string,{excludeDirs=[]}:{excludeDirs?:readonly string[]}={}):Promise<CodeGraph>{
+export async function buildGraph(directory:string,{excludeDirs=[],includeImportLocations=false}:{excludeDirs?:readonly string[];includeImportLocations?:boolean}={}):Promise<CodeGraph>{
  const skipped=new Set<string>();
  for(const dir of excludeDirs){
   if([...dir].some(char=>char.charCodeAt(0)<32||'\\:*?[]{}'.includes(char))||
@@ -61,26 +62,31 @@ export async function buildGraph(directory:string,{excludeDirs=[]}:{excludeDirs?
   const ast=ts.createSourceFile(full,content,ts.ScriptTarget.Latest,true);
   const symbols=new Set<string>();const locations:SymbolLocation[]=[];
   function locate(name:string,n:ts.Node){symbols.add(name);if(locations.length<2000)locations.push({name,kind:ts.SyntaxKind[n.kind],line:ast.getLineAndCharacterOfPosition(n.getStart(ast)).line+1,endLine:ast.getLineAndCharacterOfPosition(n.end).line+1});}
-  function add(spec:string,kind:GraphEdge['kind'],typeOnly=false){
+  function add(specifier:ts.StringLiteralLike,kind:GraphEdge['kind'],typeOnly=false){
+   const spec=specifier.text;
    const resolved=ts.resolveModuleName(spec,full,options,host).resolvedModule?.resolvedFileName;
    if(!resolved||!files.has(path.resolve(resolved))){if(spec.startsWith('.')||spec.startsWith('/')||options.paths&&Object.keys(options.paths).some(k=>k.includes('*')?spec.startsWith(k.split('*')[0]):k===spec)){const key=JSON.stringify([id(full),spec]);if(!missing.has(key)){missing.add(key);unresolved.push({from:id(full),specifier:spec});}}return;}
    const edge={from:id(full),to:id(path.resolve(resolved)),kind,typeOnly};const key=JSON.stringify(edge);
-   if(!seen.has(key)){if(edges.length>=10000)throw Error('Edge limit exceeded');seen.add(key);edges.push(edge);}
+   if(!seen.has(key)){if(edges.length>=10000)throw Error('Edge limit exceeded');seen.add(key);
+    if(includeImportLocations){
+     const {line,character}=ast.getLineAndCharacterOfPosition(specifier.getStart(ast));
+     edges.push({...edge,importLocation:{line:line+1,column:character+1}});
+    }else edges.push(edge);}
   }
   function visit(n:ts.Node){
    if((ts.isFunctionDeclaration(n)||ts.isClassDeclaration(n)||ts.isInterfaceDeclaration(n)||ts.isTypeAliasDeclaration(n)||ts.isEnumDeclaration(n))&&n.name)locate(n.name.text,n);
    if(ts.isVariableDeclaration(n)&&ts.isIdentifier(n.name)&&n.initializer&&(ts.isArrowFunction(n.initializer)||ts.isFunctionExpression(n.initializer)))locate(n.name.text,n);
-   if(ts.isImportDeclaration(n)&&ts.isStringLiteralLike(n.moduleSpecifier)){const clause=n.importClause;const named=clause?.namedBindings;add(n.moduleSpecifier.text,'import',!!clause&&(clause.isTypeOnly||(!clause.name&&!!named&&ts.isNamedImports(named)&&named.elements.length>0&&named.elements.every(x=>x.isTypeOnly))));}
-   if(ts.isExportDeclaration(n)&&n.moduleSpecifier&&ts.isStringLiteralLike(n.moduleSpecifier))add(n.moduleSpecifier.text,'export',n.isTypeOnly||!!(n.exportClause&&ts.isNamedExports(n.exportClause)&&n.exportClause.elements.length>0&&n.exportClause.elements.every(x=>x.isTypeOnly)));
-   if(ts.isImportEqualsDeclaration(n)&&ts.isExternalModuleReference(n.moduleReference)&&n.moduleReference.expression&&ts.isStringLiteralLike(n.moduleReference.expression))add(n.moduleReference.expression.text,'require',n.isTypeOnly);
+   if(ts.isImportDeclaration(n)&&ts.isStringLiteralLike(n.moduleSpecifier)){const clause=n.importClause;const named=clause?.namedBindings;add(n.moduleSpecifier,'import',!!clause&&(clause.isTypeOnly||(!clause.name&&!!named&&ts.isNamedImports(named)&&named.elements.length>0&&named.elements.every(x=>x.isTypeOnly))));}
+   if(ts.isExportDeclaration(n)&&n.moduleSpecifier&&ts.isStringLiteralLike(n.moduleSpecifier))add(n.moduleSpecifier,'export',n.isTypeOnly||!!(n.exportClause&&ts.isNamedExports(n.exportClause)&&n.exportClause.elements.length>0&&n.exportClause.elements.every(x=>x.isTypeOnly)));
+   if(ts.isImportEqualsDeclaration(n)&&ts.isExternalModuleReference(n.moduleReference)&&n.moduleReference.expression&&ts.isStringLiteralLike(n.moduleReference.expression))add(n.moduleReference.expression,'require',n.isTypeOnly);
    if(ts.isImportTypeNode(n)&&ts.isLiteralTypeNode(n.argument)&&ts.isStringLiteralLike(n.argument.literal)){
-    add(n.argument.literal.text,'import',true);
+    add(n.argument.literal,'import',true);
    }
    if(ts.isCallExpression(n)){
     const [specifier]=n.arguments;
     if(specifier&&ts.isStringLiteralLike(specifier)){
-     if(n.expression.kind===ts.SyntaxKind.ImportKeyword&&n.arguments.length<=2)add(specifier.text,'dynamic');
-     else if(n.arguments.length===1&&ts.isIdentifier(n.expression)&&n.expression.text==='require')add(specifier.text,'require');
+     if(n.expression.kind===ts.SyntaxKind.ImportKeyword&&n.arguments.length<=2)add(specifier,'dynamic');
+     else if(n.arguments.length===1&&ts.isIdentifier(n.expression)&&n.expression.text==='require')add(specifier,'require');
     }
    }
    ts.forEachChild(n,visit);

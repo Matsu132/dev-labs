@@ -1,4 +1,4 @@
-import type {CodeGraph,GraphNode,GraphEdge} from './index.js';
+import type {CodeGraph,GraphNode,GraphEdge,ImportLocation} from './index.js';
 const MAX=40;
 function bounded(value:number,max=MAX){if(!Number.isInteger(value)||value<1||value>max)throw Error('Invalid limit');return value;}
 const ordered=(a:string,b:string)=>a<b?-1:a>b?1:0;
@@ -21,8 +21,24 @@ export class GraphQuery{
  }
  rows.sort((a,b)=>b.score-a.score||ordered(a.file,b.file)||ordered(a.symbol??'',b.symbol??'')||(a.line??0)-(b.line??0));
  return {total:rows.length,offset,nextOffset:offset+limit<rows.length?offset+limit:null,matches:rows.slice(offset,offset+limit)};}
- inspect(file:string,limit=20){bounded(limit);const n=this.nodes.get(file);if(!n)throw Error('Unknown indexed file; use search first');
- const list=(edges:GraphEdge[],key:'from'|'to')=>{const grouped=new Map<string,{file:string;kinds:string[];typeOnly:boolean}>();for(const e of edges){const id=e[key];const v=grouped.get(id)??{file:id,kinds:[],typeOnly:true};if(!v.kinds.includes(e.kind))v.kinds.push(e.kind);v.typeOnly&&=e.typeOnly;grouped.set(id,v);}const all=[...grouped.values()].sort((a,b)=>ordered(a.file,b.file));return {total:all.length,items:all.slice(0,limit)};};
+ inspect(file:string,limit=20,includeImportLocations=false){bounded(limit);const n=this.nodes.get(file);if(!n)throw Error('Unknown indexed file; use search first');
+ type Neighbor={file:string;kinds:string[];typeOnly:boolean;importLocation?:ImportLocation};
+ const list=(edges:GraphEdge[],key:'from'|'to')=>{
+  const grouped=new Map<string,Neighbor>();
+  for(const e of edges){
+   const id=e[key];
+   const v:Neighbor=grouped.get(id)??{file:id,kinds:[],typeOnly:true};
+   if(!v.kinds.includes(e.kind))v.kinds.push(e.kind);
+   v.typeOnly&&=e.typeOnly;
+   const at=e.importLocation,first=v.importLocation;
+   if(includeImportLocations&&at&&(!first||at.line<first.line||(at.line===first.line&&at.column<first.column))){
+    v.importLocation=at;
+   }
+   grouped.set(id,v);
+  }
+  const all=[...grouped.values()].sort((a,b)=>ordered(a.file,b.file));
+  return {total:all.length,items:all.slice(0,limit)};
+ };
  return {file,symbolCount:n.symbols.length,locations:(n.locations??[]).slice(0,limit),symbols:n.symbols.slice(0,limit),dependencies:list(this.outgoing.get(file)??[],'to'),dependents:list(this.incoming.get(file)??[],'from'),cycle:this.graph.cycles.some(c=>c.includes(file)),unresolved:this.graph.unresolved.filter(e=>e.from===file).slice(0,limit)};}
  private traverse(files:string[],direction:'dependencies'|'dependents'|'both',depth:number,includeTypes:boolean){
  bounded(depth,4);
