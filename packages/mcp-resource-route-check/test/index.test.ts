@@ -12,3 +12,21 @@ test('ambiguous',()=>assert.equal(check(['app://host/{id}','app://host/me'],['ap
 test('unsupported expressions',()=>{for(const x of ['{+id}','{id*}','{id}/{id}','..','%2F','{id?}'])assert.equal(check(['app://host/'+x])[0].code,'INVALID_FIXTURE');});
 test('invalid sample',()=>assert.equal(check(['app://host/{id}'],['app://host/{id}'])[0].code,'INVALID_FIXTURE'));
 test('invalid fixture',()=>assert.equal(checkRoutes(null)[0].code,'INVALID_FIXTURE'));
+
+test('coverage can report an unexercised route without changing the default',()=>{
+  const templates=['app://host/users/{id}','app://host/jobs/{id}'];
+  const samples=['app://host/users/42'];
+  assert.deepEqual(checkRoutes({templates,samples}),[]);
+  assert.deepEqual(checkRoutes({templates,samples,requireCoverage:true}),[{code:'UNCOVERED_TEMPLATE',routes:[1]}]);
+  assert.deepEqual(checkRoutes({templates,samples:[...samples,'app://host/jobs/7'],requireCoverage:true}),[]);
+});
+test('an ambiguous sample does not cover either route',()=>{
+  const result=checkRoutes({templates:['app://host/users/{id}','app://host/users/me'],samples:['app://host/users/me'],requireCoverage:true});
+  assert.deepEqual(result.filter(f=>f.code==='UNCOVERED_TEMPLATE'),[
+    {code:'UNCOVERED_TEMPLATE',routes:[0]},
+    {code:'UNCOVERED_TEMPLATE',routes:[1]},
+  ]);
+});
+test('invalid coverage setting is rejected',()=>{
+  assert.deepEqual(checkRoutes({templates:[],samples:[],requireCoverage:'true'}),[{code:'INVALID_FIXTURE'}]);
+});
