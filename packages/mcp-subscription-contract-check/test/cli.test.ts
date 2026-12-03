@@ -57,12 +57,12 @@ test('strict policy preserves invalid input and unsupported grant exit statuses'
   assert.match(unsupported.stdout,/"code": "UNSUPPORTED_GRANT"/);
 });
 
-function checkInterleaved(fixture:unknown,raw=false){
+function checkBoundedTrace(mode:string,fixture:unknown,raw=false){
  const directory=mkdtempSync(join(tmpdir(),'subscription-interleaved-'));
  const fixturePath=join(directory,'fixture.json');
  try{
   writeFileSync(fixturePath,raw?String(fixture):JSON.stringify(fixture));
-  const result=spawnSync(process.execPath,[cli,'--trace-interleaved',fixturePath],{encoding:'utf8',timeout:10000});
+  const result=spawnSync(process.execPath,[cli,mode,fixturePath],{encoding:'utf8',timeout:10000});
   assert.ifError(result.error);
   assert.equal(result.signal,null);
   assert.equal(result.stderr,'');
@@ -71,6 +71,7 @@ function checkInterleaved(fixture:unknown,raw=false){
   rmSync(directory,{recursive:true,force:true});
  }
 }
+const checkInterleaved=(fixture:unknown,raw=false)=>checkBoundedTrace('--trace-interleaved',fixture,raw);
 const ack=(subscriptionId:unknown)=>({kind:'acknowledgment',subscriptionId});
 const event=(subscriptionId:unknown)=>({kind:'event',subscriptionId});
 
@@ -110,4 +111,51 @@ test('requires a bounded list of unique declared IDs and a bounded fixture',()=>
  }
  assert.deepEqual(checkInterleaved(' '.repeat(256*1024+1),true),invalid);
  assert.deepEqual(checkInterleaved('{',true),invalid);
+});
+
+const lifecycle=(rows:unknown[],requestId:unknown=0)=>checkBoundedTrace('--trace-lifecycle',{requestId,rows});
+const completion=(subscriptionId:unknown)=>({kind:'completion',subscriptionId});
+
+test('accepts graceful completion and checks exact correlation',()=>{
+ assert.deepEqual(lifecycle([ack(0),event(0),completion(0)]),{status:0,findings:[]});
+ assert.deepEqual(lifecycle([ack(0),completion('0'),completion(0)]),
+  {status:1,findings:[{code:'WRONG_CORRELATION',row:1}]});
+});
+
+test('distinguishes transport interruption, truncated capture and an unknown ending',()=>{
+ for(const [kind,code] of [
+  ['transport-interrupted','TRANSPORT_INTERRUPTED'],
+  ['capture-ended','CAPTURE_ENDED'],
+ ]){
+  assert.deepEqual(lifecycle([ack(0),{kind}]),{status:1,findings:[{code,row:1}]});
+ }
+ assert.deepEqual(lifecycle([ack(0)]),{status:1,findings:[{code:'MISSING_TERMINAL_MARKER',row:null}]});
+});
+
+test('rejects duplicate, conflicting and late rows after a terminal marker',()=>{
+ assert.deepEqual(lifecycle([ack(0),completion(0),event(0),completion(0),{kind:'transport-interrupted'}]),
+  {status:1,findings:[{code:'ROW_AFTER_TERMINAL_MARKER',row:2},{code:'DUPLICATE_TERMINAL_MARKER',row:3},
+   {code:'DUPLICATE_TERMINAL_MARKER',row:4}]});
+ assert.deepEqual(lifecycle([ack(0),{kind:'capture-ended'},completion(0)]),
+  {status:1,findings:[{code:'CAPTURE_ENDED',row:1},{code:'DUPLICATE_TERMINAL_MARKER',row:2}]});
+});
+
+test('rejects completion before acknowledgment and does not treat malformed terminal data as evidence',()=>{
+ assert.deepEqual(lifecycle([completion(0),ack(0)]),{status:1,findings:[
+  {code:'COMPLETION_BEFORE_ACKNOWLEDGMENT',row:0},{code:'ROW_AFTER_TERMINAL_MARKER',row:1},
+  {code:'MISSING_ACKNOWLEDGMENT',row:null},
+ ]});
+ assert.deepEqual(lifecycle([ack(0),{kind:'transport-interrupted',subscriptionId:'synthetic'}]),
+  {status:2,findings:[{code:'INVALID_FRAME',row:1},{code:'MISSING_TERMINAL_MARKER',row:null}]});
+});
+
+test('bounds lifecycle inputs and emits code and row only',()=>{
+ const invalid={status:2,findings:[{code:'INVALID_TRACE',row:null}]};
+ assert.deepEqual(lifecycle([ack(0)],'x'.repeat(129)),invalid);
+ assert.deepEqual(lifecycle(Array.from({length:2049},()=>event(0))),invalid);
+ assert.deepEqual(checkBoundedTrace('--trace-lifecycle',' '.repeat(256*1024+1),true),invalid);
+});
+
+test('legacy normalized mode does not require a lifecycle marker',()=>{
+ assert.deepEqual(checkBoundedTrace('--trace',{requestId:0,rows:[ack(0),event(0)]}),{status:0,findings:[]});
 });

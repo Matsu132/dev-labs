@@ -1,0 +1,8 @@
+{
+  "requestId": 0,
+  "rows": [
+    {"kind": "acknowledgment", "subscriptionId": 0},
+    {"kind": "event", "subscriptionId": 0},
+    {"kind": "completion", "subscriptionId": 0}
+  ]
+}

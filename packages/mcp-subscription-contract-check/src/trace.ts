@@ -8,6 +8,12 @@ type TraceCode=
  | 'WRONG_CORRELATION'
  | 'UNKNOWN_SUBSCRIPTION_ID'
  | 'EVENT_BEFORE_ACKNOWLEDGMENT'
+ | 'COMPLETION_BEFORE_ACKNOWLEDGMENT'
+ | 'TRANSPORT_INTERRUPTED'
+ | 'CAPTURE_ENDED'
+ | 'MISSING_TERMINAL_MARKER'
+ | 'DUPLICATE_TERMINAL_MARKER'
+ | 'ROW_AFTER_TERMINAL_MARKER'
  | 'INVALID_EVENT_FILTERS'
  | 'INVALID_EVENT'
  | 'UNSUPPORTED_EVENT_TYPE'
@@ -93,19 +99,19 @@ export function checkSubscriptionTrace(input:unknown, checkEvents=false):TraceFi
 }
 
 const maxInterleavedIds=32;
-const maxInterleavedRows=2048;
-const interleavedId=(value:unknown):value is string|number=>
+const maxBoundedTraceRows=2048;
+const boundedTraceId=(value:unknown):value is string|number=>
  requestId(value)&&(typeof value!=='string'||value.length<=128);
 
 /** Check ordering per declared ID in a bounded, normalized offline trace. */
 export function checkInterleavedSubscriptionTrace(input:unknown):TraceFinding[] {
  if(!record(input)||!Array.isArray(input.requestIds)||input.requestIds.length<1||
     input.requestIds.length>maxInterleavedIds||!Array.isArray(input.rows)||
-    input.rows.length>maxInterleavedRows)return [{code:'INVALID_TRACE',row:null}];
+    input.rows.length>maxBoundedTraceRows)return [{code:'INVALID_TRACE',row:null}];
 
  const subscriptions=new Map<string|number,boolean>();
  for(const id of input.requestIds as unknown[]){
-  if(!interleavedId(id)||subscriptions.has(id))return [{code:'INVALID_TRACE',row:null}];
+  if(!boundedTraceId(id)||subscriptions.has(id))return [{code:'INVALID_TRACE',row:null}];
   subscriptions.set(id,false);
  }
 
@@ -120,7 +126,7 @@ export function checkInterleavedSubscriptionTrace(input:unknown):TraceFinding[] 
    findings.push({code:'MISSING_CORRELATION',row});
    continue;
   }
-  if(!interleavedId(frame.subscriptionId)){
+  if(!boundedTraceId(frame.subscriptionId)){
    findings.push({code:'INVALID_FRAME',row});
    continue;
   }
@@ -135,6 +141,67 @@ export function checkInterleavedSubscriptionTrace(input:unknown):TraceFinding[] 
   }else if(!acknowledged)findings.push({code:'EVENT_BEFORE_ACKNOWLEDGMENT',row});
  }
  if([...subscriptions.values()].includes(false))findings.push({code:'MISSING_ACKNOWLEDGMENT',row:null});
+ return findings;
+}
+
+/** Check normalized termination evidence for a single isolated saved subscription. */
+export function checkSubscriptionLifecycle(input:unknown):TraceFinding[] {
+ if(!record(input)||!boundedTraceId(input.requestId)||!Array.isArray(input.rows)||
+    input.rows.length>maxBoundedTraceRows)return [{code:'INVALID_TRACE',row:null}];
+
+ const rows:unknown[]=input.rows;
+ const expected=input.requestId;
+ const findings:TraceFinding[]=[];
+ let acknowledged=false;
+ let terminal=false;
+ for(const [row,frame] of rows.entries()){
+  if(!record(frame)){
+   findings.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  const kind=frame.kind;
+  const isTransportEnd=kind==='transport-interrupted'||kind==='capture-ended';
+  const isTerminal=kind==='completion'||isTransportEnd;
+  if(kind!=='acknowledgment'&&kind!=='event'&&!isTerminal){
+   findings.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  if(terminal){
+   findings.push({code:isTerminal?'DUPLICATE_TERMINAL_MARKER':'ROW_AFTER_TERMINAL_MARKER',row});
+   continue;
+  }
+  if(isTransportEnd){
+   if(Object.hasOwn(frame,'subscriptionId')){
+    findings.push({code:'INVALID_FRAME',row});
+    continue;
+   }
+   findings.push({code:kind==='transport-interrupted'?'TRANSPORT_INTERRUPTED':'CAPTURE_ENDED',row});
+   terminal=true;
+   continue;
+  }
+  if(!Object.hasOwn(frame,'subscriptionId')){
+   findings.push({code:'MISSING_CORRELATION',row});
+   continue;
+  }
+  if(!boundedTraceId(frame.subscriptionId)){
+   findings.push({code:'INVALID_FRAME',row});
+   continue;
+  }
+  if(frame.subscriptionId!==expected){
+   findings.push({code:'WRONG_CORRELATION',row});
+   continue;
+  }
+  if(kind==='completion'){
+   if(!acknowledged)findings.push({code:'COMPLETION_BEFORE_ACKNOWLEDGMENT',row});
+   terminal=true;
+  }else if(kind==='acknowledgment'){
+   if(acknowledged)findings.push({code:'DUPLICATE_ACKNOWLEDGMENT',row});
+   else if(row!==0)findings.push({code:'LATE_ACKNOWLEDGMENT',row});
+   acknowledged=true;
+  }else if(!acknowledged)findings.push({code:'EVENT_BEFORE_ACKNOWLEDGMENT',row});
+ }
+ if(!acknowledged)findings.push({code:'MISSING_ACKNOWLEDGMENT',row:null});
+ if(!terminal)findings.push({code:'MISSING_TERMINAL_MARKER',row:null});
  return findings;
 }
 
