@@ -2,6 +2,8 @@
 
 A collection of independent TypeScript MCP and developer-tool OSS projects.
 
+[Browse the dev-labs catalog ↗](https://matsu132.github.io/dev-labs/). Choose a tool for a saved MCP catalog, a recorded tool result, or before/after state fixtures.
+
 ## Packages
 
 - [mcp-annotation-behavior-check](packages/mcp-annotation-behavior-check/README.md) — offline behavioral annotation checker.
@@ -10,8 +12,15 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 - [mcp-catalog-lint](packages/mcp-catalog-lint/README.md) — offline MCP catalog snapshot linter.
 - [codegraph-viewer](packages/codegraph-viewer/README.md) — offline interactive TypeScript/JavaScript file dependency graph.
+- [mcp-origin-policy-check](packages/mcp-origin-policy-check/README.md) — offline checks for proposed Host/Origin policies using synthetic fixtures.
+- [mcp-pagination-guard](packages/mcp-pagination-guard/README.md) — bounded MCP catalog pagination with duplicate and cursor-cycle checks.
+- [mcp-tool-pin](packages/mcp-tool-pin/README.md) — detect changes to previously approved MCP tool declarations.
 
-Packages have their own scripts and tests and share a root npm workspace lockfile. No npm publication is performed automatically.
+Packages have their own setup and test instructions. Follow the package README to see whether it uses the root workspace or is set up independently. No npm publication is performed automatically.
+
+## Agent skills
+
+- [Network security review](skills/network-security-review/SKILL.md) — a review checklist for unexpected external communication and information disclosure in MCP servers, skills and plugins.
 
 ## Use from Codex
 
