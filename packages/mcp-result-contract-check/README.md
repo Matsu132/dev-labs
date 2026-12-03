@@ -29,6 +29,14 @@ npm run check -- --fail-on-warning examples/schema.json examples/result.json
 
 The JSON report and finding severities do not change. Only the exit status changes for warning-only results.
 
+Use `--expect-outcome success` for a positive smoke test, or `--expect-outcome tool-error` for a fixture that should fail inside the tool:
+
+```sh
+npm run check -- --expect-outcome success --fail-on-warning examples/schema.json examples/result.json
+```
+
+A result with omitted or false `isError` is a success; `isError: true` is a tool error and still skips success-schema validation. An outcome mismatch reports `UNEXPECTED_OUTCOME` and exits 1, without including the payload. Without this option, both outcomes remain acceptable if their applicable checks pass.
+
 If the tool has no output schema, use a literal `-` in place of the schema path:
 
 ```sh
