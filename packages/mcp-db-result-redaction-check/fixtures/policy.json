@@ -1,0 +1,18 @@
+{
+  "sensitivePatterns": [
+    "*password*",
+    "*_token",
+    "*_personal_id"
+  ],
+  "rules": [
+    {
+      "pattern": "*password*",
+      "treatment": "absent"
+    },
+    {
+      "pattern": "session_token",
+      "treatment": "masked",
+      "marker": "MASKED-SYNTHETIC"
+    }
+  ]
+}

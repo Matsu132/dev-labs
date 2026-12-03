@@ -1,0 +1,16 @@
+{
+  "columns": [
+    "sample_id",
+    "SESSION_TOKEN"
+  ],
+  "rows": [
+    [
+      1,
+      "MASKED-SYNTHETIC"
+    ],
+    [
+      2,
+      "MASKED-SYNTHETIC"
+    ]
+  ]
+}

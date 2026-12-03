@@ -1,0 +1,30 @@
+{
+  "columns": [
+    "mock_password",
+    "session_token",
+    "sample_personal_id",
+    "sample_id"
+  ],
+  "rows": [
+    [
+      "sample-cell-a",
+      "MASKED-SYNTHETIC",
+      "sample-cell-b",
+      1
+    ],
+    [
+      null,
+      "sample-cell-c",
+      "sample-cell-d",
+      2
+    ],
+    [
+      null,
+      {
+        "sample": "nested"
+      },
+      null,
+      3
+    ]
+  ]
+}
