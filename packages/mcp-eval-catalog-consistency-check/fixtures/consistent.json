@@ -1,0 +1,26 @@
+{
+  "tasks": [
+    {
+      "id": "alpha",
+      "server": "sample",
+      "promptPresent": true,
+      "checkerKind": "tool-use",
+      "allowedTools": [
+        "fixture_lookup"
+      ]
+    },
+    {
+      "id": "beta",
+      "server": "sample",
+      "promptPresent": true,
+      "checkerKind": "exact-text",
+      "allowedTools": []
+    },
+    {
+      "id": "gamma",
+      "server": "sample",
+      "promptPresent": true,
+      "checkerKind": "tool-use"
+    }
+  ]
+}

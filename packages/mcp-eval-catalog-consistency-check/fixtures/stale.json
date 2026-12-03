@@ -1,0 +1,38 @@
+{
+  "tasks": [
+    {
+      "id": "alpha",
+      "server": "sample",
+      "promptPresent": true,
+      "checkerKind": "tool-use",
+      "allowedTools": [
+        "stale_tool"
+      ]
+    },
+    {
+      "id": "alpha",
+      "server": "sample",
+      "promptPresent": true,
+      "allowedTools": []
+    },
+    {
+      "id": "beta",
+      "server": "unbound",
+      "promptPresent": true,
+      "checkerKind": "structured-result"
+    },
+    {
+      "id": "gamma",
+      "server": "sample",
+      "promptPresent": false,
+      "checkerKind": "unknown-kind"
+    },
+    {
+      "id": "delta",
+      "server": "sample",
+      "promptPresent": true,
+      "checkerKind": "tool-use",
+      "allowedTools": []
+    }
+  ]
+}
