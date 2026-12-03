@@ -1,0 +1,33 @@
+{
+  "policy": {
+    "hosts": [
+      "service.invalid"
+    ],
+    "origins": [
+      "https://client.invalid"
+    ]
+  },
+  "cases": [
+    {
+      "host": "service.invalid",
+      "expected": "allow"
+    },
+    {
+      "host": "service.invalid",
+      "origin": "https://client.invalid",
+      "expected": "allow"
+    },
+    {
+      "host": "other.invalid",
+      "expected": "deny"
+    },
+    {
+      "host": "service.invalid",
+      "origin": "https://other.invalid",
+      "expected": "deny"
+    },
+    {
+      "expected": "deny"
+    }
+  ]
+}

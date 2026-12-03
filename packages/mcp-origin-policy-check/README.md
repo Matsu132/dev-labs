@@ -14,6 +14,17 @@ node examples/check.mjs
 
 Import evaluate or matrix from dist/index.js. Hosts are exact authorities (including explicit ports), case insensitive; origins are exact canonical HTTP(S) origins, with no trailing slash. Missing Origin is accepted only when Host passes. Empty origin allowlist rejects all present origins. Invalid configuration throws. The matrix uses reserved .invalid domains; do not allowlist those fixtures. No network access, no runtime dependencies, no secret storage. This is a deliberately strict example policy, not a universal SDK compatibility policy; extension origins are unsupported. Authentication, CORS, reverse proxy behavior, duplicate raw headers and DNS are outside scope.
 
+## Check decisions from a local fixture
+
+```sh
+npm run build
+node bin/check-fixture.mjs examples/policy-fixture.json
+```
+
+The input is one JSON file (up to 64 KiB) with a `policy` containing `hosts` and `origins`, and 1–128 `cases`. Each case has optional `host` and `origin` fields and an `expected` value of `"allow"` or `"deny"`. Use synthetic subdomains of `.invalid` only, optionally with ports, and canonical HTTP(S) origins. The allowlist has at most 128 entries in each array. Do not reuse real policy records.
+
+The command returns exit 0 if every decision matches, 1 for a mismatch, and 2 for invalid input. Its JSON report contains only stable codes and zero-based indexes, not the fixture contents or file path. It does not connect to a server or send headers.
+
 ## References
 
 - https://github.com/modelcontextprotocol/conformance/issues/535 — independent Host and Origin cases
