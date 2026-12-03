@@ -1,8 +1,31 @@
 import {readFileSync} from 'node:fs';
-import {checkBehavior} from './index.js';
-try {
-  if(process.argv.length!==3) throw new Error('Expected fixture path');
-  const findings=checkBehavior(JSON.parse(readFileSync(process.argv[2],'utf8')));
-  console.log(JSON.stringify({findings},null,2));
-  process.exitCode=findings.some(f=>f.code==='INVALID_FIXTURE')?2:findings.some(f=>f.severity==='error')?1:0;
-} catch {console.error('Usage: check <fixture.json> (valid JSON required)');process.exitCode=2;}
+import {checkBehavior,type Finding} from './index.js';
+
+const readFixture=(path:string)=>checkBehavior(JSON.parse(readFileSync(path,'utf8')));
+const status=(findings:Finding[])=>findings.some(f=>f.code==='INVALID_FIXTURE')?2:findings.some(f=>f.severity==='error')?1:0;
+const args=process.argv.slice(2);
+if(args[0]==='--batch'){
+  const paths=args.slice(1);
+  if(paths.length<2){
+    console.error('Usage: check --batch <fixture.json> <fixture.json> [...]');
+    process.exitCode=2;
+  }else{
+    let batchStatus=0;
+    const results=paths.map((path,index)=>{
+      let findings:Finding[];
+      try{findings=readFixture(path);}
+      catch{findings=[{severity:'error',code:'INVALID_FIXTURE'}];}
+      batchStatus=Math.max(batchStatus,status(findings));
+      return {index,findings};
+    });
+    console.log(JSON.stringify({results},null,2));
+    process.exitCode=batchStatus;
+  }
+}else{
+  try {
+    if(args.length!==1) throw new Error('Expected fixture path');
+    const findings=readFixture(args[0]);
+    console.log(JSON.stringify({findings},null,2));
+    process.exitCode=status(findings);
+  } catch {console.error('Usage: check <fixture.json> (valid JSON required)');process.exitCode=2;}
+}
