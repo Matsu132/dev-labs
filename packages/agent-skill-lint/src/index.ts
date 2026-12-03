@@ -106,26 +106,41 @@ function parseFrontmatter(lines: readonly string[]): Frontmatter | undefined {
 
 function proseOnly(body: string): string {
   const listIndents: number[] = [];
-  let fence: {marker:string; length:number; container:number} | undefined;
+  let fence: {marker:string; length:number; container:number; quoteDepth:number} | undefined;
   const fenceMarker = /^ {0,3}([~]{3,}|[\x60]{3,})(.*)$/;
   let paragraph = false;
+  let priorQuoteDepth = 0;
   const prose = body.split('\n').map(original => {
-    if (original.trim() === '') { paragraph = false; return ''; }
+    if (original.trim() === '') {
+      if (fence?.quoteDepth) fence = undefined;
+      paragraph = false;
+      return '';
+    }
     // CommonMark counts leading tabs as movement to the next four-column stop.
-    const line = original.replace(/^[ \t]+/, indent => {
+    let line = original.replace(/^[ \t]+/, indent => {
       let columns = 0;
       for (const ch of indent) columns += ch === '\t' ? 4 - columns % 4 : 1;
       return ' '.repeat(columns);
     });
+    let quoteDepth = 0;
+    const quoteMarker = /^ {0,3}>[ \t]?/;
+    for (let quote = quoteMarker.exec(line); quote && (!fence || quoteDepth < fence.quoteDepth); quote = quoteMarker.exec(line)) {
+      quoteDepth++;
+      line = line.slice(quote[0].length);
+    }
+    const quoteBoundary = priorQuoteDepth !== quoteDepth;
+    priorQuoteDepth = quoteDepth;
+    if (quoteBoundary) { paragraph = false; listIndents.length = 0; }
+    if (line.trim() === '') { paragraph = false; return ''; }
     const indentation = /^ */.exec(line)![0].length;
     if (fence) {
-      if (indentation >= fence.container) {
+      if (quoteDepth === fence.quoteDepth && indentation >= fence.container) {
         const marker = fenceMarker.exec(line.slice(fence.container));
         if (marker && marker[1]?.[0] === fence.marker && marker[1].length >= fence.length &&
             marker[2]?.trim() === '') fence = undefined;
         return '';
       }
-      // An outdent ends a nested list container and its unclosed fence.
+      // Leaving a quote or list ends its unclosed fence.
       fence = undefined;
     }
     const priorContainer = listIndents[listIndents.length-1] ?? 0;
@@ -141,10 +156,10 @@ function proseOnly(body: string): string {
     const marker = fenceMarker.exec(content);
     if (marker && (marker[1]![0] === '~' || !marker[2]!.includes('\x60'))) {
       paragraph = false;
-      fence = { marker: marker[1]![0]!, length: marker[1]!.length, container };
+      fence = { marker: marker[1]![0]!, length: marker[1]!.length, container, quoteDepth };
       return '';
     }
-    const boundary = item !== null || priorContainer !== container;
+    const boundary = quoteBoundary || item !== null || priorContainer !== container;
     if (boundary) paragraph = false;
     // Indented code cannot interrupt an open paragraph. A heading or thematic
     // break is a separate block and cannot start a prose continuation.
@@ -153,38 +168,26 @@ function proseOnly(body: string): string {
     paragraph = !standalone;
     return boundary || standalone ? '\n'+line+(standalone ? '\n' : '') : line;
   }).join('\n');
-  return prose.split(/\n{2,}/).map(stripCodeSpans).join('\n\n');
-}
-
-function stripCodeSpans(prose: string): string {
-  // A code span closes only at the next backtick run of exactly the same size.
-  const runs = [...prose.matchAll(/[\x60]+/g)];
-  const next = new Map<number, number>();
-  const closing = new Map<number, number>();
-  for (let i = runs.length - 1; i >= 0; i--) {
-    const length = runs[i]![0].length;
-    const end = next.get(length);
-    if (end !== undefined) closing.set(i, end);
-    next.set(length, i);
-  }
-  const visible: string[] = [];
-  let start = 0;
-  for (let i = 0; i < runs.length; i++) {
-    const end = closing.get(i);
-    if (end === undefined) continue;
-    const index = runs[i]!.index!;
-    let slashes = 0;
-    while (prose[index-slashes-1] === '\\') slashes++;
-    if (slashes % 2) continue;
-    visible.push(prose.slice(start,index), ' ');
-    start = runs[end]!.index! + runs[end]![0].length;
-    i = end;
-  }
-  visible.push(prose.slice(start));
-  return visible.join('');
+  return prose;
 }
 
 function inlineTargets(body: string): string[] {
+  // In a single block, index the next equal-length backtick run for O(1)
+  // matching. Consume a span only when its opener is encountered in prose,
+  // not when the scanner has already parsed a link destination.
+  const runs = [...body.matchAll(/[\x60]+/g)];
+  const next = new Map<number, number>();
+  const runSize = new Map<number, number>();
+  const spanEnd = new Map<number, number>();
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const run = runs[i]!;
+    const size = run[0].length;
+    const index = run.index!;
+    const end = next.get(size);
+    if (end !== undefined) spanEnd.set(index, end + size);
+    runSize.set(index, size);
+    next.set(size, index);
+  }
   const targets: string[] = [];
   // Support inline direct links, including angle destinations and quoted or
   // parenthesized optional titles. Reference-style links are not resolved.
@@ -196,6 +199,16 @@ function inlineTargets(body: string): string[] {
     const char = body[i];
     if (char === '\n' || char === '\r') { depth = 0; continue; }
     if (char === '\\' && i + 1 < body.length && !/[\r\n]/.test(body[i+1]!)) { i++; continue; }
+    if (char === '\x60') {
+      const end = spanEnd.get(i);
+      if (end !== undefined) {
+        if (body.slice(i, end).includes('\n')) depth = 0;
+        i = end - 1;
+      } else {
+        i += (runSize.get(i) ?? 1) - 1;
+      }
+      continue;
+    }
     if (char === '[') { depth++; continue; }
     if (char !== ']' || depth === 0) continue;
     depth--;
@@ -256,7 +269,7 @@ function normalizeMarkdownDestination(target: string): string {
 function linkFindings(body: string, files: ReadonlySet<string>): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
-  for (const raw of inlineTargets(proseOnly(body))) {
+  for (const raw of proseOnly(body).split(/\n{2,}/).flatMap(inlineTargets)) {
     if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(raw)) continue;
     const pathPart = raw.split(/[?#]/,1)[0]!;
     if (pathPart === '') continue;

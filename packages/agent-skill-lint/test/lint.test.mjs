@@ -298,3 +298,45 @@ test('resolves Markdown character references once before splitting URL component
     'reference.md','reference guide.md','sample©.md','sample≂̸.md','reference&copy;.md','reference&ZZUnknown;.md',
   ]}),[]);
 });
+
+
+test('validates literal backticks in destinations, but not links inside code spans',()=>{
+  const tick=String.fromCharCode(96);
+  const markdown=valid+[
+    '[present](reference'+tick+'section'+tick+'.md)',
+    '[missing](missing'+tick+'section'+tick+'.md)',
+    '[angle](<missing'+tick+'space'+tick+' guide.md>)',
+    '[label '+tick+'with [inline code]'+tick+'](actual.md)',
+    tick+'[example](example-only.md)'+tick,
+  ].join('\n');
+  assert.deepEqual(lint(markdown,{files:['reference.md','reference'+tick+'section'+tick+'.md']}),[
+    {code:'BROKEN_RELATIVE_LINK',path:'missing'+tick+'section'+tick+'.md'},
+    {code:'BROKEN_RELATIVE_LINK',path:'missing'+tick+'space'+tick+' guide.md'},
+    {code:'BROKEN_RELATIVE_LINK',path:'actual.md'},
+  ]);
+});
+
+test('ignores quote-fenced examples but still checks ordinary quoted and following prose',()=>{
+  const ticks=String.fromCharCode(96).repeat(3);
+  const markdown=valid+[
+    '> ~~~markdown',
+    '> [example](fenced-example.md)',
+    '> > [literal quote](literal-quote-example.md)',
+    '> ~~~',
+    '> [quoted](quoted-missing.md)',
+    '',
+    '> > '+ticks+'markdown',
+    '> > [example](nested-fenced-example.md)',
+    '> > '+ticks,
+    '> [outer](outer-missing.md)',
+    '',
+    '> ~~~',
+    '> [example](unclosed-example.md)',
+    '[outside](outside-missing.md)',
+  ].join('\n');
+  assert.deepEqual(lint(markdown),[
+    {code:'BROKEN_RELATIVE_LINK',path:'quoted-missing.md'},
+    {code:'BROKEN_RELATIVE_LINK',path:'outer-missing.md'},
+    {code:'BROKEN_RELATIVE_LINK',path:'outside-missing.md'},
+  ]);
+});
