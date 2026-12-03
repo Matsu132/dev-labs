@@ -86,8 +86,7 @@ test('invalid UTF-8, empty captures, and size limits do not leak input', (t) => 
   assert.equal(big.status, 2);
   assert.equal(big.stdout, '');
   assert.equal(big.stderr, 'INVALID_INPUT: expected one bounded local JSONL fixture\n');
-  const many = run(write('{"type":"STEP_STARTED"}\n'.repeat(2001)));
-  assert.deepEqual(JSON.parse(many.stdout).findings.at(-1), { code: 'LINE_LIMIT_EXCEEDED', line: 2001 });
+
 });
 
 test('long opaque run, message, and call IDs remain valid within line and file bounds', (t) => {
@@ -108,4 +107,24 @@ test('long opaque run, message, and call IDs remain valid within line and file b
   const result = run(path);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), { findings: [], notices: [] });
+});
+
+test('line or count limits produce input errors before partial lifecycle inspection', (t) => {
+  const write = make(t);
+  const start = '{"type":"RUN_STARTED","runId":"sample"}';
+  const step = '{"type":"STEP_STARTED"}';
+  const stop = '{"type":"RUN_FINISHED","runId":"sample"}';
+  const capture = (steps) => [start, ...steps, stop].join('\n') + '\n';
+  const long = step.padEnd(16 * 1024, ' ');
+  for (const input of [capture(Array(1998).fill(step)), capture([long])]) {
+    const result = run(write(input));
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { findings: [], notices: [] });
+  }
+  for (const input of [capture(Array(1999).fill(step)), capture([long + ' '])]) {
+    const result = run(write(input));
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'INVALID_INPUT: expected one bounded local JSONL fixture\n');
+  }
 });

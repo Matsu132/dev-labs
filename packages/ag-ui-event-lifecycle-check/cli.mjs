@@ -59,6 +59,15 @@ function validDelta(delta) {
     (!['add', 'replace', 'test'].includes(entry.op) || Object.hasOwn(entry, 'value')));
 }
 
+function boundedLines(input) {
+  const rows = [];
+  for (const line of lines(input)) {
+    if (line.length > MAX_LINE_BYTES || rows.length === MAX_LINES) throw new Error();
+    rows.push(line);
+  }
+  return rows;
+}
+
 function inspect(input) {
   const findings = [];
   const notices = [];
@@ -68,16 +77,8 @@ function inspect(input) {
   let line = 0;
   let afterTerminal = false;
   const add = (code, at = line) => findings.push({ code, line: at });
-  for (const bytes of lines(input)) {
+  for (const bytes of boundedLines(input)) {
     line += 1;
-    if (line > MAX_LINES) {
-      add('LINE_LIMIT_EXCEEDED');
-      break;
-    }
-    if (bytes.length > MAX_LINE_BYTES) {
-      add('MALFORMED_LINE');
-      continue;
-    }
     let event;
     try {
       event = JSON.parse(decoder.decode(bytes));
