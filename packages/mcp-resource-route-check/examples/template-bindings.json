@@ -1,0 +1,16 @@
+{
+  "templates": [
+    "app://example.invalid/teams/{team}/notes/{note}"
+  ],
+  "samples": [
+    {
+      "uri": "app://example.invalid/teams/design/notes/example",
+      "expectedRoute": 0,
+      "bindings": {
+        "note": "example",
+        "team": "design"
+      }
+    }
+  ],
+  "requireCoverage": true
+}
