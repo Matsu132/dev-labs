@@ -25,6 +25,12 @@ npm run check -- --require-repeat-evidence --batch fixtures/write.json fixtures/
 
 Checking an observed repeat is not proof of idempotency or safety. The checker never invokes the tool.
 
+### Check multiple recorded repeats
+
+In a fixture, provide the original `after` snapshot and either the legacy `afterRepeat` record or an ordered `afterRepeats` array with 1–32 records. Do not supply both fields. An empty, oversized, or malformed array is invalid input (exit 2).
+
+Each snapshot represents the state after another observed call with identical arguments. Read-only and idempotent checks inspect every submitted repeat. A non-destructive write must preserve resources at each consecutive transition, including resources first added by an earlier repeat. Findings keep their existing codes and each violation class is reported at most once. The checker does not issue calls or prove future behavior.
+
 ### Require a read-only declaration in CI
 
 Use `--require-readonly-declaration` to exit 1 when the fixture omits `readOnlyHint` (`READ_ONLY_UNSPECIFIED`). Both Boolean values count as declarations. This changes only exit status; it does not change the findings, verify a hint's truth, or authorize a call. It works with the repeat-evidence option in either order, before the fixture path or `--batch`. Invalid input still exits 2.

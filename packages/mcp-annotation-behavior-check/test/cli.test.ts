@@ -145,3 +145,41 @@ test('explicit read-only declaration policy accepts either Boolean and preserves
   ]});
   assert.equal(run(flag,flag,write).status,2);
 });
+
+test('later repeat snapshots expose mutations once and preserve older fixtures',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'annotation-sequence-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'fixture.json');
+  const prior={resource:1};
+  function check(fixture:unknown){
+    writeFileSync(file,JSON.stringify(fixture));
+    return run('--require-repeat-evidence',file);
+  }
+  const base={annotations:{readOnlyHint:true},before:prior,after:prior};
+  const readOnly=check({...base,afterRepeats:[prior,{resource:'sensitive-second-repeat'},{resource:3}]});
+  assert.equal(readOnly.status,1,readOnly.stderr);
+  assert.deepEqual(JSON.parse(readOnly.stdout),{findings:[changed]});
+  assert.doesNotMatch(readOnly.stdout+readOnly.stderr,/sensitive|resource/);
+  const writable={...base,annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true}};
+  const later=check({...writable,afterRepeats:[prior,{},{}]});
+  assert.equal(later.status,1,later.stderr);
+  assert.deepEqual(JSON.parse(later.stdout),{findings:[
+    {severity:'error',code:'NON_ADDITIVE_CHANGE'},
+    {severity:'error',code:'NON_IDEMPOTENT_CHANGE'},
+  ]});
+  const additive={...base,annotations:{readOnlyHint:false,destructiveHint:false}};
+  assert.deepEqual(JSON.parse(check({...additive,afterRepeats:[{...prior,firstRepeat:1},prior]}).stdout),{
+    findings:[{severity:'error',code:'NON_ADDITIVE_CHANGE'}],
+  });
+  assert.equal(check({...writable,afterRepeats:[prior,prior]}).status,0);
+  assert.equal(check({...writable,afterRepeat:prior}).status,0);
+  assert.equal(check({...writable,afterRepeats:Array<unknown>(32).fill(prior)}).status,0);
+  for(const afterRepeats of [null,[],[prior,[]],Array<unknown>(33).fill(prior)]){
+    const result=check({...writable,afterRepeats});
+    assert.equal(result.status,2);
+    assert.deepEqual(JSON.parse(result.stdout),{findings:[invalid]});
+  }
+  const ambiguous=check({...writable,afterRepeat:prior,afterRepeats:[prior]});
+  assert.equal(ambiguous.status,2);
+  assert.deepEqual(JSON.parse(ambiguous.stdout),{findings:[invalid]});
+});
