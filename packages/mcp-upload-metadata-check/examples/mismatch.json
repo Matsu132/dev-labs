@@ -1,0 +1,14 @@
+{
+  "policy": {
+    "allowedMimeTypes": ["application/pdf"],
+    "maxFileBytes": 4,
+    "maxTotalBytes": 6
+  },
+  "uploads": [
+    {"name": "example.pdf", "mimeType": "application/pdf", "sizeBytes": 4},
+    {"name": "example.pdf", "mimeType": "application/pdf", "sizeBytes": 5},
+    {"name": "picture.png", "mimeType": "application/pdf", "sizeBytes": 1},
+    {"name": "notes.txt", "mimeType": "text/plain"},
+    {"name": "another.pdf", "mimeType": "application/pdf", "sizeBytes": 1.5}
+  ]
+}
