@@ -58,3 +58,17 @@ test('bounds, invalid UTF-8 and invalid invocation do not print input or paths',
   withInput(Buffer.from([0xff]),path=>expect([path],2,[{code:'INVALID_TRANSCRIPT',line:null}]));
   expect([],2,[{code:'INVALID_TRANSCRIPT',line:null}]);
 });
+
+test('duplicate JSONL keys, including escaped aliases and nested keys, fail with only a line',()=>{
+  const bad=[
+    '{"label":"FIRST-DEMO","label":"SECOND-DEMO"}',
+    '{"outer":{"label":"FIRST-DEMO","\\u006cabel":"SECOND-DEMO"}}',
+    '{"left":[{"item":"FIRST-DEMO","item":"SECOND-DEMO"}]}',
+  ];
+  for(const row of bad){
+    withInput('{"label":"valid harmless row"}\n'+row+'\n',path=>
+      expect(['--jsonl',path],2,[{code:'INVALID_TRANSCRIPT',line:2}]));
+  }
+  withInput('{"left":[{"item":"one"},{"item":"two"}],"right":{"item":"three"}}',path=>
+    expect(['--jsonl',path],0,[]));
+});

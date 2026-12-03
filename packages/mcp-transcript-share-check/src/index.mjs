@@ -21,9 +21,63 @@ function inspectText(text,found){
   if(userinfoUrl.test(text))found.add('URL_USERINFO');
 }
 
+// Native parsing establishes syntax but does not preserve duplicate keys.
+// Check the original JSON spelling before inspecting the parsed values.
+function assertUniqueKeys(line){
+  let at=0,nodes=0;
+  const space=()=>{while(/[ \t\r\n]/.test(line[at]??''))at++;};
+  function string(decode){
+    const start=at++;
+    while(at<line.length){
+      const ch=line[at++];
+      if(ch==='"')break;
+      if(ch==='\\')at++;
+    }
+    return decode?JSON.parse(line.slice(start,at)):undefined;
+  }
+  function walk(depth){
+    if(++nodes>maxRowNodes||depth>maxDepth)throw new Error();
+    space();
+    if(line[at]==='{'){
+      at++;
+      space();
+      const names=new Set();
+      while(line[at]!=='}'){
+        const name=string(true);
+        if(names.has(name))throw new Error();
+        names.add(name);
+        space();
+        at++; // Colon; syntax was checked by JSON.parse.
+        walk(depth+1);
+        space();
+        if(line[at]!==',')break;
+        at++;
+        space();
+      }
+      at++;
+    }else if(line[at]==='['){
+      at++;
+      space();
+      while(line[at]!==']'){
+        walk(depth+1);
+        space();
+        if(line[at]!==',')break;
+        at++;
+      }
+      at++;
+    }else if(line[at]==='"'){
+      string(false);
+    }else{
+      while(at<line.length&&!/[}\], \t\r\n]/.test(line[at]))at++;
+    }
+  }
+  walk(0);
+}
+
 function inspectRow(line,found){
   const root=JSON.parse(line);
   if(!object(root))throw new Error();
+  assertUniqueKeys(line);
   const pending=[[root,0]];
   let seen=0;
   while(pending.length){
