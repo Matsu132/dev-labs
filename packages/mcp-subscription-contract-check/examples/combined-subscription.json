@@ -1,0 +1,40 @@
+{
+  "capabilities": {
+    "tools": {
+      "listChanged": true
+    },
+    "resources": {
+      "subscribe": true
+    }
+  },
+  "requested": {
+    "toolsListChanged": true,
+    "resourceSubscriptions": [
+      "example://synthetic.invalid/report"
+    ]
+  },
+  "honored": {
+    "toolsListChanged": true,
+    "resourceSubscriptions": [
+      "example://synthetic.invalid/report"
+    ]
+  },
+  "requestId": 0,
+  "rows": [
+    {
+      "kind": "acknowledgment",
+      "subscriptionId": 0
+    },
+    {
+      "kind": "event",
+      "subscriptionId": 0,
+      "eventType": "toolsListChanged"
+    },
+    {
+      "kind": "event",
+      "subscriptionId": 0,
+      "eventType": "resourceUpdated",
+      "uri": "example://synthetic.invalid/report"
+    }
+  ]
+}
