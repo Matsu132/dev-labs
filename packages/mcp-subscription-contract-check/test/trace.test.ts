@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+
+const cli=fileURLToPath(new URL('../src/cli.js',import.meta.url));
+const ack=(subscriptionId:unknown)=>({kind:'acknowledgment',subscriptionId});
+const event=(subscriptionId:unknown)=>({kind:'event',subscriptionId});
+function run(input:unknown){
+ const directory=mkdtempSync(join(tmpdir(),'subscription-trace-'));
+ const path=join(directory,'trace.json');
+ try{
+  writeFileSync(path,JSON.stringify(input));
+  const result=spawnSync(process.execPath,[cli,'--trace',path],{encoding:'utf8',timeout:10000});
+  assert.ifError(result.error);
+  assert.equal(result.signal,null);
+  assert.equal(result.stderr,'');
+  assert.doesNotMatch(result.stdout,/sensitive|subscriptionId|requestId/);
+  return {status:result.status,report:JSON.parse(result.stdout) as unknown};
+ }finally{rmSync(directory,{recursive:true,force:true});}
+}
+
+test('isolated trace accepts matching numeric zero and matching opaque strings',()=>{
+ for(const requestId of [0,'sensitive-id']){
+  const input={requestId,rows:[ack(requestId),{...event(requestId),sensitiveKey:'sensitive://uri'}]};
+  assert.deepEqual(run(input),{status:0,report:{findings:[]}});
+ }
+});
+
+test('missing, late, and repeated acknowledgment are distinct',()=>{
+ assert.deepEqual(run({requestId:0,rows:[event(0)]}),{status:1,report:{findings:[
+  {code:'MISSING_ACKNOWLEDGMENT',row:null},
+ ]}});
+ assert.deepEqual(run({requestId:0,rows:[event(0),ack(0),ack(0)]}),{status:1,report:{findings:[
+  {code:'LATE_ACKNOWLEDGMENT',row:1},{code:'DUPLICATE_ACKNOWLEDGMENT',row:2},
+ ]}});
+});
+
+test('wrong correlation is exact on both frame kinds and missing correlation is flagged',()=>{
+ assert.deepEqual(run({requestId:0,rows:[ack('0'),event('sensitive-value'),{kind:'event'}]}),
+  {status:1,report:{findings:[
+   {code:'WRONG_CORRELATION',row:0},{code:'WRONG_CORRELATION',row:1},{code:'MISSING_CORRELATION',row:2},
+  ]}});
+});
+
+test('malformed frames or trace produce exit 2',()=>{
+ assert.deepEqual(run({requestId:0,rows:[ack(0),null,'sensitive',event(0.5),{kind:'unknown'},event(null)]}),
+  {status:2,report:{findings:[
+   {code:'INVALID_FRAME',row:1},{code:'INVALID_FRAME',row:2},{code:'INVALID_FRAME',row:3},
+   {code:'INVALID_FRAME',row:4},{code:'INVALID_FRAME',row:5},
+  ]}});
+ assert.deepEqual(run({requestId:9007199254740992,rows:[]}),
+  {status:2,report:{findings:[{code:'INVALID_TRACE',row:null}]}});
+});
