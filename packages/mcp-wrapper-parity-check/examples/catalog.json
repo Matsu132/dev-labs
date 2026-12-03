@@ -1,0 +1,25 @@
+{
+  "tools": [
+    {
+      "name": "list_books",
+      "description": "Synthetic catalog entry",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shelf": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shelf"
+        ]
+      }
+    },
+    {
+      "name": "count_pages",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
