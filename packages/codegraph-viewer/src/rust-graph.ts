@@ -163,8 +163,8 @@ export async function buildRustGraph(directory:string):Promise<CodeGraph>{
         missing(id,'relative-unresolved:'+item.value);
       }else if(namespace==='crate'){
         const target=segments.length?modules.get(segments.join('/')):undefined;
-        // The final segment can be a symbol or wildcard of a known module.
-        const owner=segments.length>1?modules.get(segments.slice(0,-1).join('/')):undefined;
+        // The final segment can be a symbol or wildcard of a known module, including the crate root.
+        const owner=segments.length>0?modules.get(segments.slice(0,-1).join('/')):undefined;
         const destination=target??owner;
         if(destination===undefined)missing(id,item.value);
         else if(destination!==id)edge(id,destination);

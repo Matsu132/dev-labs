@@ -142,3 +142,19 @@ test('backslashes do not escape zero-hash raw string delimiters',async t=>{
       ['alpha.rs','external:seen_package','lib.rs']);
   }
 });
+
+test('root-level items and wildcards resolve to the crate root rather than unresolved',async t=>{
+  const root=await crate(t,{
+    'lib.rs':'pub struct Shared;\nmod alpha;\nmod wildcard;\n',
+    'alpha.rs':'use crate::Shared;\nuse crate::unknown::Value;\n',
+    'wildcard.rs':'use crate::*;\n',
+  });
+  const result=run(root);
+  assert.equal(result.status,0,result.stderr);
+  const graph=JSON.parse(result.stdout);
+  assert.deepEqual(graph.edges.map(x=>[x.from,x.to]),[
+    ['alpha.rs','lib.rs'],['lib.rs','alpha.rs'],['lib.rs','wildcard.rs'],['wildcard.rs','lib.rs'],
+  ]);
+  assert.deepEqual(graph.cycles,[['alpha.rs','lib.rs','wildcard.rs']]);
+  assert.deepEqual(graph.unresolved,[{from:'alpha.rs',specifier:'crate::unknown::Value'}]);
+});
