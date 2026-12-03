@@ -95,6 +95,31 @@ and later checking a cycle baseline. Imports from included files into skipped
 directories are not graph edges; local or configured alias imports are recorded
 as unresolved when they cannot resolve to another scanned file.
 
+## Mermaid export
+
+```sh
+npm run graph -- --mermaid ../.. codegraph.mmd
+```
+
+This writes plain Mermaid flowchart text to a new local `.mmd` file. It does
+not render, download, or publish anything. To display the diagram, paste the
+text into a Mermaid code block in a compatible Markdown viewer. Check the
+file paths before sharing them.
+
+Each arrow runs from the importing file to the imported file. Only resolved
+runtime edges are drawn; type-only edges are omitted and parallel runtime
+edges for the same pair of files share one arrow. All scanned files are
+listed, including isolated files. Paths are sorted to assign synthetic IDs,
+and label punctuation outside ASCII letters, digits, spaces, slash, period,
+underscore and hyphen becomes visible `_uXXXX_` code-point tokens. No labels
+become links or directives.
+
+The export caps output at 100 nodes, 200 unique runtime arrows, and 32 KiB.
+An oversized graph fails with exit 1 without writing a partial diagram.
+`--exclude-dir` still applies; Mermaid export is separate from cycle,
+unresolved-import and dependents modes. The default HTML and explicit JSON
+reports are unchanged.
+
 ## Scope and limits
 
 File-level graph: literal imports, re-exports, dynamic imports, require and import-equals; TS/TSX/JS/JSX/MTS/CTS/MJS/CJS. Root tsconfig compilerOptions (including paths) are read without evaluating plugins or following extends. Relative and configured path alias resolution is restricted to scanned files; external packages are omitted. The graph is static, not a runtime call graph. Named declarations and function-valued variables are listed as symbols, not represented as call edges. Cycles are strongly connected components excluding type-only edges; dynamic imports may never execute. CommonJS require detection is syntactic. Monorepo nested configs, project references, nonliteral imports, generated code and symlinks are not followed. Maximum 500 source files, 20 MiB total, 1 MiB/file, 10,000 edges. Unresolved local imports are displayed. Graph reports include source paths and symbol names; do not publish private reports inadvertently.
