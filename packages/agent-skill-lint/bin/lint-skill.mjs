@@ -1,5 +1,5 @@
-import { closeSync, constants, fstatSync, openSync, readSync, readdirSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { closeSync, constants, fstatSync, openSync, readSync, opendirSync } from 'node:fs';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { lintSkill } from '../dist/index.js';
 
 const maxSkillBytes = 256 * 1024;
@@ -26,13 +26,18 @@ function readSkillMarkdown(path) {
 
 function listFiles(root) {
   const files = [];
+  let visited = 0;
   const walk = dir => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (files.length > maxEntries) throw new Error();
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.isFile())
-        files.push(relative(root, full).split(sep).join('/'));
+    const directory = opendirSync(dir);
+    try {
+      for (let entry = directory.readSync(); entry !== null; entry = directory.readSync()) {
+        if (++visited > maxEntries) throw new Error();
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.isFile()) files.push(relative(root, full).split(sep).join('/'));
+      }
+    } finally {
+      directory.closeSync();
     }
   };
   walk(root);
@@ -40,15 +45,16 @@ function listFiles(root) {
 }
 
 try {
-  const [dir] = process.argv.slice(2);
-  if (process.argv.length !== 3 || !dir) throw new Error();
+  const [input] = process.argv.slice(2);
+  if (process.argv.length !== 3 || !input) throw new Error();
+  const dir = resolve(input);
   const files = listFiles(dir);
   if (!files.includes('SKILL.md')) {
     console.log(JSON.stringify({ findings: [{ code: 'SKILL_MD_MISSING' }] }));
     process.exitCode = 1;
   } else {
     const skillMarkdown = readSkillMarkdown(join(dir, 'SKILL.md'));
-    const directoryName = dir.replace(/[/\\]+$/, '').split(/[/\\]/).pop();
+    const directoryName = basename(dir);
     const findings = lintSkill({ directoryName, skillMarkdown, files });
     console.log(JSON.stringify({ findings }));
     process.exitCode = findings.length ? 1 : 0;

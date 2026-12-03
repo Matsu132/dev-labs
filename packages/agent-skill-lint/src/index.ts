@@ -47,48 +47,151 @@ interface Frontmatter {
   invalid: boolean;
 }
 
+const scalarEntry = /^([A-Za-z0-9_-]+):(?:[ \t]+(.*))?$/;
+
+function simpleScalar(raw: string): string | undefined {
+  if (raw.startsWith('"') || raw.startsWith("'")) {
+    const quote = raw[0]!;
+    const end = raw.indexOf(quote, 1);
+    if (end < 0 || !/^(?:[ \t]+#.*)?[ \t]*$/.test(raw.slice(end + 1))) return undefined;
+    const value = raw.slice(1, end);
+    return quote === '"' && value.includes('\\') ? undefined : value;
+  }
+  const value = raw.replace(/(?:^|[ \t]+)#.*$/, '').trim();
+  const nonString = /^(?:null|~|true|false|[+-]?(?:0x[0-9a-f]+|0o[0-7]+|[0-9][0-9_]*(?:[.][0-9_]*)?(?:e[+-]?[0-9]+)?|[.][0-9]+(?:e[+-]?[0-9]+)?|[.](?:inf|nan)))$/i;
+  if (/^[|>{\[\]&*!@%]/.test(value) || value.charCodeAt(0) === 96 ||
+      /^(?:[-?:](?:[ \t]|$))/.test(value) || nonString.test(value) ||
+      /:(?:[ \t]|$)/.test(value)) return undefined;
+  return value;
+}
+
 function parseFrontmatter(lines: readonly string[]): Frontmatter | undefined {
   if (lines[0]?.trim() !== '---') return undefined;
   const fields = new Map<string, string>();
+  const metadataKeys = new Set<string>();
+  let metadataIndent: number | undefined;
+  let inMetadata = false;
   let invalid = false;
-  let end = -1;
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i]!;
-    if (line.trim() === '---') {
-      end = i;
-      break;
-    }
-    if (line.trim() === '') continue;
-    // Indented lines belong to a nested value (for example `metadata:`); the
-    // bounded subset parser records the parent key only.
-    if (/^\s/.test(line)) continue;
-    const match = /^([A-Za-z0-9_-]+):(?:\s+(.*))?$/.exec(line);
+    if (/^---[ \t]*$/.test(line)) return { fields, bodyStart: i + 1, invalid };
+    if (/^\s*(?:#.*)?$/.test(line)) continue;
+    const indent = /^ +/.exec(line)?.[0].length ?? 0;
+    const match = scalarEntry.exec(line.slice(indent));
     if (!match) {
       invalid = true;
+      inMetadata = false;
       continue;
     }
     const key = match[1]!;
-    if (fields.has(key)) invalid = true;
-    let value = (match[2] ?? '').trim();
-    if (
-      value.length >= 2 &&
-      ((value.startsWith('"') && value.endsWith('"')) ||
-        (value.startsWith("'") && value.endsWith("'")))
-    ) {
-      value = value.slice(1, -1);
+    const raw = (match[2] ?? '').trim();
+    const value = simpleScalar(raw);
+    if (value === undefined) invalid = true;
+    if (indent > 0) {
+      if (!inMetadata || (metadataIndent !== undefined && indent !== metadataIndent) ||
+          metadataKeys.has(key) || value === '') invalid = true;
+      metadataKeys.add(key);
+      metadataIndent = indent;
+      continue;
     }
-    fields.set(key, value);
+    if (fields.has(key)) invalid = true;
+    fields.set(key, value ?? '');
+    inMetadata = key === 'metadata' && value === '';
   }
-  if (end === -1) return { fields, bodyStart: lines.length, invalid: true };
-  return { fields, bodyStart: end + 1, invalid };
+  return { fields, bodyStart: lines.length, invalid: true };
+}
+
+function proseOnly(body: string): string {
+  let fence: {marker:string; length:number} | undefined;
+  const prose = body.split('\n').map(line => {
+    const marker = /^ {0,3}([~]{3,}|[\x60]{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (marker && marker[1]?.[0] === fence.marker && marker[1].length >= fence.length &&
+          marker[2]?.trim() === '') fence = undefined;
+      return '';
+    }
+    if (marker) {
+      fence = { marker: marker[1]![0]!, length: marker[1]!.length };
+      return '';
+    }
+    return /^(?: {4}|\t)/.test(line) ? '' : line;
+  }).join('\n');
+  // A code span closes only at the next backtick run of exactly the same size.
+  const runs = [...prose.matchAll(/[\x60]+/g)];
+  const next = new Map<number, number>();
+  const closing = new Map<number, number>();
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const length = runs[i]![0].length;
+    const end = next.get(length);
+    if (end !== undefined) closing.set(i, end);
+    next.set(length, i);
+  }
+  const visible: string[] = [];
+  let start = 0;
+  for (let i = 0; i < runs.length; i++) {
+    const end = closing.get(i);
+    if (end === undefined) continue;
+    const index = runs[i]!.index!;
+    let slashes = 0;
+    while (prose[index-slashes-1] === '\\') slashes++;
+    if (slashes % 2) continue;
+    visible.push(prose.slice(start,index), ' ');
+    start = runs[end]!.index! + runs[end]![0].length;
+    i = end;
+  }
+  visible.push(prose.slice(start));
+  return visible.join('');
+}
+
+function inlineTargets(body: string): string[] {
+  const targets: string[] = [];
+  // Support inline direct links, including angle destinations and quoted or
+  // parenthesized optional titles. Reference-style links are not resolved.
+  const label = /\[(?:[^\[\]\\\n]|\\[^\n])*\]\([ \t]*/g;
+  const title = /[ \t]+(?:"(?:[^"\\\n]|\\[^\n])*"|'(?:[^'\\\n]|\\[^\n])*'|\((?:[^()\\\n]|\\[^\n])*\))[ \t]*\)/y;
+  const plainEnd = /[ \t]*\)/y;
+  const angle = /<([^<>\r\n]*)>/y;
+  for (const match of body.matchAll(label)) {
+    const labelIndex = match.index!;
+    let slashes = 0;
+    while (body[labelIndex-slashes-1] === '\\') slashes++;
+    if (slashes % 2) continue;
+    const start = labelIndex + match[0].length;
+    let end = start;
+    let target: string;
+    if (body[start] === '<') {
+      angle.lastIndex = start;
+      const result = angle.exec(body);
+      if (!result) continue;
+      target = result[1]!;
+      end = angle.lastIndex;
+    } else {
+      let depth = 0;
+      for (; end < body.length; end++) {
+        const char = body[end]!;
+        if (/[ \t\r\n]/.test(char)) break;
+        if (char === '\\' && /[()\[\]\\]/.test(body[end+1] ?? '')) end++;
+        else if (char === '(') depth++;
+        else if (char === ')') {
+          if (depth === 0) break;
+          depth--;
+        }
+      }
+      if (depth !== 0) continue;
+      target = body.slice(start,end);
+    }
+    plainEnd.lastIndex = end;
+    title.lastIndex = end;
+    if (plainEnd.test(body) || title.test(body)) targets.push(target.replace(/\\([()[\]\\])/g,'$1'));
+  }
+  return targets;
 }
 
 function linkFindings(body: string, files: ReadonlySet<string>): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
-  for (const match of body.matchAll(/\]\(([^)\s]+)\)/g)) {
-    const raw = match[1]!;
-    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(raw)) continue;
+  for (const raw of inlineTargets(proseOnly(body))) {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(raw)) continue;
     const target = raw.split('#')[0]!.split('?')[0]!;
     if (target === '') continue;
     const segments: string[] = [];

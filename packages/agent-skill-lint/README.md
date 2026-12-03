@@ -19,7 +19,7 @@ npm run build
 node bin/lint-skill.mjs path/to/my-skill
 ```
 
-The command prints one JSON report and exits 0 when there are no findings, 1 when findings exist (including a missing `SKILL.md`, reported as `SKILL_MD_MISSING`), and 2 for invalid input (missing argument, unreadable or oversized `SKILL.md`, more than 512 directory entries). The report contains only stable finding codes, frontmatter field names, and skill-relative link targets — never file contents or absolute paths.
+The command prints one JSON report and exits 0 when there are no findings, 1 when findings exist (including a missing `SKILL.md`, reported as `SKILL_MD_MISSING`), and 2 for invalid input (missing argument, unreadable or oversized `SKILL.md`, more than 512 entries across the whole directory tree, including subdirectories and skipped non-regular entries). The report contains only stable finding codes, frontmatter field names, and skill-relative link targets — never file contents or absolute paths.
 
 ## Checks
 
@@ -28,9 +28,9 @@ The command prints one JSON report and exits 0 when there are no findings, 1 whe
 - `description` is present and at most 1,024 characters.
 - Top-level frontmatter fields are limited to the specification set: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`.
 - `SKILL.md` is at most 500 lines (the specification's progressive-disclosure guidance).
-- Relative Markdown links in the body resolve to files inside the skill directory; links that escape the directory with `..` are reported separately. External URLs and same-page anchors are not checked.
+- Single-line inline Markdown links in the body (including optional titles and angle-bracket destinations) resolve to files inside the skill directory; links that escape the directory with `..` are reported separately. External URLs, same-page anchors, reference-style links, and links written as code examples are not checked.
 
-Frontmatter parsing intentionally supports only the scalar subset above plus indented nested values (for example under `metadata:`), which are recorded by parent key and not interpreted. Full YAML features (block scalars, flow mappings, anchors) are outside scope; a skill that needs them gets `FRONTMATTER_INVALID` rather than a partial parse.
+Frontmatter parsing intentionally supports only the scalar subset above plus a one-level indented mapping of simple scalar strings under `metadata:`. Metadata values are not otherwise interpreted. Full YAML features (block scalars, flow mappings, anchors) are outside scope; a skill that needs them gets `FRONTMATTER_INVALID` rather than a partial parse.
 
 ## Library
 

@@ -113,3 +113,55 @@ test('CLI rejects a missing argument and a non-directory without paths in the re
   expectCli([], 2, { code: 'INVALID_INPUT' });
   expectCli([join(tmpdir(), 'does-not-exist-skill-lint')], 2, { code: 'INVALID_INPUT' });
 });
+
+test('unsupported YAML values and unsupported nested content are never accepted as scalars',()=>{
+  for(const value of ['|\n  long text','>-\n  folded text','{value: text}','[first, second]','&anchor text','*anchor','!tag text',
+    'true','123','"mismatched', 'description:\n  nested: value']){
+    const text=valid.replace(/description: .*/, 'description: '+value);
+    assert.ok(lint(text).some(f=>f.code==='FRONTMATTER_INVALID'),value);
+  }
+  const metadata=valid.replace('\n---\n','\nmetadata:\n  owner: example\n---\n');
+  assert.deepEqual(lint(metadata),[]);
+  assert.ok(lint(metadata.replace('owner: example','owner: {nested: value}')).some(f=>f.code==='FRONTMATTER_INVALID'));
+});
+
+test('checks titled and angle links but ignores inline, indented and fenced code examples',()=>{
+  const ticks=String.fromCharCode(96);
+  const body=[
+    '[present](reference.md "Reference")',
+    "[missing](missing.md 'Other')",
+    '[escaping](../notes.md (Title))',
+    '[space](<a file.md> "Title")',
+    '[parens](file(v1).md "Title")',
+    ticks.repeat(2)+'[not-a-link](example-code.md)'+ticks.repeat(2),
+    '    [code](indented.md)',
+    ticks.repeat(3)+'md',
+    '[code](fenced.md)',
+    ticks.repeat(3),
+    '~~~~',
+    '[code](tilde.md)',
+    '~~~~',
+    '\\[escaped](fake.md)',
+    '',
+  ].join('\n');
+  assert.deepEqual(lint(valid+body, {files:['SKILL.md','reference.md','a file.md','file(v1).md']}),[
+    {code:'BROKEN_RELATIVE_LINK',path:'missing.md'},
+    {code:'LINK_ESCAPES_DIRECTORY',path:'notes.md'},
+  ]);
+});
+
+test('CLI resolves dot directory aliases and counts all visited entries',()=>{
+  withSkillDir({'SKILL.md':valid,'reference.md':'local reference'},path=>{
+    for(const alias of ['.', 'subdir/..']){
+      if(alias.includes('/'))mkdirSync(join(path,'subdir'));
+      const result=spawnSync(process.execPath,[cli,alias],{cwd:path,encoding:'utf8',timeout:5000});
+      assert.equal(result.status,0,result.stdout+result.stderr);
+      assert.deepEqual(JSON.parse(result.stdout),{findings:[]});
+    }
+    // Two files and one directory already exist. 509 further directories reach 512.
+    for(let i=0;i<509;i++)mkdirSync(join(path,'folder-'+i));
+    expectCli([path],0,{findings:[]});
+    mkdirSync(join(path,'over-limit'));
+    expectCli([path],2,{code:'INVALID_INPUT'});
+  });
+});
