@@ -1,8 +1,12 @@
-import {readFileSync} from 'node:fs';
-import {checkCatalogResult, checkResult, type Outcome} from './index.js';
+import {closeSync,constants,fstatSync,openSync,readFileSync,readSync} from 'node:fs';
+import {checkCatalogResult, checkResult, prepareCatalogCheck, type Finding, type Outcome} from './index.js';
+
+const maxBatchFiles=64;
+const maxBatchInputBytes=1024*1024;
 
 type Source={kind:'schema'; schemaPath:string}|{kind:'catalog'; catalogPath:string; toolName:string};
-function parseArgs(args: string[]): { source: Source; resultPath: string; failOnWarning: boolean; redactPaths: boolean; jsonRpcResult: boolean; expectedOutcome?: Outcome } | undefined {
+function parseArgs(args: string[]): { source: Source; resultPaths: string[]; batch: boolean; failOnWarning: boolean; redactPaths: boolean; jsonRpcResult: boolean; expectedOutcome?: Outcome } | undefined {
+  let batch = false;
   let failOnWarning = false;
   let redactPaths = false;
   let jsonRpcResult = false;
@@ -14,6 +18,8 @@ function parseArgs(args: string[]): { source: Source; resultPath: string; failOn
     if (flag === '--') break;
     if (flag === '--fail-on-warning' && !failOnWarning) {
       failOnWarning = true;
+    } else if (flag === '--batch' && !batch) {
+      batch = true;
     } else if (flag === '--redact-paths' && !redactPaths) {
       redactPaths = true;
     } else if (flag === '--jsonrpc-result' && !jsonRpcResult) {
@@ -36,9 +42,10 @@ function parseArgs(args: string[]): { source: Source; resultPath: string; failOn
     if (!schemaPath) return;
     source={kind:'schema',schemaPath};
   }
-  const [resultPath,...extra] = args.slice(index);
-  if (!resultPath || extra.length) return;
-  return {source,resultPath,failOnWarning,redactPaths,jsonRpcResult,expectedOutcome};
+  const resultPaths=args.slice(index);
+  if(resultPaths.some(path=>!path)||(!batch&&resultPaths.length!==1)||
+     (batch&&(resultPaths.length<2||resultPaths.length>maxBatchFiles)))return;
+  return {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,expectedOutcome};
 }
 
 const record=(value:unknown):value is Record<string,unknown>=>
@@ -61,21 +68,65 @@ function extractResult(value:unknown):Record<string,unknown>{
   return value.result;
 }
 
+function readBatchJson(path:string):unknown {
+  const fd=openSync(path,constants.O_RDONLY|constants.O_NONBLOCK);
+  try{
+    if(!fstatSync(fd).isFile())throw new Error('Expected a regular file');
+    const buffer=Buffer.alloc(maxBatchInputBytes+1);
+    let length=0;
+    while(length<buffer.length){
+      const count=readSync(fd,buffer,length,buffer.length-length,null);
+      if(count===0)break;
+      length+=count;
+    }
+    if(length>maxBatchInputBytes)throw new Error('Batch input too large');
+    return JSON.parse(buffer.toString('utf8',0,length));
+  }finally{
+    closeSync(fd);
+  }
+}
+
+const redact=(findings:Finding[])=>findings.map(({severity,code})=>({severity,code}));
+const failed=(findings:Finding[],failOnWarning:boolean)=>
+  findings.some(f=>f.severity==='error'||(failOnWarning&&f.severity==='warning'));
+
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: check [--fail-on-warning] [--redact-paths] [--jsonrpc-result] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json>');
+  console.error('Usage: check [--fail-on-warning] [--redact-paths] [--jsonrpc-result] [--batch] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json> [...]');
   process.exitCode=2;
 } else {
-  const {source,resultPath,failOnWarning,redactPaths,jsonRpcResult,expectedOutcome} = options;
+  const {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,expectedOutcome} = options;
   try {
-    const input:unknown=JSON.parse(readFileSync(resultPath,'utf8'));
-    const result=jsonRpcResult?extractResult(input):input;
-    const findings=source.kind==='catalog'
-      ? checkCatalogResult(JSON.parse(readFileSync(source.catalogPath,'utf8')),source.toolName,result,expectedOutcome)
-      : checkResult(source.schemaPath==='-'?undefined:JSON.parse(readFileSync(source.schemaPath,'utf8')),result,expectedOutcome);
-    const reportFindings=redactPaths||jsonRpcResult?findings.map(({severity,code})=>({severity,code})):findings;
-    console.log(JSON.stringify({findings:reportFindings},null,2));
-    process.exitCode=findings.some(f=>f.severity === 'error' || (failOnWarning && f.severity === 'warning')) ? 1 : 0;
+    if(batch){
+      const check=source.kind==='catalog'
+        ? prepareCatalogCheck(readBatchJson(source.catalogPath),source.toolName,expectedOutcome)
+        : ((schema:unknown)=>(value:unknown)=>checkResult(schema,value,expectedOutcome))(
+          source.schemaPath==='-'?undefined:readBatchJson(source.schemaPath));
+      let status=0;
+      const results=resultPaths.map((path,index)=>{
+        let findings:Finding[];
+        try{
+          const input=readBatchJson(path);
+          findings=check(jsonRpcResult?extractResult(input):input);
+          if(failed(findings,failOnWarning))status=Math.max(status,1);
+        }catch(error){
+          status=2;
+          findings=[{severity:'error',code:error instanceof ResponseError?error.code:'INVALID_INPUT'}];
+        }
+        return {index,findings:redact(findings)};
+      });
+      console.log(JSON.stringify({results},null,2));
+      process.exitCode=status;
+    }else{
+      const input:unknown=JSON.parse(readFileSync(resultPaths[0],'utf8'));
+      const result=jsonRpcResult?extractResult(input):input;
+      const findings=source.kind==='catalog'
+        ? checkCatalogResult(JSON.parse(readFileSync(source.catalogPath,'utf8')),source.toolName,result,expectedOutcome)
+        : checkResult(source.schemaPath==='-'?undefined:JSON.parse(readFileSync(source.schemaPath,'utf8')),result,expectedOutcome);
+      const reportFindings=redactPaths||jsonRpcResult?redact(findings):findings;
+      console.log(JSON.stringify({findings:reportFindings},null,2));
+      process.exitCode=failed(findings,failOnWarning)?1:0;
+    }
   } catch (error) {
     console.error(error instanceof ResponseError?error.code:'Invalid arguments, JSON input, or catalog selection');
     process.exitCode=2;

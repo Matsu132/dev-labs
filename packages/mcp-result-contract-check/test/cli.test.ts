@@ -303,3 +303,52 @@ test('saved response mode distinguishes RPC errors from malformed envelopes',t=>
     assert.equal(output.stderr.trim(),code);
   }
 });
+
+test('batch results are ordered and redacted with invalid files ahead of violations',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-batch-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [schema,good,bad,broken]=['schema.json','good.json','sensitive-path.json','broken.json'].map(file=>join(dir,file));
+  writeFileSync(schema,JSON.stringify({type:'object',additionalProperties:{type:'integer'}}));
+  const fixture=(value:unknown)=>JSON.stringify({structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
+  writeFileSync(good,fixture({key:1}));
+  writeFileSync(bad,fixture({'sensitive-key':'sensitive-value'}));
+  writeFileSync(broken,'{');
+  const mixed=run('--batch','--expect-outcome','success',schema,good,broken,bad);
+  assert.equal(mixed.status,2,mixed.stderr);
+  assert.deepEqual(JSON.parse(mixed.stdout),{results:[
+    {index:0,findings:[]},{index:1,findings:[{severity:'error',code:'INVALID_INPUT'}]},
+    {index:2,findings:[{severity:'error',code:'SCHEMA_type'}]},
+  ]});
+  assert.doesNotMatch(mixed.stdout+mixed.stderr,/sensitive|path/);
+  assert.equal(run('--batch',schema,good,bad).status,1);
+  assert.equal(run('--batch',schema,good,good).status,0);
+  assert.equal(run('--batch',schema,good).status,2);
+  assert.equal(run('--batch',schema,...Array<string>(65).fill(good)).status,2);
+  assert.equal(run(schema,good,bad).status,2);
+});
+
+test('batch catalog and RPC modes apply shared expectations and byte limits',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-batch-rpc-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [catalog,first,second,oversized]=['catalog.json','first.json','second.json','oversized.json'].map(file=>join(dir,file));
+  const name='synthetic-tool';
+  writeFileSync(catalog,JSON.stringify({tools:[{name,outputSchema:{type:'object'}}]}));
+  const fixture=JSON.stringify({jsonrpc:'2.0',id:0,result:{structuredContent:{},content:[]}});
+  writeFileSync(first,fixture);
+  writeFileSync(second,fixture+' '.repeat(1024*1024-Buffer.byteLength(fixture)));
+  writeFileSync(oversized,fixture+' '.repeat(1024*1024-Buffer.byteLength(fixture)+1));
+  const args=['--batch','--jsonrpc-result','--from-catalog',catalog,name];
+  assert.equal(run(...args,first,second).status,0);
+  assert.equal(run('--fail-on-warning',...args,first,second).status,1);
+  const bounded=run(...args,oversized,second);
+  assert.equal(bounded.status,2,bounded.stderr);
+  assert.deepEqual(JSON.parse(bounded.stdout),{results:[
+    {index:0,findings:[{severity:'error',code:'INVALID_INPUT'}]},
+    {index:1,findings:[{severity:'warning',code:'MISSING_MATCHING_TEXT_FALLBACK'}]},
+  ]});
+  writeFileSync(first,JSON.stringify({jsonrpc:'2.0',id:0,error:{code:-32603,message:'sensitive-error'}}));
+  const failed=run(...args,first,second);
+  assert.equal(failed.status,2);
+  assert.match(failed.stdout,/RPC_ERROR_RESPONSE/);
+  assert.doesNotMatch(failed.stdout+failed.stderr,/sensitive-error/);
+});

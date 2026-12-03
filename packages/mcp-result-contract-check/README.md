@@ -69,6 +69,17 @@ npm run check -- --jsonrpc-result examples/schema.json examples/rpc-result.json
 
 A protocol-level error response exits 2 with `RPC_ERROR_RESPONSE`, distinct from nested tool results with `isError: true`, which still follow the normal tool-error policy. Other invalid envelopes also exit 2. Response IDs, values, messages and finding paths are never printed in this mode. With no flag, the CLI still expects a bare result.
 
+### Check a batch of saved results
+
+Use `--batch` to check 2–64 explicit local result files against one schema or catalog selection. Each batch input (including a shared schema or catalog file) must be a regular file no larger than 1 MiB. The limit is enforced while reading. The same warning, outcome, and JSON-RPC options apply to every result.
+
+```sh
+npm run check -- --batch --fail-on-warning examples/schema.json fixture-a.json fixture-b.json
+npm run check -- --batch --from-catalog examples/catalog.json example_tool fixture-a.json fixture-b.json
+```
+
+The report is `{"results":[...]}` with zero-based indexes in input order and only finding codes and severities. Invalid input files or invalid JSON-RPC envelopes leave redacted per-row findings and do not stop later entries. Invalid input exits 2 even if another result violates the contract (exit 1). Unreadable or unselectable shared input exits 2 without a per-result report. Single-file mode and its output are unchanged.
+
 ### Redact paths in shared reports
 
 Use `--redact-paths` to emit only finding codes and severities. This is useful with standalone schemas, where validation paths may include dynamic keys from the result, and with schema-free checks. Findings, order, and exit status are unchanged. Without the flag, standalone and schema-free checks retain their existing paths; catalog reports are already redacted.

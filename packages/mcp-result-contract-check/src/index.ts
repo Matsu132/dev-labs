@@ -24,6 +24,11 @@ export function checkResult(schema: unknown, result: unknown, expectedOutcome?: 
 }
 
 export function checkCatalogResult(catalog: unknown, toolName: string, result: unknown, expectedOutcome?: Outcome): Finding[] {
+  return prepareCatalogCheck(catalog,toolName,expectedOutcome)(result);
+}
+
+/** Select and compile one catalog schema for one or more saved results. */
+export function prepareCatalogCheck(catalog: unknown, toolName: string, expectedOutcome?: Outcome): (result:unknown)=>Finding[] {
   if (!record(catalog) || !Array.isArray(catalog.tools) || !toolName) throw new Error('Invalid catalog');
   const tools: unknown[] = catalog.tools;
   let schema: Record<string,unknown> | undefined;
@@ -36,7 +41,7 @@ export function checkCatalogResult(catalog: unknown, toolName: string, result: u
   if (schema === undefined) throw new Error('Unmatched catalog selection');
   // Validate the advertised contract up front, even when this result is a tool error.
   const validate=compileSchema(schema);
-  return checkResultWithSchema(() => validate,result,expectedOutcome).map(({severity,code})=>({severity,code}));
+  return result=>checkResultWithSchema(() => validate,result,expectedOutcome).map(({severity,code})=>({severity,code}));
 }
 
 function checkResultWithSchema(schema: (()=>ReturnType<typeof compileSchema>) | undefined, result: unknown, expectedOutcome?: Outcome): Finding[] {
