@@ -106,3 +106,32 @@ test('compiled catalog check rejects malformed records, other-server pins and bo
   assertStatus(catalogRun(pin.server,fixtures(t,approved,proposed)),2,'invalid_input');
  }
 });
+
+test('compiled single check enforces a UTF-8 byte limit for each file', t => {
+ const maxBytes = 1_048_576;
+ const unicode = JSON.stringify({...pin,note:'é'});
+ const boundary = unicode + ' '.repeat(maxBytes-Buffer.byteLength(unicode));
+ const candidateText = JSON.stringify(candidate);
+ const candidateBoundary = candidateText + ' '.repeat(maxBytes-Buffer.byteLength(candidateText));
+ assertStatus(run('--server',pin.server,...fixtures(t,boundary,candidateBoundary)),0,'match');
+ // The string length fits, but the encoded pin is one byte over the limit.
+ const over = boundary+' ';
+ assert.equal(over.length,maxBytes);
+ assertStatus(run('--server',pin.server,...fixtures(t,over)),2,'invalid_input');
+ assertStatus(run('--server',pin.server,...fixtures(t,undefined,candidateBoundary+' ')),2,'invalid_input');
+});
+
+test('compiled checks count nested JSON containers, not delimiters inside strings', t => {
+ const nested = levels => '['.repeat(levels)+'null'+']'.repeat(levels);
+ const string = JSON.stringify('quoted " \\ '+ '['.repeat(80)+'{'.repeat(80));
+ const declaration = levels => '{"name":'+JSON.stringify(pin.name)+',"note":'+string+',"examples":'+nested(levels)+'}';
+ const below = declaration(63); // Object + 63 arrays = 64.
+ assertStatus(run('--server',pin.server,...fixtures(t,undefined,below)),1,'changed');
+ assertStatus(run('--server',pin.server,...fixtures(t,undefined,declaration(64))),2,'invalid_input');
+ const deepPin = JSON.stringify(pin).slice(0,-1)+',"extra":'+nested(64)+'}';
+ assertStatus(run('--server',pin.server,...fixtures(t,deepPin)),2,'invalid_input');
+ const catalog = levels => '{"tools":['+declaration(levels)+']}';
+ const approved = JSON.stringify([pin]);
+ assert.equal(catalogRun(pin.server,fixtures(t,approved,catalog(61))).status,1);
+ assertStatus(catalogRun(pin.server,fixtures(t,approved,catalog(62))),2,'invalid_input');
+});

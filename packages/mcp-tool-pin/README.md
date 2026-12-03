@@ -12,7 +12,7 @@ After building the workspace, pass the trusted server ID and two local JSON file
 node packages/mcp-tool-pin/dist/cli.js --server internal-server approved-pin.json candidate-tool.json
 ```
 
-The approved pin must come from trusted storage and contain nonblank `server` and `name` strings and a 64-character lowercase SHA-256 hex `digest`. Pass the server ID from independently trusted configuration, not from either input file. The candidate is one tool declaration, not a whole catalog.
+The approved pin must come from trusted storage and contain nonblank `server` and `name` strings and a 64-character lowercase SHA-256 hex `digest`. Pass the server ID from independently trusted configuration, not from either input file. The candidate is one tool declaration, not a whole catalog. Each input must be a local regular UTF-8 JSON file of at most 1 MiB (1,048,576 bytes) and at most 64 nested objects or arrays, counting the outermost container. Limits apply before declaration canonicalization.
 
 | Exit | JSON status | Stream |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ The report includes no paths, identities, digests, or declaration data. The comm
 node packages/mcp-tool-pin/dist/cli.js verify-catalog --server internal-server approved-pins.json candidate-catalog.json
 ```
 
-Provide a JSON array of existing approved pins, all for the exact caller-supplied server ID, and a normalized JSON object with a `tools` array. Each file must be a local regular UTF-8 JSON file of at most 1 MiB (1,048,576 bytes); each array accepts up to 1,000 entries. An empty set matches an empty catalog.
+Provide a JSON array of existing approved pins, all for the exact caller-supplied server ID, and a normalized JSON object with a `tools` array. The file byte and nesting limits above also apply to catalog checks; each pin or tool list accepts up to 1,000 entries. An empty set matches an empty catalog.
 
 The exit codes and streams are the same as the single check. On valid input, the report contains `status` and five counts: `missing` and `unapproved` count distinct absent names; `duplicatePins` and `duplicateTools` count rows beyond the first occurrence on each side; `changed` counts different declarations whose names are unique on both sides. Duplicate names fail rather than choosing a declaration to compare. Wrong-server pins and malformed inputs return `invalid_input` without counts or payloads. This command neither writes approvals nor connects to an MCP server.
 
