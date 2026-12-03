@@ -22,6 +22,28 @@ In this mode, a `REQUEST_NOT_GRANTED` finding also exits 1. Warnings about unkno
 
 No runtime dependencies or network access. Development dependencies use MIT or Apache-2.0 licenses; transitive dependencies require separate review.
 
+## Compare honored filters with a saved baseline
+
+Build with `npm run build`, then run:
+
+```sh
+node dist/src/grant-baseline-cli.js baseline.json candidate.json
+```
+
+Both local files must contain **only** their normalized honored object, such
+as `{"toolsListChanged":true,"resourceSubscriptions":["example://synthetic.invalid/a"]}`,
+not an RPC message or a full grant-check fixture. Supported fields are the three
+core Boolean list-change flags and `resourceSubscriptions`. Omitted/false flags
+are equivalent. Resource entries are compared as exact strings; order and
+repeated identical entries do not matter. Unknown extension fields are rejected.
+
+Removals exit 1. Additions are reported separately and do not fail the check.
+Unchanged or additive grants exit 0; malformed input exits 2. The JSON report
+uses stable codes and distinct-entry counts, not URI values or paths. Each file
+is limited to 128 KiB, and a resource list has at most 256 strings of up to
+2,048 characters each. The comparison does not check delivery, parse raw
+recordings, normalize URIs, or connect to a server.
+
 ## Check a saved subscription trace
 
 Use `npm run check -- --trace examples/trace.json` to check acknowledgement order and correlation for a single isolated subscription. The local JSON object contains an expected `requestId` and an ordered `rows` array. Each row is `{"kind":"acknowledgment","subscriptionId":0}` or `{"kind":"event","subscriptionId":0}`. IDs are strings or JavaScript safe integers, including numeric zero; the string `"0"` does not match the number `0`. The first row must be the only acknowledgement.
