@@ -4,7 +4,7 @@ import path from 'node:path';
 import {buildGraph,renderHtml} from './index.js';
 import {GraphQuery,resultEnvelope} from './query.js';
 
-const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]';
+const usage = 'Usage: codegraph-viewer [--exclude-dir <directory>]... [--fail-on-unresolved] [--fail-on-cycle | --fail-on-new-cycle <baseline.json>] [source-directory] [output.html|output.json]\n       codegraph-viewer [--exclude-dir <directory>]... --dependents <file> [--depth <1-4>] [source-directory] [output.json]';
 
 function cycleKey(group: string[]): string {
   return JSON.stringify([...group].sort());
@@ -49,6 +49,7 @@ const positional: string[] = [];
 const excludeDirs: string[] = [];
 let flags = true;
 let failOnCycle = false;
+let failOnUnresolved = false;
 let baselineFile: string | undefined;
 let help = false;
 let invalid = false;
@@ -57,6 +58,7 @@ let depth: number | undefined;
 for (let index = 0; index < args.length; index++) {
   const arg = args[index];
   if (flags && arg === '--') { flags = false; continue; }
+  if (flags && arg === '--fail-on-unresolved') { failOnUnresolved = true; continue; }
   if (flags && arg === '--fail-on-cycle') { failOnCycle = true; continue; }
   if (flags && arg === '--fail-on-new-cycle') {
     const value = args[index + 1];
@@ -87,7 +89,7 @@ for (let index = 0; index < args.length; index++) {
   else positional.push(arg);
 }
 
-if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselineFile)) ||
+if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselineFile || failOnUnresolved)) ||
     (depth !== undefined && !seed) || positional.length > 2) {
   console.error(usage);
   process.exitCode = 1;
@@ -112,6 +114,10 @@ if (invalid || (failOnCycle && baselineFile) || (seed && (failOnCycle || baselin
       const graph = await buildGraph(root,{excludeDirs});
       await writeFile(output, /\.json$/i.test(output) ? JSON.stringify(graph,null,2) : renderHtml(graph), {flag:'wx',mode:0o600});
       console.log('Wrote '+output+' ('+graph.nodes.length+' files, '+graph.edges.length+' edges)');
+      if (failOnUnresolved && graph.unresolved.length) {
+        console.error('Unresolved local imports: '+graph.unresolved.length);
+        process.exitCode = 2;
+      }
       if (baseline) {
         const additional = graph.cycles.filter(group => !baseline.has(cycleKey(group)));
         if (additional.length) {

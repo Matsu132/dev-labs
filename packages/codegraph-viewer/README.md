@@ -39,6 +39,23 @@ not be generated. The CLI does not rewrite the baseline. Use a separate,
 nonexistent output path; it may end in `.json` or `.html`. The baseline
 mode cannot be combined with `--fail-on-cycle`.
 
+## Optional CI check for unresolved imports
+
+```sh
+npm run graph -- --fail-on-unresolved ../.. codegraph.json
+```
+
+The flag uses the existing graph's `unresolved` entries and still writes the
+requested JSON or HTML graph. Exit status `2` means an unresolved local import
+was recorded. Exit status `1` means invalid arguments or a graph/output failure.
+Without the flag, unresolved imports do not change the exit status.
+
+It can be combined with either cycle check. Both checks report their own counts
+and either finding makes the command exit 2. It cannot be combined with
+`--dependents`. The flag does not check external packages. An intentionally
+skipped file or an unsupported local import can appear unresolved, and a clean
+report does not prove that all imports resolve at runtime.
+
 ## Runtime dependents for CI
 
 ```sh

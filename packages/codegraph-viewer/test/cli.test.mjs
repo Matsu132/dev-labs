@@ -258,3 +258,52 @@ test('invalid exclusion forms fail without output and cannot consume a following
   assert.equal(run(dir,output,'--exclude-dir').status,1);
   assert.equal(run('--',dir,output).status,0);
 });
+
+test('unresolved local imports only fail with the explicit gate and preserve the full graph', t=>{
+  const dir=fixture(t,'acyclic');
+  writeFileSync(join(dir,'a.ts'),"import './b'; import './missing'; import 'not-a-local-package';");
+  const original=join(dir,'original.json'),strict=join(dir,'strict.json');
+  const plain=run(dir,original),checked=run('--fail-on-unresolved',dir,strict);
+  assert.equal(plain.status,0,plain.stderr);
+  assert.equal(checked.status,2,checked.stderr);
+  assert.match(checked.stderr,/Unresolved local imports: 1\b/);
+  const graph=JSON.parse(readFileSync(strict,'utf8'));
+  assert.deepEqual(graph,JSON.parse(readFileSync(original,'utf8')));
+  assert.deepEqual(graph.unresolved,[{from:'a.ts',specifier:'./missing'}]);
+  assert.equal(graph.edges.length,1);
+});
+
+test('resolved local imports and external packages do not trip the unresolved gate',t=>{
+  const dir=fixture(t,'acyclic'),output=join(dir,'graph.json');
+  writeFileSync(join(dir,'a.ts'),"import './b'; import 'not-a-local-package';");
+  const checked=run(dir,output,'--fail-on-unresolved');
+  assert.equal(checked.status,0,checked.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(output,'utf8')).unresolved,[]);
+});
+
+test('the unresolved gate combines with either cycle gate and still writes HTML',t=>{
+  const dir=fixture(t,'runtime'),baseline=join(dir,'baseline.json'),output=join(dir,'graph.html');
+  assert.equal(run(dir,baseline).status,0);
+  writeFileSync(join(dir,'a.ts'),"import './b'; import './missing';");
+  const both=run('--fail-on-unresolved','--fail-on-cycle',dir,output);
+  assert.equal(both.status,2,both.stderr);
+  assert.match(both.stderr,/Unresolved local imports: 1\b/);
+  assert.match(both.stderr,/Runtime dependency cycle groups: 1\b/);
+  assert.match(readFileSync(output,'utf8'),/<!doctype html>/i);
+  const baselineCheck=run('--fail-on-new-cycle',baseline,'--fail-on-unresolved',dir,join(dir,'current.json'));
+  assert.equal(baselineCheck.status,2,baselineCheck.stderr);
+  assert.match(baselineCheck.stderr,/Unresolved local imports: 1\b/);
+  assert.doesNotMatch(baselineCheck.stderr,/New runtime dependency cycle groups/);
+});
+
+test('the unresolved gate rejects dependents and preserves existing output',t=>{
+  const dir=fixture(t,'acyclic'),output=join(dir,'graph.json');
+  const invalid=run('--dependents','a.ts','--fail-on-unresolved',dir,output);
+  assert.equal(invalid.status,1,invalid.stderr);
+  assert.throws(()=>readFileSync(output),{code:'ENOENT'});
+  writeFileSync(output,'keep this');
+  writeFileSync(join(dir,'a.ts'),"import './missing';");
+  const failure=run('--fail-on-unresolved',dir,output);
+  assert.equal(failure.status,1,failure.stderr);
+  assert.equal(readFileSync(output,'utf8'),'keep this');
+});
