@@ -1,0 +1,14 @@
+[
+  {
+    "items": [
+      "search"
+    ],
+    "nextCursor": ""
+  },
+  {
+    "requestCursor": "",
+    "items": [
+      "lookup"
+    ]
+  }
+]

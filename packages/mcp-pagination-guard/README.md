@@ -41,6 +41,19 @@ const signal = controller.signal;
 const next = await collectCatalog(cursor => fetchPage(cursor, {signal}), tool => tool.name, {signal});
 ```
 
+## Replay a recorded catalog in CI
+
+After building, run the offline replay CLI against one local fixture:
+
+```sh
+npm run build
+node bin/replay.mjs examples/recording.json
+```
+
+Use a nonempty JSON array of pages in request order. Each page has an `items` array of nonempty identity strings (such as tool names), an optional `requestCursor`, and an optional `nextCursor`. Omit `requestCursor` on the first page and omit `nextCursor` on the last. Copy the preceding next cursor exactly into each subsequent request cursor, including the empty string. This format deliberately does not contain whole protocol responses. Use trusted, size-bounded fixtures.
+
+The CLI prints one JSON object. Exit 0 returns page and item counts, exit 1 reports a guard rejection (such as `CURSOR_CYCLE` or `DUPLICATE_ID`), and exit 2 reports invalid input (such as `MISSING_PAGE`, `CURSOR_MISMATCH`, `TRAILING_PAGES`, or `INVALID_FIXTURE`). Reports never include cursor values, identities, or local paths. No connections are made.
+
 ## 日本語
 
 MCP Gatewayなどで tools/list を全ページ取得する際、カーソル循環や重複ツール、取得上限超過を検知します。途中で失敗した場合は不完全なカタログを返しません。上記の手順でビルドし、SDKのlistToolsをアダプターとして渡してください。通信タイムアウトや認可は呼び出し元で管理します。
