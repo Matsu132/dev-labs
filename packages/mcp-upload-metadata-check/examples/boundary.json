@@ -1,0 +1,11 @@
+{
+  "policy": {
+    "allowedMimeTypes": ["application/pdf", "image/png"],
+    "maxFileBytes": 8,
+    "maxTotalBytes": 12
+  },
+  "uploads": [
+    {"name": "example-not-present.pdf", "mimeType": "application/pdf", "sizeBytes": 8},
+    {"name": "example-not-present.png", "mimeType": "image/png", "sizeBytes": 4}
+  ]
+}
