@@ -2,12 +2,21 @@ function heading(line) {
   const match=/^ {0,3}(#{1,6})(?:[ \t]+|$)(.*)$/u.exec(line);
   return match && {level:match[1].length,title:match[2].replace(/(?:^|[ \t]+)#+[ \t]*$/u,'').trim()};
 }
-function destination(line) {
-  const item=/^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+(.*)$/u.exec(line);
+function column(whitespace,start=0){
+  for(const ch of whitespace)start+=ch==='\t'?4-start%4:1;
+  return start;
+}
+function listItem(line){
+  const item=/^([ \t]*)([-+*]|\d{1,9}[.)])([ \t]+)(.*)$/u.exec(line);
   if(!item)return undefined;
-  const link=/^\[(?:\\.|[^\]\\])+\]\(/u.exec(item[1]);
+  const indent=column(item[1]),markerEnd=indent+item[2].length;
+  const contentStart=column(item[3],markerEnd);
+  return {indent,contentIndent:contentStart-markerEnd<=4?contentStart:markerEnd+1,body:item[4]};
+}
+function destination(body) {
+  const link=/^\[(?:\\.|[^\]\\])+\]\(/u.exec(body);
   if(!link)return null;
-  const rest=item[1].slice(link[0].length);
+  const rest=body.slice(link[0].length);
   let end=0,depth=0,target;
   if(rest.startsWith('<')){
     end=rest.indexOf('>');
@@ -40,7 +49,7 @@ export function checkLlms(text,{strict=false}={}){
   if(lines.length>5000)throw Error('Input exceeds line limit');
   const findings=[],seen=new Set();
   let h1=false,section=0,optional=false,base,baseSeen=false,fence;
-  let summary=false,summaryEnded=false,listStarted=false;
+  let summary=false,summaryEnded=false,listStarted=false,contentIndent;
   const add=(code,line)=>findings.push({code,line,section:section||null});
   for(const [i,line] of lines.entries()){
     const number=i+1;
@@ -67,6 +76,7 @@ export function checkLlms(text,{strict=false}={}){
       if(strict&&optional)add(isOptional?'DUPLICATE_OPTIONAL':'OPTIONAL_NOT_LAST',number);
       optional||=isOptional;
       summary=summaryEnded=listStarted=false;
+      contentIndent=undefined;
       continue;
     }
     if(h&&h.level>2&&(strict||section)){
@@ -91,13 +101,17 @@ export function checkLlms(text,{strict=false}={}){
       }
       continue;
     }
-    const target=destination(line);
-    if(target===undefined){
+    const item=listItem(line);
+    // A marker at or beyond the active item's content column is nested, not a sibling.
+    if(item&&contentIndent!==undefined&&item.indent>=contentIndent){add('NESTED_LIST_ITEM',number);continue;}
+    if(!item||item.indent>3){
       if(strict||listStarted||summaryEnded||/^ {0,3}(?:>|<\/?|\|)/u.test(line))add('NON_LIST_CONTENT',number);
       else summary=true;
       continue;
     }
     listStarted=true;
+    contentIndent=item.contentIndent;
+    const target=destination(item.body);
     if(target===null){add('INVALID_LINK_ITEM',number);continue;}
     const kind=urlType(target);
     if(kind==='invalid'){add('INVALID_LINK_URL',number);continue;}

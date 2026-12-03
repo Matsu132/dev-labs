@@ -54,3 +54,30 @@ test('invalid UTF-8, size, line count and extra CLI args are redacted',async t=>
   }
   assert.deepEqual(codes(run('--unknown','unknown.txt')),['INVALID_INPUT']);
 });
+
+for(const args of [[],['--strict']]){
+  test('rejects nested list items without treating sibling indentation as nested ('+(args[0]??'default')+')',async t=>{
+    const result=await fixture(t,[
+      '# Docs',
+      '## Lists',
+      '- [Parent](https://example.invalid/a)',
+      '  - [Child](https://example.invalid/c)',
+      '  - [Still nested](https://example.invalid/d)',
+      '- [Sibling](https://example.invalid/c)',
+      '## Ordered',
+      '  10. [Ordered](https://example.invalid/e)',
+      '   11. [Indented sibling](https://example.invalid/f)',
+      '       - [Nested after padding](https://example.invalid/g)',
+      '## Fresh section',
+      '   - [Fresh indented item](https://example.invalid/h)',
+    ].join('\n'),args);
+    assert.equal(result.status,1);
+    assert.equal(result.stderr,'');
+    assert.doesNotMatch(result.stdout,/example\.invalid|Child/u);
+    assert.deepEqual(JSON.parse(result.stdout).findings,[
+      {code:'NESTED_LIST_ITEM',line:4,section:1},
+      {code:'NESTED_LIST_ITEM',line:5,section:1},
+      {code:'NESTED_LIST_ITEM',line:10,section:2},
+    ]);
+  });
+}

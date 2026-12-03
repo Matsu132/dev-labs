@@ -8,7 +8,7 @@ node dist/cli.mjs examples/llms.txt
 node dist/cli.mjs --strict examples/invalid.txt
 ```
 
-The default profile accepts a BOM, ATX headings, heading-free or H3+ Markdown in the preamble, an optional `Base URL:`, one optional plain-text paragraph before each H2 list, and relative link destinations. An item is a flat single-line Markdown list item using an inline link, optionally followed by a colon and notes. Fenced code is not searched for headings. This validator does not support Setext headings, reference links, nested lists, link titles, or multi-line items.
+The default profile accepts a BOM, ATX headings, heading-free or H3+ Markdown in the preamble, an optional `Base URL:`, one optional plain-text paragraph before each H2 list, and relative link destinations. An item is a flat single-line Markdown list item using an inline link, optionally followed by a colon and notes. Fenced code is not searched for headings. Indented items nested under a preceding item report `NESTED_LIST_ITEM` in both profiles, without linting the nested destination. This validator does not support Setext headings, reference links, nested lists, link titles, or multi-line items.
 
 The explicit `--strict` authoring policy additionally rejects H3+ headings, relative destinations, and any prose under H2 headings. In this policy a section exactly titled `Optional` must appear at most once and last. These are stricter project preferences, not v2.1 requirements. Both profiles check for repeated URLs: absolute destinations are normalized with URL parsing; when explicit Base URL is absent, relative destinations are compared as written. No URL is fetched, and only HTTP(S) is accepted as an explicit scheme.
 
