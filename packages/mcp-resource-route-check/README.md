@@ -5,7 +5,7 @@ Offline CI developer tool detecting overlapping resource templates and ambiguous
 Deliberately restricted subset: lowercase scheme and literal lowercase host, optional slash-separated nonempty ASCII unreserved segments, whole-segment simple variables with unique names. No query, fragment, percent encoding, ports, optional or exploded expressions, or URI normalization. Unsupported input fails closed. This is not an RFC 6570 validator or a security boundary. Static resources and SDK-specific matching are not modeled. Reports use zero-based indexes, not URI values.
 
 ## Quick start / 日本語導入
-Node.js 26 LTSを推奨します（最小対応バージョンは22）。テンプレートとサンプルURIをJSONに記録し、以下を実行します。
+Node.js 26 LTSを使用してください。テンプレートとサンプルURIをJSONに記録し、以下を実行します。
 ```sh
 cd packages/mcp-resource-route-check
 npm install --ignore-scripts --workspaces=false

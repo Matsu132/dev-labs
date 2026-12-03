@@ -4,7 +4,7 @@ Offline TypeScript/JavaScript source dependency visualization. Generate one stan
 
 ## Quick start
 
-Node.js 22+.
+Use Node.js 26 LTS (the exact development and CI version is pinned in the root `.nvmrc`).
 
 ```sh
 cd packages/codegraph-viewer

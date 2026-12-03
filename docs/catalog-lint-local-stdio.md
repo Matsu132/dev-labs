@@ -4,7 +4,7 @@
 
 ## Build once
 
-Use Git and Node.js 26 LTS or newer. From a terminal:
+Use Git and Node.js 26 LTS. From a terminal:
 
 ```sh
 git clone https://github.com/Matsu132/dev-labs.git

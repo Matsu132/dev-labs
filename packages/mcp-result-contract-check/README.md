@@ -4,7 +4,7 @@ Offline developer CLI and TypeScript library for checking recorded MCP tool resu
 
 ## Quick start / 日本語導入
 
-Node.js 22+ を用意し、以下を実行してください。
+Node.js 26 LTSを用意し、以下を実行してください。
 
 ```sh
 cd packages/mcp-result-contract-check

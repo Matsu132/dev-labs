@@ -4,7 +4,7 @@ Offline TypeScript developer utility for reviewing a proposed Remote MCP Host/Or
 
 ## Usage
 
-Node.js 26+:
+Node.js 26 LTS:
 
 ```sh
 npm install

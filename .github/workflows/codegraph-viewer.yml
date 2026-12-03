@@ -1,9 +1,9 @@
 name: Codegraph Viewer
 on:
   push:
-    paths: ['packages/codegraph-viewer/**', '.github/workflows/codegraph-viewer.yml']
+    paths: ['.nvmrc', 'packages/codegraph-viewer/**', '.github/workflows/codegraph-viewer.yml']
   pull_request:
-    paths: ['packages/codegraph-viewer/**', '.github/workflows/codegraph-viewer.yml']
+    paths: ['.nvmrc', 'packages/codegraph-viewer/**', '.github/workflows/codegraph-viewer.yml']
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version-file: '.nvmrc'
       - run: npm install --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck

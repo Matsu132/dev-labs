@@ -2,10 +2,12 @@ name: mcp-pagination-guard
 on:
   push:
     paths:
+      - '.nvmrc'
       - 'packages/mcp-pagination-guard/**'
       - '.github/workflows/mcp-pagination-guard.yml'
   pull_request:
     paths:
+      - '.nvmrc'
       - 'packages/mcp-pagination-guard/**'
       - '.github/workflows/mcp-pagination-guard.yml'
 permissions:
@@ -21,7 +23,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26.14.0'
+          node-version-file: '.nvmrc'
       - run: npm install --ignore-scripts
       - run: npm run typecheck
       - run: npm test
