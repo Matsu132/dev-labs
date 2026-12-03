@@ -50,3 +50,82 @@ test('an existing report is never overwritten and remains an operational error',
   assert.equal(res.status,1,res.stderr);
   assert.equal(readFileSync(output,'utf8'),'keep this');
 });
+
+function saveBaseline(t, kind) {
+  const dir = fixture(t, kind);
+  const baseline = join(dir, 'baseline.json');
+  const result = run(dir, baseline);
+  assert.equal(result.status, 0, result.stderr);
+  return baseline;
+}
+
+test('baseline matches relative groups across roots and ignores member order', t => {
+  const baseline = saveBaseline(t, 'runtime');
+  const report = JSON.parse(readFileSync(baseline, 'utf8'));
+  report.cycles[0].reverse();
+  const saved = JSON.stringify(report);
+  writeFileSync(baseline, saved);
+
+  const dir = fixture(t, 'runtime');
+  const output = join(dir, 'current.json');
+  const result = run(dir, output, '--fail-on-new-cycle', baseline);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(output, 'utf8')).cycles, [['a.ts', 'b.ts']]);
+  assert.equal(readFileSync(baseline, 'utf8'), saved);
+});
+
+test('a new group fails the baseline check and still writes the requested HTML', t => {
+  const baseline = saveBaseline(t, 'runtime');
+  const dir = fixture(t, 'runtime');
+  writeFileSync(join(dir, 'c.ts'), "import './d';");
+  writeFileSync(join(dir, 'd.ts'), "import './c';");
+  const output = join(dir, 'current.html');
+  const result = run('--fail-on-new-cycle', baseline, dir, output);
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(result.stderr, /New runtime dependency cycle groups: 1\b/);
+  assert.match(readFileSync(output, 'utf8'), /<!doctype html>/i);
+});
+
+test('a resolved group and a type-only replacement do not count as new', t => {
+  const baseline = saveBaseline(t, 'runtime');
+  for (const kind of ['acyclic', 'type-only']) {
+    const dir = fixture(t, kind);
+    const output = join(dir, 'current.json');
+    const result = run('--fail-on-new-cycle', baseline, dir, output);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(readFileSync(output, 'utf8')).cycles, []);
+  }
+});
+
+test('a newly introduced group is detected against a clean baseline', t => {
+  const baseline = saveBaseline(t, 'acyclic');
+  const dir = fixture(t, 'runtime');
+  const output = join(dir, 'current.json');
+  const result = run('--fail-on-new-cycle', baseline, dir, output);
+  assert.equal(result.status, 2, result.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(output, 'utf8')).cycles, [['a.ts', 'b.ts']]);
+});
+
+test('invalid or absent baselines are operational errors and write no report', t => {
+  const dir = fixture(t, 'runtime');
+  const output = join(dir, 'current.json');
+  const baseline = join(dir, 'baseline.json');
+  const invalid = ['{', '{}', JSON.stringify({nodes: [], edges: [], unresolved: [], cycles: [['absent.ts']]})];
+  for (const value of [undefined, ...invalid]) {
+    if (value !== undefined) writeFileSync(baseline, value);
+    const result = run('--fail-on-new-cycle', baseline, dir, output);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /Invalid cycle baseline/);
+    assert.throws(() => readFileSync(output), {code:'ENOENT'});
+  }
+});
+
+test('baseline mode requires a path and cannot be combined with fail-on-cycle', t => {
+  const missing = run('--fail-on-new-cycle');
+  assert.equal(missing.status, 1, missing.stderr);
+  assert.match(missing.stderr, /Usage:/);
+  const baseline = saveBaseline(t, 'runtime');
+  const result = run('--fail-on-cycle', '--fail-on-new-cycle', baseline);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /Usage:/);
+});
