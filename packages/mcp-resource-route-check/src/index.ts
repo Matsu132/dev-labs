@@ -1,4 +1,4 @@
-type Finding = {code:string; routes?:number[]; sample?:number; expectedRoute?:number; actualRoute?:number; staticResource?:number};
+type Finding = {code:string; routes?:number[]; sample?:number; expectedRoute?:number; actualRoute?:number; staticResource?:number; expectedStaticResource?:number};
 const record=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const variable=/^\{[A-Za-z_][A-Za-z0-9_]*\}$/;
 const literal=/^[A-Za-z0-9._~-]+$/;
@@ -32,6 +32,8 @@ function parseRoutes(input:unknown){
   });
   return {templates,routes,fixed};
 }
+const validIndex=(value:unknown,count:number):value is number=>
+  typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<count;
 type RouteSet=ReturnType<typeof parseRoutes>;
 type SampleOutcome={routes:number[];staticResource?:number};
 function resolveSample({routes,fixed}:RouteSet,uri:string,parts:string[]):SampleOutcome{
@@ -45,10 +47,15 @@ export function checkRoutes(input:unknown):Finding[]{
     const definition=parseRoutes(input);
     const {routes,fixed}=definition;
     const samples=input.samples.map((v:unknown)=>{
-      if(typeof v==='string')return {uri:v,parts:segments(v,false),expectedRoute:undefined};
-      if(!record(v)||typeof v.uri!=='string'||typeof v.expectedRoute!=='number'||
-        !Number.isInteger(v.expectedRoute)||v.expectedRoute<0||v.expectedRoute>=routes.length)throw new Error();
-      return {uri:v.uri,parts:segments(v.uri,false),expectedRoute:v.expectedRoute};
+      if(typeof v==='string')return {uri:v,parts:segments(v,false),expectedRoute:undefined,expectedStaticResource:undefined};
+      if(!record(v)||typeof v.uri!=='string')throw new Error();
+      const {uri,expectedRoute,expectedStaticResource}=v;
+      if(expectedStaticResource!==undefined){
+        if(expectedRoute!==undefined||!validIndex(expectedStaticResource,fixed.size))throw new Error();
+        return {uri,parts:segments(uri,false),expectedRoute:undefined,expectedStaticResource};
+      }
+      if(!validIndex(expectedRoute,routes.length))throw new Error();
+      return {uri,parts:segments(uri,false),expectedRoute,expectedStaticResource:undefined};
     });
     const out:Finding[]=[];
     const covered=new Set<number>();
@@ -60,8 +67,19 @@ export function checkRoutes(input:unknown):Finding[]{
       const matches=matchingRoutes(routes,parts);
       if(matches.length)out.push({code:'STATIC_RESOURCE_PRECEDES_TEMPLATE',staticResource,routes:matches});
     }
-    samples.forEach(({uri,parts:s,expectedRoute},i)=>{
+    samples.forEach(({uri,parts:s,expectedRoute,expectedStaticResource},i)=>{
       const {routes:matches,staticResource}=resolveSample(definition,uri,s);
+      if(expectedStaticResource!==undefined){
+        if(staticResource!==undefined){
+          if(staticResource!==expectedStaticResource)out.push({
+            code:'UNEXPECTED_STATIC_RESOURCE',sample:i,expectedStaticResource,staticResource,
+          });
+        }else out.push({
+          code:matches.length?'EXPECTED_STATIC_RESOURCE_MATCHED_TEMPLATE':'EXPECTED_STATIC_RESOURCE_UNMATCHED',
+          sample:i,expectedStaticResource,routes:matches,
+        });
+        return;
+      }
       if(staticResource!==undefined){
         if(expectedRoute!==undefined)out.push({code:'SAMPLE_MATCHES_STATIC_RESOURCE',sample:i,expectedRoute,staticResource});
         return;
