@@ -62,6 +62,16 @@ node packages/mcp-catalog-lint/dist/cli.js --format json packages/mcp-catalog-li
 ```
 The default is text. JSON mode prints an object with a `findings` array; each finding includes `code`, `path`, and `message`. A clean catalog has `{"findings":[]}`. Exit codes are the same in either format. Bad arguments, unreadable files, and malformed JSON produce diagnostics on stderr and no partial JSON on stdout.
 
+### Saved Inspector JSON input
+
+For a local file containing the [Inspector CLI one-shot JSON output](https://github.com/modelcontextprotocol/inspector/blob/main/specification/v2_cli_v2.md) (for example, `{"result":{"tools":[]}}`), opt in to reading the `result` object:
+
+```sh
+node packages/mcp-catalog-lint/dist/cli.js --input-format inspector-json --format json inspector.json
+```
+
+`--input-format inspector-json` changes only how the saved input is read; `--format json` independently selects the report format. Bare snapshots still use the default `--input-format snapshot`. Unrelated or malformed Inspector results exit with status 2. Catalog findings refer to paths within the extracted result. The CLI does not run Inspector or contact any MCP server.
+
 ## 日本語の導入
 
 MCPの `tools/list` などのJSONスナップショットを静的検査する開発用ツールです。ツール名の重複、入力・出力スキーマの基本的な形式、Resource URIの欠落を確認します。MCPサーバーには接続せず、ツールも実行しません。`npm ci && npm test --workspace=mcp-catalog-lint` で検証できます。
