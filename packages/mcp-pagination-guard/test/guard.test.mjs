@@ -28,3 +28,29 @@ test('counts items from prior pages against the item limit',async()=>{
     ?{items:[{name:'first'}],nextCursor:'next'}
     :{items:[{name:'second'}]},id,{maxItems:1}),{code:'ITEM_LIMIT'});
 });
+
+test('an already aborted signal prevents any page fetch',async()=>{
+  const controller=new AbortController(), reason=new Error('cancelled before starting');
+  let calls=0;
+  controller.abort(reason);
+  await assert.rejects(collectCatalog(async()=>{calls++;return {items:[]};},id,{signal:controller.signal}),error=>error===reason);
+  assert.equal(calls,0);
+});
+test('a page returned after cancellation is discarded and no next page is fetched',async()=>{
+  const controller=new AbortController(), reason=new Error('cancelled while collecting');
+  const seen=[];
+  await assert.rejects(collectCatalog(async cursor=>{
+    seen.push(cursor);
+    if(cursor===undefined)return {items:[{name:'first'}],nextCursor:'next'};
+    controller.abort(reason);
+    return {items:[{name:'second'}],nextCursor:'unused'};
+  },id,{signal:controller.signal}),error=>error===reason);
+  assert.deepEqual(seen,[undefined,'next']);
+});
+test('cancelling during the final page does not publish partial results',async()=>{
+  const controller=new AbortController(), reason=new Error('cancelled during final page');
+  await assert.rejects(collectCatalog(async()=>({items:[{name:'first'}]}),item=>{
+    controller.abort(reason);
+    return id(item);
+  },{signal:controller.signal}),error=>error===reason);
+});
