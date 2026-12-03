@@ -60,6 +60,24 @@ invalid depth, oversize report, or bad output path exits 1 without producing
 a report. This is static import analysis, not a runtime call graph. It does not
 combine with cycle-check flags.
 
+## Excluding project directories
+
+```sh
+npm run graph -- --exclude-dir apps/web/generated --exclude-dir vendor ../.. graph.json
+```
+
+Repeat `--exclude-dir` for each literal path from the source root. Use slash
+separators and exact casing, with no leading/trailing slash, dot segments,
+globs, or absolute paths. Only matching directories are skipped before scanning
+their contents; a missing directory has no effect. Built-in ignores and
+symlink handling are unchanged.
+
+The same exclusions apply to full reports, both cycle checks, and the
+dependents report. Use the same source root and exclusions when generating
+and later checking a cycle baseline. Imports from included files into skipped
+directories are not graph edges; local or configured alias imports are recorded
+as unresolved when they cannot resolve to another scanned file.
+
 ## Scope and limits
 
 File-level graph: literal imports, re-exports, dynamic imports, require and import-equals; TS/TSX/JS/JSX/MTS/CTS/MJS/CJS. Root tsconfig compilerOptions (including paths) are read without evaluating plugins or following extends. Relative and configured path alias resolution is restricted to scanned files; external packages are omitted. The graph is static, not a runtime call graph. Named declarations and function-valued variables are listed as symbols, not represented as call edges. Cycles are strongly connected components excluding type-only edges; dynamic imports may never execute. CommonJS require detection is syntactic. Monorepo nested configs, project references, nonliteral imports, generated code and symlinks are not followed. Maximum 500 source files, 20 MiB total, 1 MiB/file, 10,000 edges. Unresolved local imports are displayed. Graph reports include source paths and symbol names; do not publish private reports inadvertently.
