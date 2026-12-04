@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": [
+    "displayNote"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayNote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "optionalNote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
