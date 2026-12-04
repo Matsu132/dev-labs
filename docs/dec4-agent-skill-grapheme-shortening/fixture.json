@@ -1,0 +1,17 @@
+[
+  {
+    "id": "combining",
+    "input": "éab",
+    "want": "éa"
+  },
+  {
+    "id": "emoji",
+    "input": "👩‍💻ab",
+    "want": "👩‍💻a"
+  },
+  {
+    "id": "ascii",
+    "input": "abc",
+    "want": "ab"
+  }
+]
