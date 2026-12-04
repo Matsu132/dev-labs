@@ -1,0 +1,17 @@
+{
+  "required": [
+    "memo.txt",
+    "labels.json",
+    "marker.txt",
+    "absent.txt"
+  ],
+  "sdist": [
+    "memo.txt",
+    "labels.json",
+    "README.md"
+  ],
+  "wheel": [
+    "memo.txt",
+    "marker.txt"
+  ]
+}
