@@ -1,0 +1,98 @@
+[
+  {
+    "expected": {
+      "group": "stream-a",
+      "subscriptionId": 0
+    },
+    "events": [
+      {
+        "group": "stream-a",
+        "subscriptionId": 0
+      }
+    ],
+    "counts": {
+      "expectedGroup": 1,
+      "otherGroup": 0,
+      "groupUnknown": 0,
+      "otherSubscription": 0
+    }
+  },
+  {
+    "expected": {
+      "group": "stream-a",
+      "subscriptionId": 0
+    },
+    "events": [
+      {
+        "group": "stream-b",
+        "subscriptionId": 0
+      }
+    ],
+    "counts": {
+      "expectedGroup": 0,
+      "otherGroup": 1,
+      "groupUnknown": 0,
+      "otherSubscription": 0
+    }
+  },
+  {
+    "expected": {
+      "group": "stream-a",
+      "subscriptionId": 0
+    },
+    "events": [
+      {
+        "subscriptionId": 0
+      }
+    ],
+    "counts": {
+      "expectedGroup": 0,
+      "otherGroup": 0,
+      "groupUnknown": 1,
+      "otherSubscription": 0
+    }
+  },
+  {
+    "expected": {
+      "group": "stream-a",
+      "subscriptionId": 0
+    },
+    "events": [
+      {
+        "group": "stream-a",
+        "subscriptionId": 0
+      },
+      {
+        "group": "stream-b",
+        "subscriptionId": 0
+      },
+      {
+        "group": "stream-a",
+        "subscriptionId": "0"
+      },
+      {
+        "group": "",
+        "subscriptionId": 0
+      }
+    ],
+    "counts": {
+      "expectedGroup": 1,
+      "otherGroup": 1,
+      "groupUnknown": 1,
+      "otherSubscription": 1
+    }
+  },
+  {
+    "expected": {
+      "group": "stream-a",
+      "subscriptionId": 0
+    },
+    "events": [],
+    "counts": {
+      "expectedGroup": 0,
+      "otherGroup": 0,
+      "groupUnknown": 0,
+      "otherSubscription": 0
+    }
+  }
+]
