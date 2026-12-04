@@ -1,0 +1,7 @@
+{
+  "platforms": [
+    "win32",
+    "darwin",
+    "linux"
+  ]
+}
