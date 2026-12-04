@@ -17,7 +17,7 @@ git config commit.gpgsign false
 printf 'fixture\n' >sample.txt
 git add -- sample.txt
 git commit -qm 'Record fixture'
-git tag fixture-light
+git -c tag.gpgSign=false tag fixture-light
 git -c tag.gpgSign=false tag -a -m 'Synthetic annotation' fixture-annotated
 test "$(git cat-file -t refs/tags/fixture-light)" = commit
 test "$(git cat-file -t refs/tags/fixture-annotated)" = tag
