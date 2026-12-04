@@ -1,0 +1,17 @@
+[
+  {
+    "id": "readonly",
+    "html": "<label for=\"id\">結果ID</label><input id=\"id\" readonly value=\"demo-12\"><button disabled>適用</button>",
+    "want": true
+  },
+  {
+    "id": "plain-text",
+    "html": "<output aria-label=\"結果ID\">demo-12</output><button disabled>適用</button>",
+    "want": true
+  },
+  {
+    "id": "disabled-id",
+    "html": "<input id=\"id\" disabled value=\"demo-12\"><button disabled>適用</button>",
+    "want": false
+  }
+]
