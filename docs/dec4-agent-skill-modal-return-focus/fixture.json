@@ -1,0 +1,23 @@
+[
+  {
+    "id": "esc-second",
+    "opener": "row2",
+    "openerPresent": true,
+    "close": "escape",
+    "want": "row2"
+  },
+  {
+    "id": "button-first",
+    "opener": "row1",
+    "openerPresent": true,
+    "close": "button",
+    "want": "row1"
+  },
+  {
+    "id": "missing",
+    "opener": "row2",
+    "openerPresent": false,
+    "close": "button",
+    "want": "heading"
+  }
+]
