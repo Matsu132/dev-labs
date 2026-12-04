@@ -1,0 +1,77 @@
+{
+  "resources": [
+    {
+      "kind": "resource",
+      "name": "sample-report",
+      "uri": "example://fixtures.invalid/report"
+    },
+    {
+      "kind": "template",
+      "name": "sample-report-template",
+      "uriTemplate": "example://fixtures.invalid/reports/{id}"
+    },
+    {
+      "kind": "resource",
+      "uri": "example://fixtures.invalid/report"
+    },
+    {
+      "kind": "template",
+      "name": "draft",
+      "uri": "example://fixtures.invalid/draft"
+    }
+  ],
+  "subscriptions": {
+    "change": "change-a",
+    "from": "process-east",
+    "streams": [
+      {
+        "id": "stream-a",
+        "process": "process-east"
+      },
+      {
+        "id": "stream-b",
+        "process": "process-west"
+      },
+      {
+        "id": "stream-c",
+        "process": "process-west"
+      }
+    ],
+    "recipients": [
+      "stream-a",
+      "stream-b"
+    ],
+    "observations": [
+      {
+        "change": "change-a",
+        "stream": "stream-a",
+        "process": "process-east"
+      },
+      {
+        "change": "change-b",
+        "stream": "stream-b",
+        "process": "process-west"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "frontmatter": {},
+      "settings": {}
+    },
+    {
+      "frontmatter": {
+        "context": "fork"
+      },
+      "settings": {}
+    },
+    {
+      "frontmatter": {
+        "context": "fork"
+      },
+      "settings": {
+        "github.copilot.chat.skillTool.enabled": true
+      }
+    }
+  ]
+}
