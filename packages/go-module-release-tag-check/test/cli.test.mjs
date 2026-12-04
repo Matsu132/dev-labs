@@ -42,7 +42,7 @@ test('legacy or atypical version forms are not accepted as releases',t=>{
   const u=code=>({status:1,state:'unsupported',findings:[{code}]});
   assert.deepEqual(run(t,mod('gopkg.in/sample.v2'),profile('v2.0.0','.', 'gopkg.in/sample')),u('UNSUPPORTED_GOPKG_IN_MODULE'));
   assert.deepEqual(run(t,mod(root+'/v02'),profile('v2.0.0')),u('UNSUPPORTED_VERSION_SUFFIX'));
-  for(const tag of ['v2','v2.0.0+incompatible','v2.0.0-20261204010203-abcdefabcdef','v2.0.0-rc.00','refs/tags/v2.0.0']){
+  for(const tag of ['v2','v2.0.0+incompatible','v2.0.0-20261204010203-abcdefabcdef','v2.0.0-rc.00','v2.0.0-rc.lock','refs/tags/v2.0.0']){
     assert.deepEqual(run(t,mod(root+'/v2'),profile(tag)),u('UNSUPPORTED_VERSION_TAG'));
   }
 });
@@ -68,9 +68,9 @@ test('rejects invalid module path elements in either module declaration or repos
 
 test('uses distinct lexical rules for module paths and the saved directory and tag',t=>{
   const relative='tools~1';
-  assert.deepEqual(run(t,mod(root+'/tools'),profile(relative+'/v1.0.0',relative)),
-    result(1,'findings','submodule','MODULE_DIRECTORY_MISMATCH'));
-  const valid='console~beta.com1';
+  assert.deepEqual(run(t,mod(root+'/tools'),profile('tools/v1.0.0',relative)),
+    result(1,'findings','submodule','MODULE_DIRECTORY_MISMATCH','TAG_SUBDIRECTORY_PREFIX_MISMATCH'));
+  const valid='console-beta.com1';
   assert.deepEqual(run(t,mod(root+'/'+valid),profile(valid+'/v1.0.0',valid)),
     result(0,'matched','submodule'));
 });
@@ -83,4 +83,15 @@ test('distinguishes a logical submodule named v2 from a physical major-version d
     result(0,'matched','major-version-directory'));
   assert.deepEqual(run(t,declared,profile('tools/v2.0.0','tools/v2')),
     result(1,'findings','submodule','TAG_SUBDIRECTORY_PREFIX_MISMATCH'));
+});
+
+test('rejects submodule tags with invalid Git reference components',t=>{
+  for(const prefix of ['tools.lock','tools..beta','console~beta','outer/.tools','outer/tools.lock']){
+    assert.deepEqual(run(t,mod(root+'/tools'),profile(prefix+'/v1.0.0','tools')),
+      {status:1,state:'unsupported',findings:[{code:'UNSUPPORTED_VERSION_TAG'}]});
+  }
+  assert.deepEqual(run(t,mod(root+'/tools.lock'),profile('tools.lock/v1.0.0','tools.lock')),
+    {status:1,state:'unsupported',findings:[{code:'UNSUPPORTED_VERSION_TAG'}]});
+  assert.deepEqual(run(t,mod(root+'/tools.locked'),profile('tools.locked/v1.0.0','tools.locked')),
+    result(0,'matched','submodule'));
 });

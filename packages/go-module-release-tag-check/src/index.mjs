@@ -24,6 +24,9 @@ function readModule(source) {
 function readTag(tag) {
   if (!slashPath(tag) || tag.startsWith('refs/tags/')) return;
   const parts=tag.split('/');
+  // slashPath already restricts punctuation and excludes empty components.
+  if (parts.some(part=>part.startsWith('.') || part.endsWith('.lock')
+    || part.includes('..') || part.includes('~'))) return;
   const version=parts.pop();
   const m=/^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version);
   if (!m) return;
