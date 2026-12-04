@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "method": "listResources",
+      "nextCursor": "synthetic-a",
+      "status": "continuation-recorded"
+    },
+    {
+      "method": "listResourceTemplates",
+      "nextCursor": null,
+      "status": "no-continuation-recorded"
+    }
+  ]
+}
