@@ -1,0 +1,20 @@
+{
+  "skill_name": "synthetic-cards",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Count blue cards.",
+      "expected_output": "Three."
+    },
+    {
+      "id": 2,
+      "prompt": "Write the title.",
+      "expected_output": "Color cards"
+    },
+    {
+      "id": 3,
+      "prompt": "Describe the blue card.",
+      "expected_output": "Blue."
+    }
+  ]
+}
