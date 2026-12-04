@@ -1,0 +1,3 @@
+[*]
+charset = latin1
+indent_size = 8
