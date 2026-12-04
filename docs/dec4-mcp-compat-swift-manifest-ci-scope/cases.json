@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "swiftLine": "6.0",
+      "documentation": "separate-library-manifest",
+      "upstreamCiScope": "not-covered-by-stated-range"
+    },
+    {
+      "swiftLine": "6.1+",
+      "documentation": "stated-baseline",
+      "upstreamCiScope": "within-stated-range"
+    }
+  ]
+}
