@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "wire": {
+        "values": []
+      },
+      "expected": {
+        "total": "unrecorded",
+        "hasMore": "unrecorded"
+      }
+    },
+    {
+      "wire": {
+        "values": [],
+        "total": 0,
+        "hasMore": false
+      },
+      "expected": {
+        "total": "recorded-zero",
+        "hasMore": "recorded-false"
+      }
+    }
+  ]
+}
