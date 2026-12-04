@@ -1,0 +1,10 @@
+{
+  "package": {
+    "name": "fictional-crate",
+    "version": "1.0.0"
+  },
+  "binary": "fictional-cli",
+  "effectiveFeatures": [
+    "basic-mode"
+  ]
+}
