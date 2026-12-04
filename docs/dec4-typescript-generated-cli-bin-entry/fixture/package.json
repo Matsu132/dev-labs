@@ -1,0 +1,8 @@
+{
+  "name": "example-generated-cli",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "example-label": "./built/entry.mjs"
+  }
+}
