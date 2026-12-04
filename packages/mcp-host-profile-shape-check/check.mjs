@@ -73,7 +73,7 @@ function check(input) {
       let classification;
       const sourceEditor = !destinationEditor;
       const mismatch = (stdio && ['url', 'headers', 'oauth', 'oauthClientId'].includes(key))
-        || (!stdio && ['command', 'args', 'cwd', 'env', 'envFile'].includes(key));
+        || (!stdio && ['command', 'args', 'cwd', 'env', 'envFile', 'sandboxEnabled', 'sandbox'].includes(key));
       if (mismatch) classification = 'unsupported';
       else if (editorOnly.has(key)) classification = sourceEditor ? 'editorOnly' : 'unsupported';
       else if (portableOnly.has(key)) classification = 'unsupported';

@@ -59,3 +59,19 @@ test('rejects raw config/value-shaped entries, duplicate fields and oversized fi
     assert.equal(result.stderr, 'invalid-metadata-input\n');
   }
 });
+
+test('editor sandbox keys are editor-only for stdio and unsupported for HTTP or SSE', (t) => {
+  const data = JSON.parse(readFileSync(example));
+  data.rootKeys = ['servers','mcpServers','sandbox'];
+  data.entries = ['stdio','http','sse'].map((transport) => ({ transport,
+    fieldKeys:['type', transport === 'stdio' ? 'command' : 'url', 'sandboxEnabled', 'sandbox'] }));
+  const result = custom(t, data);
+  assert.equal(result.status, 1);
+  assert.deepEqual(JSON.parse(result.stdout).counts, { supported:6, manual:0, editorOnly:2, unsupported:4 });
+  assert.deepEqual(JSON.parse(result.stdout).findings, [
+    {code:'editor-only-root',rootIndex:2},
+    {entryIndex:0,fieldIndex:2,code:'editor-only-field'},{entryIndex:0,fieldIndex:3,code:'editor-only-field'},
+    {entryIndex:1,fieldIndex:2,code:'unsupported-field'},{entryIndex:1,fieldIndex:3,code:'unsupported-field'},
+    {entryIndex:2,fieldIndex:2,code:'unsupported-field'},{entryIndex:2,fieldIndex:3,code:'unsupported-field'},
+  ]);
+});
