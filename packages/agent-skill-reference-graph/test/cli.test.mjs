@@ -101,3 +101,29 @@ test('a closing quote fence with different spacing restores links inside and aft
     {code:'MISSING_REFERENCE',file:'a.md',line:5,column:1},
   ]);
 });
+
+test('an odd number of opening-bracket escape slashes is literal, an even number is not',async t=>{
+  const root=await skill(t,{
+    'SKILL.md':'[a](a.md)',
+    'a.md':'\\[literal](unused.md)\n\\\\[real](used.md)',
+    'unused.md':'[must not be visited](missing-from-unused.md)',
+    'used.md':'# Ordinary reference',
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[{code:'DEEP_REFERENCE',file:'a.md',line:2,column:3}]);
+});
+
+test('destinations decode entities and escaped punctuation once before resolution',async t=>{
+  const root=await skill(t,{
+    'SKILL.md':'[amp](a&amp;b.md)\n[numeric](caf&#xE9;.md)\n[punctuation](note\\(sample\\).md)\n[literal entity](raw\\&amp;entity.md)\n[external](https&colon;//example.invalid/docs.md)',
+    'a&b.md':'[missing](missing-first.txt)',
+    'café.md':'[missing](missing-second.txt)',
+    'note(sample).md':'[missing](missing-third.txt)',
+    'raw&amp;entity.md':'[missing](missing-fourth.txt)',
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),['a&b.md','café.md','note(sample).md','raw&amp;entity.md'].map(file=>
+    ({code:'MISSING_REFERENCE',file,line:1,column:1})));
+});

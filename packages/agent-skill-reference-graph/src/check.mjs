@@ -24,6 +24,32 @@ function maskInlineCode(line){
   return chunks.join('')+line.slice(last);
 }
 
+function escapedAt(line,index){
+  let start=index;
+  while(start>0&&line[start-1]==='\\')start--;
+  return (index-start)%2===1;
+}
+
+const destinationEntities=new Map([
+  ['amp','&'],['AMP','&'],['quot','"'],['QUOT','"'],['apos',"'"],['lt','<'],['LT','<'],
+  ['gt','>'],['GT','>'],['nbsp','\u00a0'],['copy','\u00a9'],['reg','\u00ae'],
+  ['ndash','\u2013'],['mdash','\u2014'],['colon',':'],['sol','/'],['bsol','\\'],
+  ['num','#'],['quest','?'],['percnt','%'],['period','.'],['lpar','('],['rpar',')'],
+  ['lowbar','_'],['Tab','\t'],['NewLine','\n'],
+]);
+const legacyNumeric='\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
+function normalizeDestination(target){
+  return target.replace(/\\([\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,31}));/gu,
+    (token,escaped,decimal,hex,name)=>{
+      if(escaped!==undefined)return escaped;
+      if(name!==undefined)return destinationEntities.get(name)??token;
+      const number=decimal===undefined?Number.parseInt(hex,16):Number(decimal);
+      if(number===0||number>0x10ffff||(number>=0xd800&&number<=0xdfff))return '\ufffd';
+      if(number>=0x80&&number<=0x9f)return legacyNumeric[number-0x80];
+      return String.fromCodePoint(number);
+    });
+}
+
 function* links(markdown,rootFile){
   const lines=markdown.split(/\r\n?|\n/u);
   if(lines.length>5000)bad();
@@ -48,10 +74,11 @@ function* links(markdown,rootFile){
     if(start){fence={quoteDepth,marker:start[1][0],length:start[1].length};continue;}
     if(/^(?: {4}|\t)/u.test(text))continue;
     const visible=maskInlineCode(text);
-    const inline=/(?<!!)\[(?:\\.|[^\[\]\\]){1,256}\]\(\s*(?:<([^<>\r\n]{1,512})>|([^()<>\s]{1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
+    const inline=/(?<!!)\[(?:\\.|[^\[\]\\]){1,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
     for(const match of visible.matchAll(inline)){
+      if(escapedAt(text,match.index))continue;
       const column=match.index+quote+1;
-      const target=match[1]??match[2];
+      const target=normalizeDestination(match[1]??match[2]);
       yield {target,line:i+1,column};
     }
   }
