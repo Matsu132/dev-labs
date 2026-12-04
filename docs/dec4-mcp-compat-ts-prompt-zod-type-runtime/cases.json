@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "schemaTypeOffersJsonSchema": false,
+      "recordedCompiler": "TS2769",
+      "runtimeEvidence": "official-doc-bundled-fallback-only"
+    },
+    {
+      "schemaTypeOffersJsonSchema": true,
+      "recordedCompiler": "missing-jsonSchema-specific-diagnostic-not-expected",
+      "runtimeEvidence": "not-tested-in-example"
+    }
+  ]
+}
