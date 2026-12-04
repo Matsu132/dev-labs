@@ -1,0 +1,4 @@
+{
+  "installPackageId": "synthetic.tools.sample",
+  "launchCommand": "sample-cli"
+}

@@ -1,0 +1,13 @@
+{
+  "packageId": {
+    "state": "present",
+    "value": "Synthetic.Tools.Sample"
+  },
+  "toolCommandName": {
+    "state": "absent"
+  },
+  "assemblyName": {
+    "state": "present",
+    "value": "sample-cli"
+  }
+}
