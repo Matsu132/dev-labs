@@ -1,0 +1,13 @@
+{
+  "layout": "standard",
+  "members": [
+    {
+      "path": "META-INF/MANIFEST.MF",
+      "kind": "file"
+    },
+    {
+      "path": "example/synthetic/Main.class",
+      "kind": "file"
+    }
+  ]
+}
