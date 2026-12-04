@@ -1,0 +1,43 @@
+[
+  {
+    "id": "select",
+    "text": "カタログ",
+    "events": [
+      [
+        "open"
+      ],
+      [
+        "choose",
+        "c1"
+      ]
+    ],
+    "want": "c1"
+  },
+  {
+    "id": "free",
+    "text": "別の入力",
+    "events": [
+      [
+        "open"
+      ]
+    ],
+    "want": null
+  },
+  {
+    "id": "escape",
+    "text": "カタログ",
+    "events": [
+      [
+        "open"
+      ],
+      [
+        "highlight",
+        "c1"
+      ],
+      [
+        "escape"
+      ]
+    ],
+    "want": null
+  }
+]
