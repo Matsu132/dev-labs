@@ -1,0 +1,13 @@
+{
+  "pythonAttribute": "mime_type",
+  "defaultDump": {
+    "uri": "memo://sample/a",
+    "mime_type": "text/plain",
+    "text": "合成"
+  },
+  "aliasDump": {
+    "uri": "memo://sample/a",
+    "mimeType": "text/plain",
+    "text": "合成"
+  }
+}
