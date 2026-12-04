@@ -1,0 +1,14 @@
+[
+  {
+    "id": "missing-label",
+    "field": "label",
+    "message": "結果名を入力してください",
+    "want": ""
+  },
+  {
+    "id": "bad-json",
+    "field": "json",
+    "message": "JSONの形式を確認してください",
+    "want": "{not json"
+  }
+]
