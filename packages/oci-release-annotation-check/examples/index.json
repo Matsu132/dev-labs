@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "annotations": {
+    "org.opencontainers.image.version": "2.0.0",
+    "org.opencontainers.image.source": "https://release.invalid/example/repository",
+    "org.opencontainers.image.revision": "synthetic-release-revision"
+  },
+  "manifests": [
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 345,
+      "platform": {
+        "os": "linux",
+        "architecture": "amd64"
+      },
+      "annotations": {
+        "org.opencontainers.image.version": "2.0.0",
+        "org.opencontainers.image.source": "https://release.invalid/example/repository",
+        "org.opencontainers.image.revision": "synthetic-release-revision"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 345,
+      "platform": {
+        "os": "linux",
+        "architecture": "arm64",
+        "variant": "v8"
+      },
+      "annotations": {
+        "org.opencontainers.image.version": "2.0.0",
+        "org.opencontainers.image.source": "https://release.invalid/example/repository",
+        "org.opencontainers.image.revision": "synthetic-release-revision"
+      }
+    }
+  ]
+}

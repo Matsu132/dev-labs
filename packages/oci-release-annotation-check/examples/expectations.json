@@ -1,0 +1,19 @@
+{
+  "scope": "platform-descriptors",
+  "expected": {
+    "version": "2.0.0",
+    "source": "https://release.invalid/example/repository",
+    "revision": "synthetic-release-revision"
+  },
+  "platforms": [
+    {
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    {
+      "os": "linux",
+      "architecture": "arm64",
+      "variant": "v8"
+    }
+  ]
+}
