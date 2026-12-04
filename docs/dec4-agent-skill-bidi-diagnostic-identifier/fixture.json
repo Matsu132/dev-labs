@@ -1,0 +1,12 @@
+[
+  {
+    "id": "isolated",
+    "html": "<p dir=\"rtl\">نتيجة <bdi dir=\"ltr\">run-42-A</bdi></p>",
+    "want": "run-42-A"
+  },
+  {
+    "id": "not-isolated",
+    "html": "<p dir=\"rtl\">نتيجة run-42-A</p>",
+    "want": null
+  }
+]
