@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "template": "memo://sample/{id}",
+      "profile": "simple-variable",
+      "candidate": "memo://sample/alpha",
+      "expected": "within-documented-profile"
+    },
+    {
+      "template": "memo://sample{?kind}",
+      "profile": "query-operator",
+      "candidate": "memo://sample?kind=note",
+      "expected": "outside-documented-profile"
+    }
+  ]
+}
