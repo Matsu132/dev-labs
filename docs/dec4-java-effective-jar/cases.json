@@ -1,0 +1,72 @@
+[
+  {
+    "multi_release": true,
+    "runtime": 17,
+    "base": true,
+    "versions": [
+      9,
+      17,
+      21
+    ],
+    "want": 17
+  },
+  {
+    "multi_release": true,
+    "runtime": 21,
+    "base": true,
+    "versions": [
+      9,
+      17,
+      21
+    ],
+    "want": 21
+  },
+  {
+    "multi_release": true,
+    "runtime": 21,
+    "base": true,
+    "versions": [
+      9,
+      17
+    ],
+    "want": 17
+  },
+  {
+    "multi_release": false,
+    "runtime": 21,
+    "base": true,
+    "versions": [
+      17,
+      21
+    ],
+    "want": "base"
+  },
+  {
+    "multi_release": false,
+    "runtime": 17,
+    "base": false,
+    "versions": [
+      9,
+      17
+    ],
+    "want": "none"
+  },
+  {
+    "multi_release": true,
+    "runtime": 17,
+    "base": true,
+    "versions": [
+      21
+    ],
+    "want": "base"
+  },
+  {
+    "multi_release": true,
+    "runtime": 17,
+    "base": true,
+    "versions": [
+      8
+    ],
+    "want": "unsupported"
+  }
+]
