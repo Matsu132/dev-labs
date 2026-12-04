@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "inputKind": "plain-string",
+      "syntheticText": "合成",
+      "expectedRole": "user"
+    },
+    {
+      "inputKind": "text-block",
+      "syntheticText": "合成",
+      "expectedRole": "user"
+    },
+    {
+      "inputKind": "assistant-message",
+      "syntheticText": "合成",
+      "expectedRole": "assistant"
+    }
+  ]
+}
