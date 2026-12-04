@@ -1,0 +1,8 @@
+{
+  "name": "sample-colors",
+  "type": "module",
+  "exports": {
+    "./colors/*": "./src/colors/*.mjs",
+    "./colors/private/*": null
+  }
+}
