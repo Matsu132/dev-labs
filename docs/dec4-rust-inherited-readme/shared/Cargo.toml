@@ -1,0 +1,5 @@
+[package]
+name = "fixture-shared-readme"
+version = "0.1.0"
+edition = "2021"
+readme.workspace = true
