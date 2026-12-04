@@ -1,0 +1,25 @@
+{
+  "oldPositionalOrder": [
+    "name",
+    "instructions",
+    "website_url",
+    "icons"
+  ],
+  "newPositionalOrder": [
+    "name",
+    "title",
+    "description",
+    "instructions",
+    "website_url",
+    "icons",
+    "version"
+  ],
+  "beforeIntent": {
+    "instructions": "合成の案内",
+    "website_url": "https://example.invalid/memo"
+  },
+  "afterKeywords": {
+    "instructions": "合成の案内",
+    "website_url": "https://example.invalid/memo"
+  }
+}
