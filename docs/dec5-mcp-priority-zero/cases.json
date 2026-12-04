@@ -1,0 +1,146 @@
+[
+  {
+    "label": "preserved and omitted zero are counted separately",
+    "pairs": [
+      {
+        "before": {
+          "priority": 0
+        },
+        "after": {
+          "priority": 0
+        }
+      },
+      {
+        "before": {
+          "priority": 0
+        },
+        "after": {
+          "audience": [
+            "user"
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "zeroRetained": 1,
+      "zeroOmitted": 1,
+      "bothOmitted": 0,
+      "invalid": 0,
+      "other": 0
+    }
+  },
+  {
+    "label": "omission on both sides is not preserved zero",
+    "pairs": [
+      {
+        "before": {},
+        "after": {}
+      },
+      {
+        "before": {
+          "audience": [
+            "assistant"
+          ]
+        },
+        "after": {}
+      }
+    ],
+    "expected": {
+      "zeroRetained": 0,
+      "zeroOmitted": 0,
+      "bothOmitted": 2,
+      "invalid": 0,
+      "other": 0
+    }
+  },
+  {
+    "label": "null, numeric strings and out-of-range numbers are not omission",
+    "pairs": [
+      {
+        "before": {
+          "priority": 0
+        },
+        "after": {
+          "priority": null
+        }
+      },
+      {
+        "before": {
+          "priority": "0"
+        },
+        "after": {}
+      },
+      {
+        "before": {
+          "priority": 0
+        },
+        "after": {
+          "priority": 1.2
+        }
+      }
+    ],
+    "expected": {
+      "zeroRetained": 0,
+      "zeroOmitted": 0,
+      "bothOmitted": 0,
+      "invalid": 3,
+      "other": 0
+    }
+  },
+  {
+    "label": "wrong annotation shapes are invalid",
+    "pairs": [
+      {
+        "before": [],
+        "after": {}
+      },
+      {
+        "before": {
+          "priority": 0
+        },
+        "after": null
+      }
+    ],
+    "expected": {
+      "zeroRetained": 0,
+      "zeroOmitted": 0,
+      "bothOmitted": 0,
+      "invalid": 2,
+      "other": 0
+    }
+  },
+  {
+    "label": "positive priorities and newly assigned zero are out of the zero-preservation classification",
+    "pairs": [
+      {
+        "before": {
+          "priority": 0
+        },
+        "after": {
+          "priority": 1
+        }
+      },
+      {
+        "before": {},
+        "after": {
+          "priority": 0
+        }
+      },
+      {
+        "before": {
+          "priority": 0.2
+        },
+        "after": {
+          "priority": 0.2
+        }
+      }
+    ],
+    "expected": {
+      "zeroRetained": 0,
+      "zeroOmitted": 0,
+      "bothOmitted": 0,
+      "invalid": 0,
+      "other": 3
+    }
+  }
+]
