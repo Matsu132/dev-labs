@@ -1,0 +1,22 @@
+{
+  "label": "length",
+  "tools": [
+    {
+      "server": "length-server",
+      "name": "label_check_length",
+      "description": "Use when you want to check whether the original label fits the length limit. Do not use to preview formatting. Returns a Boolean pass result and the original character count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The text of the fictional label to inspect."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    }
+  ]
+}

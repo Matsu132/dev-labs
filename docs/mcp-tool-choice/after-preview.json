@@ -1,0 +1,22 @@
+{
+  "label": "preview",
+  "tools": [
+    {
+      "server": "preview-server",
+      "name": "label_preview_text",
+      "description": "Use when you want to see the formatted label text. Do not use to check its length limit. Returns the formatted string without saving it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The text of the fictional label to inspect."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    }
+  ]
+}
