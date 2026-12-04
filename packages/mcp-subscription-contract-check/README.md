@@ -10,7 +10,12 @@ npm install --ignore-scripts --workspaces=false
 npm run build
 npm run check -- examples/subscription.json
 ```
-Exit codes: 0 no errors (warnings may exist), 1 unsupported grant, 2 invalid fixture.
+Exit codes: 0 no errors (warnings may exist), 1 unsupported grant, 2 invalid fixture or CLI arguments.
+
+For the default, strict, and basic trace modes, file-read and JSON syntax errors
+produce distinct messages on stderr without including the path or fixture source.
+Usage is printed for the wrong number of arguments. Interleaved and lifecycle
+trace modes retain their structured `INVALID_TRACE` JSON output for invalid input.
 
 If your CI requires every requested core notification filter or resource subscription to be acknowledged, opt in:
 

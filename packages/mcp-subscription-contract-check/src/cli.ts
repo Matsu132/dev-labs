@@ -22,8 +22,28 @@ function readBoundedTraceFixture(path:string):string {
   }
 }
 
-try {
-  const args=process.argv.slice(2);
+function fail(message:string):void {
+  console.error(message);
+  process.exitCode=2;
+}
+
+function readLegacyFixture(path:string):{ok:true;input:unknown}|{ok:false} {
+  let source:string;
+  try {
+    source=readFileSync(path,'utf8');
+  } catch {
+    fail('Error: could not read fixture file.');
+    return {ok:false};
+  }
+  try {
+    return {ok:true,input:JSON.parse(source) as unknown};
+  } catch {
+    fail('Error: fixture is not valid JSON.');
+    return {ok:false};
+  }
+}
+
+function main(args:string[]):void {
   const requireAllRequested=args[0]==='--require-all-requested';
   const traceEvents=args[0]==='--trace-events';
   const traceRpc=args[0]==='--trace-rpc';
@@ -32,12 +52,22 @@ try {
   const boundedTrace=traceInterleaved||traceLifecycle;
   const trace=args[0]==='--trace'||traceEvents||traceRpc||boundedTrace;
   if(requireAllRequested||trace) args.shift();
-  if(args.length!==1) throw new Error('Expected fixture path');
+  if(args.length!==1){
+    fail('Usage: check [--require-all-requested | --trace | --trace-events | --trace-rpc | --trace-interleaved | --trace-lifecycle] <fixture.json>');
+    return;
+  }
   let input:unknown;
-  try {
-    input=JSON.parse(boundedTrace?readBoundedTraceFixture(args[0]):readFileSync(args[0],'utf8'));
-  } catch (error) {
-    if(!boundedTrace)throw error;
+  if(boundedTrace){
+    try {
+      input=JSON.parse(readBoundedTraceFixture(args[0]));
+    } catch {
+      // Preserve the structured INVALID_TRACE report for bounded modes.
+      input=undefined;
+    }
+  } else {
+    const result=readLegacyFixture(args[0]);
+    if(!result.ok)return;
+    input=result.input;
   }
   if(trace){
     const findings=traceInterleaved?checkInterleavedSubscriptionTrace(input):
@@ -52,4 +82,6 @@ try {
       f.severity==='error'||(requireAllRequested&&f.code==='REQUEST_NOT_GRANTED')
     )?1:0;
   }
-} catch {console.error('Usage: check [--require-all-requested | --trace | --trace-events | --trace-rpc | --trace-interleaved | --trace-lifecycle] <fixture.json>');process.exitCode=2;}
+}
+
+main(process.argv.slice(2));
