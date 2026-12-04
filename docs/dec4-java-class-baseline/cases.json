@@ -1,0 +1,62 @@
+[
+  {
+    "runtime": 17,
+    "major": 61,
+    "minor": 0,
+    "want": "within-range"
+  },
+  {
+    "runtime": 21,
+    "major": 61,
+    "minor": 0,
+    "want": "within-range"
+  },
+  {
+    "runtime": 17,
+    "major": 65,
+    "minor": 0,
+    "want": "outside-range"
+  },
+  {
+    "runtime": 21,
+    "major": 65,
+    "minor": 0,
+    "want": "within-range"
+  },
+  {
+    "runtime": 21,
+    "major": 65,
+    "minor": 65535,
+    "want": "preview"
+  },
+  {
+    "runtime": 17,
+    "major": 65,
+    "minor": 65535,
+    "want": "preview"
+  },
+  {
+    "runtime": 21,
+    "major": 65,
+    "minor": 1,
+    "want": "unsupported"
+  },
+  {
+    "runtime": 21,
+    "major": -1,
+    "minor": 0,
+    "want": "unsupported"
+  },
+  {
+    "runtime": 21,
+    "major": 61.5,
+    "minor": 0,
+    "want": "unsupported"
+  },
+  {
+    "runtime": 21,
+    "major": 100,
+    "minor": 0,
+    "want": "unsupported"
+  }
+]
