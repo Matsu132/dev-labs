@@ -1,0 +1,7 @@
+{
+  "bindir": "exe",
+  "executables": [
+    "sample-cli",
+    "sample-help"
+  ]
+}

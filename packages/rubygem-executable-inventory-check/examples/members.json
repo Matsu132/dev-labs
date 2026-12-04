@@ -1,0 +1,10 @@
+[
+  {
+    "path": "exe/sample-cli",
+    "kind": "file"
+  },
+  {
+    "path": "exe/sample-help",
+    "kind": "file"
+  }
+]
