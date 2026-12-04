@@ -1,0 +1,105 @@
+[
+  {
+    "label": "exact release evidence takes precedence",
+    "sdk": "demo-ruby",
+    "version": "1.9.0",
+    "evidence": [
+      {
+        "kind": "upstream-merge",
+        "sdk": "demo-ruby"
+      },
+      {
+        "kind": "release-note",
+        "sdk": "demo-ruby",
+        "version": "1.9.0",
+        "includesExtension": true
+      }
+    ],
+    "expected": "RELEASE_CONFIRMED"
+  },
+  {
+    "label": "a merge is not a release",
+    "sdk": "demo-python",
+    "version": "2.3.0",
+    "evidence": [
+      {
+        "kind": "upstream-merge",
+        "sdk": "demo-python"
+      },
+      {
+        "kind": "catalog-status",
+        "sdk": "demo-python",
+        "status": "beta"
+      }
+    ],
+    "expected": "MERGED_ONLY"
+  },
+  {
+    "label": "another release does not confirm this pin",
+    "sdk": "demo-ruby",
+    "version": "1.8.0",
+    "evidence": [
+      {
+        "kind": "release-note",
+        "sdk": "demo-ruby",
+        "version": "1.9.0",
+        "includesExtension": true
+      }
+    ],
+    "expected": "UNCONFIRMED"
+  },
+  {
+    "label": "catalog beta alone is not evidence of release",
+    "sdk": "demo-ruby",
+    "version": "1.9.0",
+    "evidence": [
+      {
+        "kind": "catalog-status",
+        "sdk": "demo-ruby",
+        "status": "beta"
+      }
+    ],
+    "expected": "UNCONFIRMED"
+  },
+  {
+    "label": "another SDK and a silent note do not confirm the feature",
+    "sdk": "demo-ruby",
+    "version": "1.9.0",
+    "evidence": [
+      {
+        "kind": "release-note",
+        "sdk": "other-sdk",
+        "version": "1.9.0",
+        "includesExtension": true
+      },
+      {
+        "kind": "upstream-merge",
+        "sdk": "other-sdk"
+      },
+      {
+        "kind": "release-note",
+        "sdk": "demo-ruby",
+        "version": "1.9.0"
+      }
+    ],
+    "expected": "UNCONFIRMED"
+  },
+  {
+    "label": "release candidate notes do not confirm the stable release",
+    "sdk": "demo-ruby",
+    "version": "1.9.0",
+    "evidence": [
+      {
+        "kind": "release-note",
+        "sdk": "demo-ruby",
+        "version": "1.9.0-rc.1",
+        "includesExtension": true
+      },
+      {
+        "kind": "upstream-merge",
+        "sdk": "demo-ruby"
+      }
+    ],
+    "expected": "MERGED_ONLY"
+  }
+]
