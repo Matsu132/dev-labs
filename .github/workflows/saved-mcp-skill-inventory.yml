@@ -1,0 +1,21 @@
+name: Saved MCP and Skill Inventory
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/saved-mcp-skill-inventory/**'
+      - '.github/workflows/saved-mcp-skill-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: node --test packages/saved-mcp-skill-inventory/test/cli.test.mjs
