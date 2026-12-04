@@ -28,7 +28,13 @@ function scan(root) {
   if (!root) throw Error();
   // POSIX lstat follows a final link when the argument ends with a slash.
   // Strip directory suffixes without resolving any parent components.
-  root = root.replace(/(?:\/+\.)*\/+$/, '').replace(/(?:\/\.)+$/, '') || '/';
+  let suffixEnd = root.length;
+  while (suffixEnd > 0) {
+    const ch = root[suffixEnd - 1];
+    if (ch === '/' || (ch === '.' && suffixEnd > 1 && root[suffixEnd - 2] === '/')) suffixEnd--;
+    else break;
+  }
+  root = root.slice(0, suffixEnd) || '/';
   if (!lstatSync(root).isDirectory()) throw Error();
   const lines = read(join(root,'SKILL.md'), MAX).split(/\r?\n/);
   const end = lines.indexOf('---',1);

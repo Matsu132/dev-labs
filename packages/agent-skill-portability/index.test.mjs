@@ -49,8 +49,12 @@ test('ordinary directory suffixes do not dereference a final root link',()=>{
    const alias=join(dir,'alias');
    symlinkSync('skill',alias,'dir');
    const call=path=>spawnSync(process.execPath,[fileURLToPath(new URL('./index.mjs',import.meta.url)),path],{encoding:'utf8'});
-   assert.equal(call(skill+'/').status,0);
-   assert.equal(call(skill+'/./').status,0);
+   for(const suffix of ['', '/', '/./', '//.', '/.//.', '//././/']) {
+     const result=call(skill+suffix);
+     assert.equal(result.status,0);
+     assert.equal(result.stderr,'');
+     assert.deepEqual(JSON.parse(result.stdout),{classification:'portable',findings:[]});
+   }
    for(const suffix of ['', '/', '//', '/./']) {
      const result=call(alias+suffix);
      assert.equal(result.status,2);
