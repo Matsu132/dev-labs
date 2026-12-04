@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "sdkType": "ChatMessage",
+      "wire": {
+        "role": "user",
+        "content": {
+          "type": "text",
+          "text": "合成"
+        }
+      }
+    },
+    {
+      "sdkType": "PromptMessage",
+      "wire": {
+        "role": "user",
+        "content": {
+          "type": "resource",
+          "resource": {
+            "uri": "memo://sample",
+            "text": "合成"
+          }
+        }
+      }
+    }
+  ]
+}
