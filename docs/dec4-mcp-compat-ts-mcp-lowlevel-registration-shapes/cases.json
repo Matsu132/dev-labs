@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "method": "prompts/get",
+      "family": "standard",
+      "registrationSlots": [
+        "method",
+        "handler"
+      ],
+      "handlerInput": "request-envelope"
+    },
+    {
+      "method": "resources/read",
+      "family": "standard",
+      "registrationSlots": [
+        "method",
+        "handler"
+      ],
+      "handlerInput": "request-envelope"
+    },
+    {
+      "method": "example/preview",
+      "family": "custom-synthetic",
+      "registrationSlots": [
+        "method",
+        "declared-schemas",
+        "handler"
+      ],
+      "handlerInput": "parsed-params"
+    }
+  ]
+}
