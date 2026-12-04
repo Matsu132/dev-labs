@@ -1,0 +1,20 @@
+[
+  {
+    "id": "long",
+    "path": "fixtures/保存結果 例/ローカル検査/比較.json",
+    "width": 10,
+    "want": {
+      "label": "fixtures/保…",
+      "copy": "fixtures/保存結果 例/ローカル検査/比較.json"
+    }
+  },
+  {
+    "id": "short",
+    "path": "demo.json",
+    "width": 10,
+    "want": {
+      "label": "demo.json",
+      "copy": "demo.json"
+    }
+  }
+]
