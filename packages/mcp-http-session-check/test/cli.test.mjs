@@ -96,3 +96,20 @@ test('invalid inputs fail atomically with redacted error',async t=>{
     assert.deepEqual(data(r),{mode:null,findings:[{code:'INVALID_FIXTURE',record:null}]});
   }
 });
+
+test('no-init baseline uses only known historical revisions, not modern or unknown dates',async t=>{
+  const q=await fixture(t,{revision:historical,records:[
+    row('GET',{'Mcp-Protocol-Version':modern}),
+    row('POST',{'Mcp-Protocol-Version':'2025-11-26'}),
+    row('POST',{'Mcp-Protocol-Version':'2025-06-18'}),
+    row('POST',{'Mcp-Protocol-Version':'2025-06-18'}),
+    row('POST',version),
+  ]});
+  assert.equal(q.status,1);
+  assert.deepEqual(data(q),{mode:'stateless',findings:[
+    {code:'VERSION_FOR_REVISION',record:0,header:'Mcp-Protocol-Version'},
+    {code:'VERSION_FOR_REVISION',record:1,header:'Mcp-Protocol-Version'},
+    {code:'PROTOCOL_VERSION_CHANGED',record:4,header:'Mcp-Protocol-Version'},
+  ]});
+  assert.doesNotMatch(q.stdout,/2026-07-28|2025-11-26/u);
+});

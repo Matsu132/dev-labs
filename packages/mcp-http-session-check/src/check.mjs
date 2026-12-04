@@ -95,7 +95,10 @@ export function validate(fixture){
       }
       if(!provided)add('MISSING_PROTOCOL_VERSION',index,version);
       else if(expectedVersion!==undefined&&provided!==expectedVersion)add('PROTOCOL_VERSION_CHANGED',index,version);
-      else if(expectedVersion===undefined&&belongs)expectedVersion=provided;
+      else if(expectedVersion===undefined){
+        if(!supportedLegacy.has(provided))add('VERSION_FOR_REVISION',index,version);
+        else if(belongs)expectedVersion=provided;
+      }
     }
     if(responseSession!==undefined&&(!row.initialize||!successful(row.status))&&responseSession!==assigned){
       add('UNEXPECTED_SESSION_ASSIGNMENT',index,session);
