@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "file": "demo.mjs",
+  "sources": [
+    "../start.ts"
+  ],
+  "names": [],
+  "mappings": "AAEA"
+}
