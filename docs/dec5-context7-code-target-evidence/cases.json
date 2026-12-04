@@ -1,0 +1,134 @@
+[
+  {
+    "case": "old and new input names, same target",
+    "left": {
+      "inputKey": "libraryId",
+      "repository": "/example/notes",
+      "explicitVersion": "v1"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "urlRef": "v1"
+    },
+    "expected": {
+      "repository": "same",
+      "requestedVersion": "same",
+      "leftSource": "explicit",
+      "rightSource": "url-ref"
+    }
+  },
+  {
+    "case": "same repository, different versions",
+    "left": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "explicitVersion": "v1"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "urlRef": "v2"
+    },
+    "expected": {
+      "repository": "same",
+      "requestedVersion": "different",
+      "leftSource": "explicit",
+      "rightSource": "url-ref"
+    }
+  },
+  {
+    "case": "explicit version takes priority over URL ref",
+    "left": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "explicitVersion": "v2",
+      "urlRef": "main"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "urlRef": "v2"
+    },
+    "expected": {
+      "repository": "same",
+      "requestedVersion": "same",
+      "leftSource": "explicit",
+      "rightSource": "url-ref"
+    }
+  },
+  {
+    "case": "URL ref does not override explicit version",
+    "left": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "explicitVersion": "v2",
+      "urlRef": "main"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "urlRef": "main"
+    },
+    "expected": {
+      "repository": "same",
+      "requestedVersion": "different",
+      "leftSource": "explicit",
+      "rightSource": "url-ref"
+    }
+  },
+  {
+    "case": "both versions unspecified",
+    "left": {
+      "inputKey": "libraryId",
+      "repository": "/example/notes"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/notes"
+    },
+    "expected": {
+      "repository": "same",
+      "requestedVersion": "unrecorded",
+      "leftSource": "unspecified",
+      "rightSource": "unspecified"
+    }
+  },
+  {
+    "case": "one version unspecified",
+    "left": {
+      "inputKey": "repo",
+      "repository": "/example/notes"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "explicitVersion": "v2"
+    },
+    "expected": {
+      "repository": "same",
+      "requestedVersion": "unrecorded",
+      "leftSource": "unspecified",
+      "rightSource": "explicit"
+    }
+  },
+  {
+    "case": "same ref name does not make repositories equal",
+    "left": {
+      "inputKey": "repo",
+      "repository": "/example/notes",
+      "urlRef": "main"
+    },
+    "right": {
+      "inputKey": "repo",
+      "repository": "/example/tasks",
+      "urlRef": "main"
+    },
+    "expected": {
+      "repository": "different",
+      "requestedVersion": "not-comparable",
+      "leftSource": "url-ref",
+      "rightSource": "url-ref"
+    }
+  }
+]
