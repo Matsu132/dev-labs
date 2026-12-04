@@ -1,0 +1,53 @@
+[
+  {
+    "id": "zero-plus-unknown",
+    "runs": [
+      {
+        "ms": 15,
+        "knownUnits": 0
+      },
+      {
+        "ms": 20
+      }
+    ],
+    "want": {
+      "ms": 35,
+      "knownSubtotal": 0,
+      "unknown": 1,
+      "total": null
+    }
+  },
+  {
+    "id": "all-known-zero",
+    "runs": [
+      {
+        "ms": 5,
+        "knownUnits": 0
+      },
+      {
+        "ms": 10,
+        "knownUnits": 0
+      }
+    ],
+    "want": {
+      "ms": 15,
+      "knownSubtotal": 0,
+      "unknown": 0,
+      "total": 0
+    }
+  },
+  {
+    "id": "all-unknown",
+    "runs": [
+      {
+        "ms": 12
+      }
+    ],
+    "want": {
+      "ms": 12,
+      "knownSubtotal": null,
+      "unknown": 1,
+      "total": null
+    }
+  }
+]
