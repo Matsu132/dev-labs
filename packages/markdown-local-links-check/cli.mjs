@@ -97,25 +97,18 @@ function anchors(rows){
   }
   return found;
 }
-function maskCode(line){
+function codeSpanEnds(line){
   const markers=[...line.matchAll(/\x60+/gu)];
-  const open=new Array(markers.length),next=new Array(markers.length),seen=new Map();
+  const endByWidth=new Map(),closeByStart=new Map();
   for(let i=markers.length-1;i>=0;i--){
     const marker=markers[i],length=marker[0].length;
-    // An unescaped backslash outside a span consumes one opening backtick.
-    // Inside a span, backslashes are literal, so closers use their full width.
-    const consumed=escaped(line,marker.index)?1:0;
-    open[i]=marker.index+consumed;
-    next[i]=seen.get(length-consumed);
-    seen.set(length,i);
+    // Outside code, a backslash consumes one opener; inside code, it is literal.
+    const available=length-(escaped(line,marker.index)?1:0);
+    const end=endByWidth.get(available);
+    if(end!==undefined)closeByStart.set(marker.index,end);
+    endByWidth.set(length,marker.index+length);
   }
-  let plain='',end=0;
-  for(let i=0;i<markers.length;i++){
-    const j=next[i];if(j===undefined)continue;
-    const start=open[i],last=markers[j].index+markers[j][0].length;
-    plain+=line.slice(end,start)+' '.repeat(last-start);end=last;i=j;
-  }
-  return plain+line.slice(end);
+  return closeByStart;
 }
 
 const punctuation=/[!-/:-@\[-\x60{-~]/u;
@@ -131,9 +124,12 @@ function markdownDestination(raw){
     });
 }
 function* inlineLinks(line){
-  const openers=[];
+  const openers=[],codeEnds=codeSpanEnds(line);
   const blank=c=>c===' '||c==='\t';
   for(let i=0;i<line.length;i++){
+    // The lexer visits code starts only in prose/labels; consuming a valid
+    // destination skips its literal backticks before they can start a span.
+    if(codeEnds.has(i)){i=codeEnds.get(i)-1;continue;}
     if(line[i]==='['&&!escaped(line,i)){openers.push(i);continue;}
     if(line[i]!==']'||!openers.length||escaped(line,i))continue;
     const index=openers.pop();
@@ -179,7 +175,7 @@ function check(root,sources){
     const current=lookup(from);
     if(current.error){add(current.error,source);continue;}
     for(const {line,number} of current.rows){
-      for(const {index,raw:token} of inlineLinks(maskCode(line))){
+      for(const {index,raw:token} of inlineLinks(line)){
         const raw=markdownDestination(token);
         if(escaped(line,index)||/^(?:[a-z][a-z0-9+.-]*:|\/)/iu.test(raw))continue;
         if(++count>maxLinks)return [{code:'WORK_LIMIT',source,line:number}];

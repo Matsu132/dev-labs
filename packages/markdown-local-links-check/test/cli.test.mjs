@@ -124,3 +124,13 @@ test('unescapes ordinary Markdown punctuation and character references before lo
   });
   assert.deepEqual(report(run(root,'README.md'),1),[row('LINK_MISSING',0,7)]);
 });
+
+test('literal destination backticks do not change their paths or hide prose links',t=>{
+  const root=fixture(t,{
+    'README.md':["[angle file](<docs/a`b`c.txt>)","[plain file](docs/a`b.txt) [other](docs/PRIVATE-missing.md) `","`[code](docs/PRIVATE-masked.md)` [after](docs/Guide.md#setup)","[with `literal [inside]` label](docs/Guide.md#setup)"].join('\n'),
+    'docs/a\x60b\x60c.txt':'a local example',
+    'docs/a\x60b.txt':'a second example',
+    'docs/Guide.md':'# Setup',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[row('LINK_MISSING',0,2)]);
+});
