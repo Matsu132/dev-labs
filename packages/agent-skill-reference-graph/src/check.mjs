@@ -1,0 +1,155 @@
+import {constants} from 'node:fs';
+import {lstat,open,realpath} from 'node:fs/promises';
+import path from 'node:path';
+
+const entry='SKILL.md',maxFile=128*1024,maxTotal=1024*1024,maxDocs=128,maxEdges=4096;
+const isMd=name=>/\.(?:md|markdown)$/iu.test(name);
+const bad=()=>{throw Error('Unsupported local fixture');};
+const rootPath=(...parts)=>path.join(...parts);
+
+function maskInlineCode(line){
+  const ticks=[...line.matchAll(/\x60+/gu)];
+  if(!ticks.length)return line;
+  const chunks=[];
+  let last=0;
+  for(let i=0;i<ticks.length;i++){
+    const start=ticks[i];
+    let close=i+1;
+    while(close<ticks.length&&ticks[close][0].length!==start[0].length)close++;
+    if(close===ticks.length)continue;
+    const end=ticks[close].index+ticks[close][0].length;
+    chunks.push(line.slice(last,start.index),' '.repeat(end-start.index));
+    i=close;last=end;
+  }
+  return chunks.join('')+line.slice(last);
+}
+
+function* links(markdown,rootFile){
+  const lines=markdown.split(/\r\n?|\n/u);
+  if(lines.length>5000)bad();
+  let fence=null,frontmatter=rootFile&&lines[0].trim()==='---';
+  for(const [i,line] of lines.entries()){
+    if(frontmatter){
+      if(i>0&&line.trim()==='---')frontmatter=false;
+      continue;
+    }
+    if(line.length>4096)bad();
+    const prefix=/^(?: {0,3}>[ \t]?)+/u.exec(line)?.[0]??'';
+    const quote=prefix.length,quoteDepth=prefix.split('>').length-1;
+    const text=line.slice(quote);
+    if(fence){
+      const end=/^ {0,3}(\x60{3,}|~{3,})[ \t]*$/u.exec(text);
+      if(end&&fence.quoteDepth===quoteDepth&&end[1][0]===fence.marker&&end[1].length>=fence.length)fence=null;
+      else if(fence.quoteDepth>quoteDepth)fence=null;
+      else continue;
+      if(end)continue;
+    }
+    const start=/^ {0,3}(\x60{3,}|~{3,})/u.exec(text);
+    if(start){fence={quoteDepth,marker:start[1][0],length:start[1].length};continue;}
+    if(/^(?: {4}|\t)/u.test(text))continue;
+    const visible=maskInlineCode(text);
+    const inline=/(?<!!)\[(?:\\.|[^\[\]\\]){1,256}\]\(\s*(?:<([^<>\r\n]{1,512})>|([^()<>\s]{1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
+    for(const match of visible.matchAll(inline)){
+      const column=match.index+quote+1;
+      const target=match[1]??match[2];
+      yield {target,line:i+1,column};
+    }
+  }
+}
+
+function localTarget(from,raw){
+  if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/iu.test(raw))return;
+  const value=raw.split(/[?#]/u,1)[0];
+  if(!value)return;
+  if(value.startsWith('/'))return null;
+  const parts=from.split('/').slice(0,-1);
+  for(const encoded of value.split('/')){
+    let part;
+    try{part=decodeURIComponent(encoded);}catch{return null;}
+    if(!part||/[/\\:\u0000-\u001f\u007f]/u.test(part))return null;
+    if(part==='.')continue;
+    if(part==='..'){
+      if(!parts.length)return null;
+      parts.pop();
+    }else parts.push(part);
+  }
+  return parts.length&&parts.length<=32?parts.join('/'):null;
+}
+
+async function localFile(root,id){
+  let current=root;
+  const parts=id.split('/');
+  for(const [index,part] of parts.entries()){
+    current=rootPath(current,part);
+    let info;
+    try{info=await lstat(current);}catch(e){if(e?.code==='ENOENT'||e?.code==='ENOTDIR')return 'missing';throw e;}
+    if(info.isSymbolicLink())return 'unsafe';
+    if(index+1===parts.length?!info.isFile():!info.isDirectory())return 'missing';
+  }
+  return 'found';
+}
+
+async function readMarkdown(root,id,max){
+  const file=rootPath(root,id);
+  if(await realpath(file)!==file)bad();
+  const handle=await open(file,constants.O_RDONLY|(constants.O_NONBLOCK??0)|(constants.O_NOFOLLOW??0));
+  try{
+    if(!(await handle.stat()).isFile())bad();
+    const data=Buffer.alloc(max+1);
+    let size=0;
+    while(size<data.length){
+      const {bytesRead}=await handle.read(data,size,data.length-size,null);
+      if(!bytesRead)break;
+      size+=bytesRead;
+    }
+    if(size>max)bad();
+    return {size,text:new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,size))};
+  }finally{await handle.close();}
+}
+
+export async function checkReferences(directory){
+  const root=path.resolve(directory);
+  if(!(await lstat(root)).isDirectory())bad();
+  const canonical=await realpath(root);
+  if(await localFile(canonical,entry)!=='found')bad();
+  const queue=[entry],depth=new Map([[entry,0]]),edges=new Map(),checks=new Map(),findings=[];
+  let total=0,count=0;
+  const add=(code,file,{line,column})=>findings.push({code,file,line,column});
+  for(let i=0;i<queue.length;i++){
+    const file=queue[i],row=[];
+    const {size,text}=await readMarkdown(canonical,file,Math.min(maxFile,maxTotal-total));
+    total+=size;
+    for(const location of links(text,file===entry)){
+      if(++count>maxEdges)bad();
+      const to=localTarget(file,location.target);
+      if(to===undefined)continue;
+      if(to===null){if(file!==entry)add('UNSAFE_REFERENCE',file,location);continue;}
+      let result=checks.get(to);
+      if(result===undefined){result=await localFile(canonical,to);checks.set(to,result);}
+      if(result!=='found'){
+        if(file!==entry)add(result==='unsafe'?'UNSAFE_REFERENCE':'MISSING_REFERENCE',file,location);
+        continue;
+      }
+      if(!isMd(to))continue;
+      row.push({...location,to});
+      if(!depth.has(to)){
+        if(queue.length>=maxDocs)bad();
+        depth.set(to,depth.get(file)+1);
+        queue.push(to);
+        if(file!==entry)add('DEEP_REFERENCE',file,location);
+      }
+    }
+    edges.set(file,row);
+  }
+  const visiting=new Set(),finished=new Set();
+  function walk(id){
+    visiting.add(id);
+    for(const edge of edges.get(id)){
+      if(visiting.has(edge.to))add('REFERENCE_CYCLE',id,edge);
+      else if(!finished.has(edge.to))walk(edge.to);
+    }
+    visiting.delete(id);finished.add(id);
+  }
+  walk(entry);
+  return findings;
+}
