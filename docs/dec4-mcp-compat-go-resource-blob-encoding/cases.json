@@ -1,0 +1,12 @@
+{
+  "sourceBytes": [
+    65,
+    66
+  ],
+  "expectedWireBlob": "QUI=",
+  "preEncodedString": "QUI=",
+  "incorrectDoubleEncodedBlob": "UVVJPQ==",
+  "textAlternative": {
+    "text": "AB"
+  }
+}
