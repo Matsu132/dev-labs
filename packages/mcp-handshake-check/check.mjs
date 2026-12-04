@@ -49,7 +49,10 @@ export function checkHandshake(fixture) {
   if (has(fixture,'clientSupportedVersions')) {
     const versions=fixture.clientSupportedVersions;
     if (!Array.isArray(versions) || versions.length === 0 || versions.length > 20 || !versions.every(nonempty)) add('SUPPORTED_VERSIONS_SHAPE','/clientSupportedVersions');
-    else if (legacy.has(result.protocolVersion) && !versions.includes(result.protocolVersion)) add('NEGOTIATED_VERSION_UNSUPPORTED','/initializeResponse/result/protocolVersion');
+    else {
+      if (nonempty(params.protocolVersion) && !versions.includes(params.protocolVersion)) add('OFFERED_VERSION_UNSUPPORTED','/initializeRequest/params/protocolVersion');
+      if (legacy.has(result.protocolVersion) && !versions.includes(result.protocolVersion)) add('NEGOTIATED_VERSION_UNSUPPORTED','/initializeResponse/result/protocolVersion');
+    }
   }
   if (result.protocolVersion === modern || !has(fixture,'followUp')) return findings;
   if (!Array.isArray(fixture.followUp) || fixture.followUp.length > maxMessages) {

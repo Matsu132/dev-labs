@@ -80,3 +80,19 @@ test('does not accept an elicitation method in a revision before its introductio
   v.followUp=[msg(c,'notifications/initialized'),msg(s,'elicitation/create',2)];
   assert.deepEqual(code(runFixture(t,v),1),['FEATURE_UNAVAILABLE_IN_VERSION']);
 });
+
+test('checks offered and negotiated versions independently against a recorded complete client set',t=>{
+  const v=fixture();
+  v.clientSupportedVersions=['2025-06-18'];
+  v.initializeResponse.result.protocolVersion='2025-06-18';
+  assert.deepEqual(findings(runFixture(t,v),1),[
+    {code:'OFFERED_VERSION_UNSUPPORTED',path:'/initializeRequest/params/protocolVersion'},
+  ]);
+  v.clientSupportedVersions.push('2025-11-25');
+  assert.deepEqual(findings(runFixture(t,v),0),[]);
+  delete v.initializeRequest.params.protocolVersion;
+  assert.deepEqual(code(runFixture(t,v),1),['OFFERED_VERSION_MISSING']);
+  v.initializeRequest.params.protocolVersion='2025-03-26';
+  v.clientSupportedVersions=['2024-11-05'];
+  assert.deepEqual(code(runFixture(t,v),1),['OFFERED_VERSION_UNSUPPORTED','NEGOTIATED_VERSION_UNSUPPORTED']);
+});

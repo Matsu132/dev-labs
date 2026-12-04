@@ -9,7 +9,7 @@ Provide a single UTF-8 JSON object (maximum 256 KiB) with:
 
 - `initializeRequest`: the client's JSON-RPC initialize request, including ID and params.
 - `initializeResponse`: the successful server result envelope with the same ID.
-- Optional `clientSupportedVersions`: a captured, complete nonempty list (up to 20). When absent, a differing response version is not itself a finding.
+- Optional `clientSupportedVersions`: a captured, complete nonempty list (up to 20). Both a nonempty offered version and a recognized negotiated handshake version must appear in it. When absent, a differing response version is not itself a finding.
 - Optional `followUp`: up to 500 chronologically ordered records after the initialize response, each with `direction` (`client-to-server` or `server-to-client`) and `message` (JSON-RPC object). Supplying it asserts the capture should include the client initialized notification. Omit it for a pair-only capture.
 - Optional `mode`: defaults to `legacy`. `stateless` explicitly reports out-of-scope, without applying legacy field rules.
 
