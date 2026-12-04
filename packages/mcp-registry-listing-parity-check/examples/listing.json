@@ -1,0 +1,48 @@
+{
+  "servers": [
+    {
+      "server": {
+        "name": "invalid.example/sample-server",
+        "version": "1.0.0",
+        "description": "A fictional metadata fixture.",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "sample-invalid-mcp",
+            "version": "1.0.0",
+            "transport": {
+              "type": "stdio"
+            },
+            "environmentVariables": [
+              {
+                "name": "DEMO_MODE",
+                "isRequired": true
+              }
+            ]
+          }
+        ],
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://sample.invalid/mcp",
+            "headers": [
+              {
+                "name": "X-Demo",
+                "isRequired": true
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "isLatest": false
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "count": 1
+  }
+}
