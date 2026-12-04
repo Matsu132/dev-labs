@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "id": "fixture-format-label",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"label\":\"Spring\"}"
+      }
+    ],
+    "structuredContent": {
+      "label": "Spring"
+    }
+  }
+}

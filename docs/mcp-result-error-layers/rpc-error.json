@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": "fixture-format-label",
+  "error": {
+    "code": -32603,
+    "message": "Synthetic JSON-RPC internal error."
+  }
+}
