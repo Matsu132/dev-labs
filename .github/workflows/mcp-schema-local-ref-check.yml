@@ -1,0 +1,22 @@
+name: MCP Schema Local Ref Check
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/mcp-schema-local-ref-check/**', '.github/workflows/mcp-schema-local-ref-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/mcp-schema-local-ref-check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/catalog.json

@@ -1,0 +1,20 @@
+{
+  "tools": [
+    {
+      "name": "sample",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "label~/": {
+            "type": "string"
+          }
+        },
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/label~0~1"
+          }
+        }
+      }
+    }
+  ]
+}
