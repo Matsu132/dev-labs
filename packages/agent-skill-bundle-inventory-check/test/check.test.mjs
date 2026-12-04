@@ -52,3 +52,14 @@ test('reports duplicate entries, malformed inventory literals, rootless paths an
   assert.deepEqual(run(save(t,Buffer.alloc(256*1024+1))),{status:2,findings:[{code:'INPUT_TOO_LARGE'}]});
   assert.deepEqual(run(save(t,'{')),{status:2,findings:[{code:'INVALID_JSON'}]});
 });
+
+test('file and descendant conflict in either row order without presence conclusions', t => {
+  const ordinaryPaths = ['sample/SKILL.md', 'sample/notes.txt', 'sample/notes.txt/detail.txt'];
+  for (const reversed of [false, true]) {
+    const entries = reversed ? ordinaryPaths.toReversed() : ordinaryPaths;
+    assert.deepEqual(run(save(t, { entries, requiredCompanions: ['another.txt'] })), {
+      status: 1, roots: 1, files: 3, comparisons: false,
+      findings: [{ code: 'FILE_ANCESTOR_CONFLICT', entry: reversed ? 1 : 3, ancestorEntry: 2 }],
+    });
+  }
+});

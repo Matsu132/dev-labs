@@ -66,6 +66,16 @@ function inspect(input) {
       files.set(value, entry);
     }
   }
+  // All unique regular files are indexed before comparing prefixes, regardless of row order.
+  for (const [path, entry] of files) {
+    for (let slash = path.indexOf('/'); slash !== -1; slash = path.indexOf('/', slash + 1)) {
+      const ancestorEntry = files.get(path.slice(0, slash));
+      if (ancestorEntry === undefined) continue;
+      completeLayout = false;
+      findings.push({ code: 'FILE_ANCESTOR_CONFLICT', entry, ancestorEntry });
+      break; // One finding per descendant; identify the first ancestor from the top.
+    }
+  }
   for (const [i, value] of input.requiredCompanions.entries()) {
     const requirement = i + 1;
     if (!segments(value) || value === 'SKILL.md') findings.push({ code: 'INVALID_COMPANION_PATH', requirement });
