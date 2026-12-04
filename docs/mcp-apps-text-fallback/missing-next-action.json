@@ -1,0 +1,13 @@
+{
+  "structuredContent": {
+    "total": 3,
+    "pending": 1,
+    "nextAction": "確認待ちの項目を確認する。"
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "全3件、確認待ち1件。"
+    }
+  ]
+}
