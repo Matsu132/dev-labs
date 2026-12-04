@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "selectedPackageId": "SPDXRef-Synthetic",
+  "packages": [
+    {
+      "id": "SPDXRef-Synthetic"
+    },
+    {
+      "id": "SPDXRef-Child"
+    }
+  ],
+  "fileIds": [
+    "SPDXRef-Doc",
+    "SPDXRef-Notes"
+  ],
+  "directMembers": [
+    {
+      "packageId": "SPDXRef-Synthetic",
+      "memberId": "SPDXRef-Doc"
+    },
+    {
+      "packageId": "SPDXRef-Synthetic",
+      "memberId": "SPDXRef-Child"
+    },
+    {
+      "packageId": "SPDXRef-Child",
+      "memberId": "SPDXRef-Notes"
+    }
+  ],
+  "expectedFileIds": [
+    "SPDXRef-Doc"
+  ]
+}
