@@ -1,0 +1,2 @@
+>>> print('west   east')
+west north
