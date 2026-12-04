@@ -1,0 +1,542 @@
+[
+  {
+    "name": "single namespace",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/data"
+    },
+    "after": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": true
+  },
+  {
+    "name": "two namespaces",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/inner/data"
+    },
+    "after": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/inner/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": true
+  },
+  {
+    "name": "one nested namespace omitted",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/inner/data"
+    },
+    "after": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": false
+  },
+  {
+    "name": "text containing old URI altered",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/data"
+    },
+    "after": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://outer/data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": false
+  },
+  {
+    "name": "role and description changed",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/data"
+    },
+    "after": {
+      "description": "Changed",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": false
+  },
+  {
+    "name": "result metadata changed",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/data"
+    },
+    "after": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "other"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": false
+  },
+  {
+    "name": "embedded resource altered",
+    "before": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "expectedUris": {
+      "1": "resource://outer/data"
+    },
+    "after": {
+      "description": "Example prompt",
+      "_meta": {
+        "origin": "demo"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "resource_link",
+            "uri": "resource://outer/data",
+            "name": "guide"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "resource",
+            "resource": {
+              "uri": "resource://outer/data",
+              "text": "Stored example"
+            }
+          }
+        }
+      ]
+    },
+    "matches": false
+  },
+  {
+    "name": "no link, no change",
+    "before": {
+      "description": "Plain",
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        }
+      ]
+    },
+    "expectedUris": {},
+    "after": {
+      "description": "Plain",
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Documentation mentions resource://data."
+          }
+        }
+      ]
+    },
+    "matches": true
+  }
+]
