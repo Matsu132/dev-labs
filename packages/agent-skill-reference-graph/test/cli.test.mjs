@@ -127,3 +127,25 @@ test('destinations decode entities and escaped punctuation once before resolutio
   assert.deepEqual(data(r),['a&b.md','café.md','note(sample).md','raw&amp;entity.md'].map(file=>
     ({code:'MISSING_REFERENCE',file,line:1,column:1})));
 });
+
+test('escaped prose backticks do not hide links while genuine code spans stay inert',async t=>{
+  const tick=String.fromCharCode(96),slash=String.fromCharCode(92);
+  const root=await skill(t,{
+    'SKILL.md':slash+tick+'[read](a.md)'+slash+tick,
+    'a.md':[
+      slash+tick+tick+'[inert](never-read.md)'+tick,
+      tick+'[also inert](never-read.md)'+slash+tick,
+      '[found](missing.txt)',
+    ].join('\n'),
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:3,column:1}]);
+});
+
+test('inline links with empty labels still make their destination reachable',async t=>{
+  const root=await skill(t,{'SKILL.md':'[](a.md)','a.md':'[](missing.txt)'});
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:1,column:1}]);
+});

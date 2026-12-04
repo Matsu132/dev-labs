@@ -14,11 +14,16 @@ function maskInlineCode(line){
   let last=0;
   for(let i=0;i<ticks.length;i++){
     const start=ticks[i];
+    // An escaped first backtick is prose. Any rest of this run can still
+    // open a span. Backslashes inside spans do not escape the closer.
+    const escaped=escapedAt(line,start.index)?1:0;
+    const startIndex=start.index+escaped, length=start[0].length-escaped;
+    if(length===0)continue;
     let close=i+1;
-    while(close<ticks.length&&ticks[close][0].length!==start[0].length)close++;
+    while(close<ticks.length&&ticks[close][0].length!==length)close++;
     if(close===ticks.length)continue;
     const end=ticks[close].index+ticks[close][0].length;
-    chunks.push(line.slice(last,start.index),' '.repeat(end-start.index));
+    chunks.push(line.slice(last,startIndex),' '.repeat(end-startIndex));
     i=close;last=end;
   }
   return chunks.join('')+line.slice(last);
@@ -74,7 +79,7 @@ function* links(markdown,rootFile){
     if(start){fence={quoteDepth,marker:start[1][0],length:start[1].length};continue;}
     if(/^(?: {4}|\t)/u.test(text))continue;
     const visible=maskInlineCode(text);
-    const inline=/(?<!!)\[(?:\\.|[^\[\]\\]){1,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
+    const inline=/(?<!!)\[(?:\\.|[^\[\]\\]){0,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
     for(const match of visible.matchAll(inline)){
       if(escapedAt(text,match.index))continue;
       const column=match.index+quote+1;
