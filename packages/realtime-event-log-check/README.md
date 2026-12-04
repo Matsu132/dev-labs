@@ -1,0 +1,14 @@
+# Saved Realtime event log check
+
+Run `node index.mjs fixture.jsonl` on Node 26.14.0 or later within 26.x. Provide one already saved, ordered synthetic session log. Each nonempty line is a JSON object with a `type` string. Do not supply raw user recordings or private logs. The tool does not open a session or send requests.
+
+Follow the OpenAI [server events](https://developers.openai.com/api/reference/resources/realtime/server-events) and [client events](https://developers.openai.com/api/reference/resources/realtime/client-events) for event shapes. The checker consumes a bounded subset, not the whole protocol.
+
+- Preserve `response.id` on `response.created` and `response.done`. A cancelled response terminates through `response.done` with cancelled status, not a distinct server terminal event. Client cancellation requests do not end an open response.
+- `response.created` may carry a **fixture-only** `fixture_lane`: `default`, `out_of_band`, or `unknown`. Label rows based on saved context. Without a label, a nonempty `response.conversation_id` is assumed to identify default conversation membership for this single-conversation profile; missing attribution is unknown. Only overlapping explicit or inferred default-lane responses are findings, not concurrent out-of-band or unknown responses.
+- For item correlation, preserve `item.type`, `item.id` on server conversation item fixtures, and `item.call_id` for function calls and outputs. Known predecessors are observed in server `conversation.item.added`, `conversation.item.created`, or `conversation.item.done` events and removed by `conversation.item.deleted`; omit or use `root` where applicable under the client event contract. Calls may also be observed through output-item events or the completed function-arguments event. A client send is not proof that the server accepted a new item.
+- The checker tolerates an initial `error` for a failed session setup. Use the **fixture-only**, optional `{"type":"fixture.session.closed"}` marker for an observed capture boundary; this does not claim an OpenAI close event exists. Rows after it are findings. Unknown event types are not validated beyond session boundaries.
+
+Codes: `EVENT_BEFORE_SESSION`, `EVENT_AFTER_SESSION_BOUNDARY`, `FUNCTION_OUTPUT_WITHOUT_CALL`, `RESPONSE_TERMINAL_WITHOUT_OPEN`, `DEFAULT_RESPONSE_OVERLAP`, `ITEM_PREDECESSOR_UNKNOWN`, and duplicate markers `DUPLICATE_RESPONSE` / `DUPLICATE_SESSION`. The report includes only fixed codes, one-based line numbers, and allowlisted event type labels. It does not print IDs, transcript, audio, function data, input paths, or raw exceptions.
+
+Limit: one regular UTF-8 file up to 1 MiB and 8192 nonempty rows. Do not include audio payloads; only necessary metadata is needed. Exit 0 for no findings, 1 for findings, 2 for invalid input. Run `node --test` for synthetic checks.
