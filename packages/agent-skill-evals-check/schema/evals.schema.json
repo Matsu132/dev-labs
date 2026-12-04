@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Saved Agent Skill evaluation cases",
+  "description": "Editor guidance for the agent-skill-evals-check case document. Run the CLI for local filesystem and cross-record checks.",
+  "type": "object",
+  "required": [
+    "skill_name",
+    "evals"
+  ],
+  "properties": {
+    "skill_name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"
+    },
+    "evals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/definitions/evalCase"
+      }
+    }
+  },
+  "definitions": {
+    "nonBlank": {
+      "type": "string",
+      "pattern": "[^\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+    },
+    "fixturePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!\\.{1,2}(?:/|$))[^/\\\\:\\u0000-\\u001f\\u007f]+(?:/(?!\\.{1,2}(?:/|$))[^/\\\\:\\u0000-\\u001f\\u007f]+){0,31}(?![\\s\\S])"
+    },
+    "evalCase": {
+      "type": "object",
+      "required": [
+        "id",
+        "prompt",
+        "expected_output"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "prompt": {
+          "$ref": "#/definitions/nonBlank"
+        },
+        "expected_output": {
+          "$ref": "#/definitions/nonBlank"
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/definitions/fixturePath"
+          }
+        }
+      }
+    }
+  }
+}
