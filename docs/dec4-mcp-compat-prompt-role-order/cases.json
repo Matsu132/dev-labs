@@ -1,0 +1,38 @@
+{
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "resultType": "complete",
+      "description": "発言の境界を比べる合成テンプレート",
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "例を一つ"
+          }
+        },
+        {
+          "role": "assistant",
+          "content": {
+            "type": "text",
+            "text": "架空の短い回答"
+          }
+        },
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "次の例を一つ"
+          }
+        }
+      ]
+    }
+  },
+  "expectedRoles": [
+    "user",
+    "assistant",
+    "user"
+  ]
+}
