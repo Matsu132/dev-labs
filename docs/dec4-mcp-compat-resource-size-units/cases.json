@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "text": "abc",
+      "codePoints": 3,
+      "bytes": 3
+    },
+    {
+      "text": "あいう",
+      "codePoints": 3,
+      "bytes": 9
+    }
+  ]
+}
