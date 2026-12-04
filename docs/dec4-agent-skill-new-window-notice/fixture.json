@@ -1,0 +1,17 @@
+[
+  {
+    "id": "same",
+    "html": "<a href=\"#local\">結果詳細</a>",
+    "want": true
+  },
+  {
+    "id": "new-warned",
+    "html": "<a href=\"./guide.html\" target=\"_blank\" rel=\"noopener\">手引き（別ウィンドウ）</a>",
+    "want": true
+  },
+  {
+    "id": "new-silent",
+    "html": "<a href=\"./guide.html\" target=\"_blank\" rel=\"noopener\">手引き</a>",
+    "want": false
+  }
+]
