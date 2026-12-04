@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0.4",
+  "name": "fictional-localization",
+  "description": "Example.",
+  "localization": {
+    "resources": "i18n/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "tools": [
+    {
+      "name": "sample-tool",
+      "description": "A sample tool."
+    }
+  ],
+  "prompts": [
+    {
+      "name": "sample-prompt",
+      "description": "A sample prompt."
+    }
+  ]
+}

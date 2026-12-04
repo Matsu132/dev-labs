@@ -1,0 +1,17 @@
+{
+  "locales": [
+    {
+      "locale": "ja-JP",
+      "resourcePath": "i18n/ja-JP.json",
+      "overrides": {
+        "display_name": "架空の例",
+        "tools": [
+          {
+            "name": "sample-tool",
+            "description": "例のツールです。"
+          }
+        ]
+      }
+    }
+  ]
+}
