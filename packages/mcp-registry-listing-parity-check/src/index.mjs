@@ -9,9 +9,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function optionalText(x) { return x === undefined || text(x); }
 
 // Do not project query strings, fragments, user information or any header
-// values. HTTPS template URLs are outside this narrow comparison.
-function location(x) {
-  if (!text(x) || !x.startsWith('https://') || /[{}]/.test(x)) return;
+// values. URL templates are outside this narrow comparison.
+function location(x, {allowHttp = false} = {}) {
+  if (!text(x) || !(x.startsWith('https://') || allowHttp && x.startsWith('http://')) || /[{}]/.test(x)) return;
   try {
     const url = new URL(x);
     if (!url.username && !url.password) return x.split(/[?#]/, 1)[0];
@@ -48,7 +48,7 @@ function projection(server) {
     if (!record(row) || !text(row.registryType, 64) || !text(row.identifier) || !optionalText(row.version)
       || !record(row.transport)) return;
     const id = row.identifier.startsWith('https://') ? location(row.identifier) : row.identifier;
-    const endpoint = row.transport.url === undefined ? null : location(row.transport.url);
+    const endpoint = row.transport.url === undefined ? null : location(row.transport.url, {allowHttp: true});
     if (!id || endpoint === undefined) return;
     const key = JSON.stringify(['package', row.registryType, id, row.version ?? null]);
     if (!add(key, row.transport.type, endpoint, inputNames(row.environmentVariables), inputNames(row.transport.headers, true))) return;

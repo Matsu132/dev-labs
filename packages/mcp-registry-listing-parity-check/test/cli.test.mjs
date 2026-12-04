@@ -64,3 +64,17 @@ test('rejects invalid input, duplicate JSON keys and oversized snapshots',t=>{
   assert.deepEqual(run(t,{...m,name:''},envelope(m)),{status:2,code:'INVALID_MANIFEST_IDENTITY'});
   assert.deepEqual(run(t,m,'x'.repeat(262145)),{status:2,code:'INVALID_INPUT'});
 });
+
+test('compares plain HTTP for package-local transports without accepting HTTP remotes', t => {
+  for (const type of ['sse', 'streamable-http']) {
+    const m=manifest(), a=manifest();
+    m.packages[0].transport={type,url:'http://local-package.invalid/mcp'};
+    a.packages[0].transport={type,url:'http://local-package.invalid/mcp?fixture=inert-local'};
+    assert.deepEqual(run(t,m,envelope(a)),{status:0,state:'matched',findings:[]});
+    a.packages[0].transport.url='http://local-package.invalid/other';
+    assert.deepEqual(run(t,m,envelope(a)),{status:1,state:'matched',findings:[{code:'TRANSPORT_CHANGED'}]});
+  }
+  const remote=manifest();
+  remote.remotes[0].url='http://sample.invalid/mcp';
+  assert.deepEqual(run(t,remote,envelope(remote)),{status:2,code:'UNSUPPORTED_MANIFEST_PROJECTION'});
+});
