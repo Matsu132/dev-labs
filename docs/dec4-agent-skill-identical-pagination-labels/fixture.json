@@ -1,0 +1,18 @@
+[
+  {
+    "id": "consistent",
+    "names": [
+      "結果のページ送り",
+      "結果のページ送り"
+    ],
+    "want": true
+  },
+  {
+    "id": "mismatch",
+    "names": [
+      "上部のページ送り",
+      "下部のページ送り"
+    ],
+    "want": false
+  }
+]
