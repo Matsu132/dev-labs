@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "sdkGeneration": "v1",
+      "versionArgument": null,
+      "displayedVersion": "1.0.7",
+      "origin": "invented-sdk-version"
+    },
+    {
+      "sdkGeneration": "v2",
+      "versionArgument": null,
+      "displayedVersion": "",
+      "origin": "unspecified"
+    },
+    {
+      "sdkGeneration": "v2",
+      "versionArgument": "0.4.1",
+      "displayedVersion": "0.4.1",
+      "origin": "invented-server-version"
+    }
+  ]
+}
