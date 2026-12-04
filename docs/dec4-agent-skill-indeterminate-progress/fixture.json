@@ -1,0 +1,18 @@
+[
+  {
+    "id": "known",
+    "total": 5,
+    "count": 3,
+    "want": "<progress max=\"5\" value=\"3\"></progress>"
+  },
+  {
+    "id": "unknown",
+    "count": 3,
+    "want": "<progress></progress>"
+  },
+  {
+    "id": "completed",
+    "complete": true,
+    "want": "<p>検査完了</p>"
+  }
+]
