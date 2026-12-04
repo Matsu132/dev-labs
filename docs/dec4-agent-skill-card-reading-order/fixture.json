@@ -1,0 +1,12 @@
+[
+  {
+    "id": "same",
+    "file": "ordered.html",
+    "want": true
+  },
+  {
+    "id": "visual-only-reorder",
+    "file": "reordered.html",
+    "want": false
+  }
+]
