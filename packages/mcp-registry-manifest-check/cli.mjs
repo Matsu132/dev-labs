@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {closeSync, constants, fstatSync, openSync, readSync} from 'node:fs';
+import {measureSubmission} from './submission-size.mjs';
 import {checkManifest, MAX_FILE_BYTES} from './check.mjs';
 
 function readManifest(path) {
@@ -16,7 +17,7 @@ function readManifest(path) {
     if (bytes > MAX_FILE_BYTES) return {error: 'INPUT_TOO_LARGE'};
     try {
       const json = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(buffer.subarray(0, bytes));
-      return {value: JSON.parse(json)};
+      return {value: JSON.parse(json), bytes};
     } catch {
       return {error: 'INPUT_JSON'};
     }
@@ -27,13 +28,20 @@ function readManifest(path) {
 
 let failure;
 let findings;
-if (process.argv.length !== 3 || !process.argv[2]) {
+let size;
+const args = process.argv.slice(2);
+const measure = args.length === 2 && args[0] === '--measure-submission';
+const path = measure ? args[1] : args[0];
+if ((!measure && args.length !== 1) || !path) {
   failure = 'INPUT_ARGUMENTS';
 } else {
   try {
-    const input = readManifest(process.argv[2]);
+    const input = readManifest(path);
     if (input.error) failure = input.error;
-    else findings = checkManifest(input.value);
+    else {
+      findings = checkManifest(input.value);
+      if (measure) size = measureSubmission(input.value, input.bytes);
+    }
   } catch {
     failure = 'INPUT_READ';
   }
@@ -42,6 +50,6 @@ if (failure) {
   console.error(JSON.stringify({code: failure}));
   process.exitCode = 2;
 } else {
-  console.log(JSON.stringify({findings}));
+  console.log(JSON.stringify(size ? {findings, size} : {findings}));
   process.exitCode = findings.length ? 1 : 0;
 }
