@@ -1,0 +1,39 @@
+[
+  {
+    "input": {
+      "web": "2.17.0",
+      "cli": "2.17.0",
+      "tui": "2.17.0"
+    },
+    "expected": {
+      "versionEvidence": "match",
+      "missing": [],
+      "connection": "unverified"
+    }
+  },
+  {
+    "input": {
+      "web": "2.17.0",
+      "cli": "2.16.0",
+      "tui": "2.17.0"
+    },
+    "expected": {
+      "versionEvidence": "mismatch",
+      "missing": [],
+      "connection": "unverified"
+    }
+  },
+  {
+    "input": {
+      "web": "2.17.0",
+      "cli": "2.17.0"
+    },
+    "expected": {
+      "versionEvidence": "incomplete",
+      "missing": [
+        "tui"
+      ],
+      "connection": "unverified"
+    }
+  }
+]
