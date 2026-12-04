@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "generation": "v1",
+      "boundary": "wire-model",
+      "unknown": "synthetic-extra",
+      "expected": "retained-in-model"
+    },
+    {
+      "generation": "v2",
+      "boundary": "wire-model",
+      "unknown": "synthetic-extra",
+      "expected": "omitted-from-model"
+    },
+    {
+      "generation": "v2",
+      "boundary": "server-resource-class",
+      "unknown": "synthetic-extra",
+      "expected": "validation-error"
+    }
+  ]
+}
