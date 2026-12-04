@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "sdk": "go",
+      "inputKind": "raw-bytes",
+      "input": [
+        65,
+        66
+      ],
+      "wireBlob": "QUI="
+    },
+    {
+      "sdk": "ruby",
+      "inputKind": "base64-string",
+      "input": "QUI=",
+      "wireBlob": "QUI="
+    }
+  ]
+}
