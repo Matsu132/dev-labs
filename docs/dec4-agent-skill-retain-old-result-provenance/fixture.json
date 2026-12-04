@@ -1,0 +1,22 @@
+[
+  {
+    "id": "failed",
+    "input": "next.json",
+    "valid": false,
+    "want": {
+      "showing": "previous.json",
+      "attempted": "next.json",
+      "note": "未更新"
+    }
+  },
+  {
+    "id": "accepted",
+    "input": "next.json",
+    "valid": true,
+    "want": {
+      "showing": "next.json",
+      "attempted": "next.json",
+      "note": "更新済み"
+    }
+  }
+]
