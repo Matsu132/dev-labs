@@ -1,0 +1,27 @@
+[
+  {
+    "id": "page-limit",
+    "kind": "requirement",
+    "want": "procedure"
+  },
+  {
+    "id": "wrap-check",
+    "kind": "decision",
+    "want": "procedure"
+  },
+  {
+    "id": "local-name",
+    "kind": "case-detail",
+    "want": "example-only"
+  },
+  {
+    "id": "color",
+    "kind": "case-detail",
+    "want": "example-only"
+  },
+  {
+    "id": "paper-rumor",
+    "kind": "unverified",
+    "want": "mark-unknown"
+  }
+]
