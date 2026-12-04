@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "method": "ListResourceTemplatesAsync",
+      "view": "aggregate",
+      "items": 2,
+      "perPageTtlObserved": false
+    },
+    {
+      "method": "ListResourceTemplatesAsync",
+      "view": "recorded-page",
+      "items": 1,
+      "perPageTtlObserved": true,
+      "ttlMs": 0
+    },
+    {
+      "method": "ListPromptsAsync",
+      "view": "recorded-page",
+      "items": 1,
+      "perPageTtlObserved": true,
+      "ttlMs": 2000
+    }
+  ]
+}
