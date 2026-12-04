@@ -1,0 +1,14 @@
+{
+  "name": "example-fixture-widget-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "peerDependencies": {
+    "example-fixture-widget-host": "^1.8.0 || ^2.1.0",
+    "example-fixture-widget-theme-host": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "example-fixture-widget-theme-host": {
+      "optional": true
+    }
+  }
+}
