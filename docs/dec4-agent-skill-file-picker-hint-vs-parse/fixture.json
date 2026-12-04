@@ -1,0 +1,29 @@
+[
+  {
+    "id": "valid",
+    "name": "report.json",
+    "text": "{\"checks\":[]}",
+    "want": {
+      "hint": true,
+      "parsed": true
+    }
+  },
+  {
+    "id": "not-json",
+    "name": "report.json",
+    "text": "ordinary text",
+    "want": {
+      "hint": true,
+      "parsed": false
+    }
+  },
+  {
+    "id": "extension-mismatch",
+    "name": "report.txt",
+    "text": "{}",
+    "want": {
+      "hint": false,
+      "parsed": true
+    }
+  }
+]
