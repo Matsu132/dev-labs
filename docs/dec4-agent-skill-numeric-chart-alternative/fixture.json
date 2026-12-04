@@ -1,0 +1,39 @@
+[
+  {
+    "id": "complete",
+    "alt": {
+      "goal": "検査時間の比較",
+      "trend": "増えてから減る",
+      "unit": "ms",
+      "values": [
+        3,
+        5,
+        4
+      ]
+    },
+    "want": true
+  },
+  {
+    "id": "trend-only",
+    "alt": {
+      "goal": "検査時間の比較",
+      "trend": "増えてから減る",
+      "unit": "ms"
+    },
+    "want": false
+  },
+  {
+    "id": "unit-mismatch",
+    "alt": {
+      "goal": "検査時間の比較",
+      "trend": "増えてから減る",
+      "unit": "s",
+      "values": [
+        3,
+        5,
+        4
+      ]
+    },
+    "want": false
+  }
+]
