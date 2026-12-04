@@ -1,0 +1,7 @@
+[package]
+name = "fixture-list"
+version = "0.1.0"
+edition = "2021"
+description = "Synthetic example for Cargo listing"
+readme = "README.md"
+include = ["src/**", "README.md"]
