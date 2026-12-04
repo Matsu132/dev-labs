@@ -1,0 +1,12 @@
+[
+  {
+    "id": "correct",
+    "html": "<nav aria-label=\"パンくず\"><a href=\"./index.html\">dev-labs</a><a href=\"./catalog.html\">保存JSON検査</a><span aria-current=\"page\">結果の見方</span></nav>",
+    "want": true
+  },
+  {
+    "id": "two-current",
+    "html": "<nav aria-label=\"パンくず\"><a aria-current=\"page\" href=\"./index.html\">dev-labs</a><span aria-current=\"page\">結果の見方</span></nav>",
+    "want": false
+  }
+]
