@@ -1,0 +1,29 @@
+name: Python Console Script Check
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/python-console-script-check/**'
+      - '.github/workflows/python-console-script-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.nvmrc'
+      - 'packages/python-console-script-check/**'
+      - '.github/workflows/python-console-script-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/python-console-script-check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: node --test test/*.test.mjs
+      - run: node cli.mjs examples/project-scripts.toml examples/entry_points.txt sample-tool
