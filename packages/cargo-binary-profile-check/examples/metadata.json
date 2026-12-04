@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "name": "fictional-crate",
+      "version": "1.0.0",
+      "targets": [
+        {
+          "name": "fictional-cli",
+          "kind": [
+            "bin"
+          ],
+          "crate_types": [
+            "bin"
+          ],
+          "required-features": [
+            "basic-mode"
+          ]
+        },
+        {
+          "name": "demo",
+          "kind": [
+            "example"
+          ],
+          "crate_types": [
+            "bin"
+          ]
+        }
+      ]
+    }
+  ]
+}
