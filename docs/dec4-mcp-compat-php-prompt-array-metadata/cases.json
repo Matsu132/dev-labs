@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "declared": {
+        "annotations": {
+          "priority": 0.5
+        },
+        "_meta": {
+          "example.invalid/sample": true
+        },
+        "mimeType": "text/plain"
+      },
+      "expectedRecordedFields": [
+        "_meta",
+        "annotations",
+        "mimeType"
+      ]
+    },
+    {
+      "declared": {},
+      "expectedRecordedFields": []
+    }
+  ]
+}
