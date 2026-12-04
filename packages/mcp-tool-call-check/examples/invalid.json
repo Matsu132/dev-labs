@@ -1,0 +1,26 @@
+[
+  {
+    "name": "unknown",
+    "arguments": {}
+  },
+  {
+    "name": "sample",
+    "arguments": {
+      "count": 2.5,
+      "mode": "other",
+      "extra": "SYNTHETIC-MARKER"
+    }
+  },
+  {
+    "name": "sample",
+    "arguments": {
+      "count": 3
+    }
+  },
+  {
+    "name": "open",
+    "arguments": {
+      "extra": "SYNTHETIC-MARKER"
+    }
+  }
+]

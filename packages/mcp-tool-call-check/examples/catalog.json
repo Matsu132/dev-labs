@@ -1,0 +1,57 @@
+{
+  "tools": [
+    {
+      "name": "sample",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "count",
+          "mode"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "small",
+              "large"
+            ]
+          },
+          "detail": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "open",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "enum": [
+              {
+                "left": 1,
+                "right": [
+                  true,
+                  null
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
