@@ -82,3 +82,47 @@ test('actual CLI bounds and redacts invalid local input', t => {
     assert.equal(result.stderr,JSON.stringify({code})+'\n');
   }
 });
+
+test('v2.1.2 requires UV launch configuration only in the explicit 0.4 profile', () => {
+  const strict = {requireMcpConfigV212:true};
+  const files = ['server/main.py'];
+  const missing = [{code:'MCP_CONFIG_OBJECT',path:'/manifest/server/mcp_config'}];
+  assert.deepEqual(checkBundle(good,files),[]);
+  assert.deepEqual(checkBundle(good,files,strict),missing);
+  assert.deepEqual(checkBundle({...good,server:{...good.server,mcp_config:{command:'fixture'}}},files,strict),[]);
+  assert.deepEqual(checkBundle({...good,server:{...good.server,type:'python'}},files),missing);
+  assert.deepEqual(checkBundle({...good,server:{...good.server,type:'python'}},files,strict),missing);
+  const legacy = {...good,manifest_version:'0.3'};
+  const legacyFindings = [{code:'SERVER_TYPE',path:'/manifest/server/type'}];
+  assert.deepEqual(checkBundle(legacy,files),legacyFindings);
+  assert.deepEqual(checkBundle(legacy,files,strict),legacyFindings);
+});
+
+test('CLI composes the version-specific and description checks without changing defaults', t => {
+  const dir = mkdtempSync(join(tmpdir(),'mcpb-check-profile-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const manifest = join(dir,'manifest.json');
+  const listing = join(dir,'files.json');
+  writeFileSync(manifest,JSON.stringify({...good,tools:[{name:'read-example'}]}));
+  writeFileSync(listing,JSON.stringify(['server/main.py']));
+
+  const ordinary = run(manifest,listing);
+  assert.equal(ordinary.status,0,ordinary.stderr);
+  assert.deepEqual(JSON.parse(ordinary.stdout),{findings:[]});
+
+  const version = '--require-mcp-config-v2.1.2';
+  const descriptions = '--require-tool-descriptions';
+  for (const flags of [[version,descriptions],[descriptions,version]]) {
+    const result = run(...flags,manifest,listing);
+    assert.equal(result.status,1,result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).findings,[
+      {code:'MCP_CONFIG_OBJECT',path:'/manifest/server/mcp_config'},
+      {code:'TOOL_DESCRIPTION',path:'/manifest/tools/0/description'},
+    ]);
+  }
+  for (const args of [[version,version,manifest,listing],[manifest,version,listing]]) {
+    const invalid = run(...args);
+    assert.equal(invalid.status,2);
+    assert.deepEqual(JSON.parse(invalid.stderr),{code:'INPUT_ARGUMENTS'});
+  }
+});

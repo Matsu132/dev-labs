@@ -22,8 +22,19 @@ function read(path) {
 }
 
 const supplied = process.argv.slice(2);
-const requireToolDescriptions = supplied[0] === '--require-tool-descriptions';
-const args = requireToolDescriptions ? supplied.slice(1) : supplied;
+const options = {
+  '--require-tool-descriptions': 'requireToolDescriptions',
+  '--require-mcp-config-v2.1.2': 'requireMcpConfigV212',
+};
+const selected = {};
+let index = 0;
+while (index < supplied.length && Object.hasOwn(options,supplied[index])) {
+  const key = options[supplied[index]];
+  if (selected[key]) break;
+  selected[key] = true;
+  index += 1;
+}
+const args = supplied.slice(index);
 let error;
 let findings;
 if (args.length !== 2 || args.some(arg => !arg || arg.startsWith('-'))) error = 'INPUT_ARGUMENTS';
@@ -31,7 +42,7 @@ else {
   const manifest = read(args[0]);
   const listing = read(args[1]);
   error = manifest.error ?? listing.error;
-  if (!error) findings = checkBundle(manifest.value,listing.value,{requireToolDescriptions});
+  if (!error) findings = checkBundle(manifest.value,listing.value,selected);
 }
 if (error) {
   console.error(JSON.stringify({code:error}));

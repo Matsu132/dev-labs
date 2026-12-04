@@ -23,7 +23,7 @@ function maybeCredential(name) {
     /(?:^| )(?:api key|private key)(?: |$)/.test(joined);
 }
 
-export function checkBundle(manifest,list,{requireToolDescriptions = false} = {}) {
+export function checkBundle(manifest,list,{requireToolDescriptions = false, requireMcpConfigV212 = false} = {}) {
   const findings = [];
   const add = (code,path) => findings.push({code,path});
   const files = new Set();
@@ -102,7 +102,9 @@ export function checkBundle(manifest,list,{requireToolDescriptions = false} = {}
     else if (validList && !files.has(name)) add('SERVER_ENTRY_NOT_LISTED','/manifest/server/entry_point');
     const mcp = server.mcp_config;
     const mcpPath = '/manifest/server/mcp_config';
-    if (server.type !== 'uv' || own(server,'mcp_config')) config(mcp,mcpPath,true);
+    // MCPB CLI v2.1.2 requires mcp_config for every type in manifest 0.4.
+    const requiresConfig = server.type !== 'uv' || (profile === '0.4' && requireMcpConfigV212);
+    if (requiresConfig || own(server,'mcp_config')) config(mcp,mcpPath,true);
     if (object(mcp) && own(mcp,'platform_overrides')) {
       const overrides = mcp.platform_overrides;
       const path = mcpPath + '/platform_overrides';
