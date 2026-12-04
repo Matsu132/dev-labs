@@ -28,6 +28,8 @@ Packages have their own setup and test instructions. Follow the package README t
 
 - [Network security review](skills/network-security-review/SKILL.md) — a review checklist for unexpected external communication and information disclosure in MCP servers, skills and plugins.
 
+See the [full skill index](skills/README.md) to choose a debugging runbook or an MCP verification or migration guide.
+
 ## Use from Codex
 
 With Git and Node.js 26 LTS installed (26.14.0 or later in the 26.x line; see `.nvmrc`), register the MCP server directly from GitHub:

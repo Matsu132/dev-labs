@@ -25,6 +25,8 @@ TypeScriptで作った、MCP関連ツールと開発者向けOSSのコレクシ�
 
 - [ネットワークセキュリティレビュー](skills/network-security-review/SKILL.md) — MCPサーバーやスキル、プラグインに、想定外の外部通信や情報開示がないかを確認するチェックリストです。
 
+[スキル一覧](skills/README.md)から、症状に合うデバッグ手順や、MCPの検証・移行ガイドを選べます。
+
 ## Codexから使う
 
 GitとNode.js 26 LTS（26.14.0以上の26.x。詳細は `.nvmrc`）を用意すると、GitHubからMCPサーバーを直接登録できます。
