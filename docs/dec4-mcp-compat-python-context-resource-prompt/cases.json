@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "kind": "resource",
+      "v1Context": "get_context()",
+      "v2ContextParameter": {
+        "name": "callContext",
+        "annotation": "Context"
+      },
+      "originalPublicParameters": [
+        "memoId"
+      ],
+      "v2PublicParameters": [
+        "memoId"
+      ]
+    },
+    {
+      "kind": "prompt",
+      "v1Context": "get_context()",
+      "v2ContextParameter": {
+        "name": "ctx",
+        "annotation": "Context"
+      },
+      "originalPublicParameters": [
+        "topic"
+      ],
+      "v2PublicParameters": [
+        "topic"
+      ]
+    }
+  ]
+}
