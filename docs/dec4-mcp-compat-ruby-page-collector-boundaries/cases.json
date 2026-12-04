@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "api": "list_resources",
+      "returnView": "one-page",
+      "stop": "continuation-present"
+    },
+    {
+      "api": "prompts",
+      "returnView": "collection",
+      "stop": "terminal-page"
+    },
+    {
+      "api": "resources",
+      "returnView": "collection",
+      "stop": "repeated-cursor-stopped"
+    },
+    {
+      "api": "prompts",
+      "returnView": "no-successful-collection",
+      "stop": "PaginationLimitError"
+    }
+  ]
+}
