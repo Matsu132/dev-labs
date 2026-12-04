@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "uri": "memo://desk/index",
+      "v1Type": "AnyUrl",
+      "v2Type": "str",
+      "attributeRead": "not-directly-available"
+    },
+    {
+      "uri": "memo/index",
+      "v1Type": "not-accepted-by-AnyUrl",
+      "v2Type": "str",
+      "attributeRead": "not-directly-available"
+    }
+  ]
+}
