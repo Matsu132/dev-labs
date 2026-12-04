@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "wire": {
+        "type": "text",
+        "text": "合成",
+        "annotations": {
+          "priority": 0.8
+        }
+      },
+      "intent": "explicit-annotation"
+    },
+    {
+      "wire": {
+        "type": "text",
+        "text": "合成"
+      },
+      "intent": "no-annotation"
+    }
+  ],
+  "rustStorage": {
+    "v1": "Annotated wrapper",
+    "v2": "inline annotations"
+  }
+}
