@@ -1,0 +1,9 @@
+{
+  "architecture": "amd64",
+  "os": "linux",
+  "config": {
+    "Labels": {
+      "io.modelcontextprotocol.server.name": "invalid.example/sample-mcp"
+    }
+  }
+}
