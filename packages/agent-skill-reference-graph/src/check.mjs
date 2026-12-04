@@ -78,10 +78,14 @@ function* links(markdown,rootFile){
     const text=line.slice(quote);
     if(fence){
       const end=/^ {0,3}(\x60{3,}|~{3,})[ \t]*$/u.exec(text);
-      if(end&&fence.quoteDepth===quoteDepth&&end[1][0]===fence.marker&&end[1].length>=fence.length)fence=null;
-      else if(fence.quoteDepth>quoteDepth)fence=null;
+      if(end&&fence.quoteDepth===quoteDepth&&end[1][0]===fence.marker&&end[1].length>=fence.length){
+        fence=null;
+        continue;
+      }
+      // Leaving a quote ends its fence; the current line belongs to the
+      // outer context and can itself open a new fence.
+      if(fence.quoteDepth>quoteDepth)fence=null;
       else continue;
-      if(end)continue;
     }
     const start=/^ {0,3}(\x60{3,}|~{3,})/u.exec(text);
     // CommonMark disallows backticks in a backtick fence's info string.

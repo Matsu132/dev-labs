@@ -190,3 +190,14 @@ test('plain and angle destinations preserve literal paired backticks, but prose 
     {code:'MISSING_REFERENCE',file:plain,line:1,column:1},
   ]);
 });
+
+test('leaving an unclosed quoted fence reprocesses the first outer fence opener',async t=>{
+  const ticks=String.fromCharCode(96).repeat(3);
+  const root=await skill(t,{
+    'SKILL.md':'[read](a.md)',
+    'a.md':['> ~~~','> quoted example',ticks,'[inert](example.md)',ticks,'[checked](missing-note.txt)'].join('\n'),
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:6,column:1}]);
+});
