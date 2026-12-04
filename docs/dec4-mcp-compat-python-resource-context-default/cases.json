@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "shape": "static",
+      "contextParameter": false,
+      "expected": "allowed-shape"
+    },
+    {
+      "shape": "static",
+      "contextParameter": true,
+      "otherParameters": 0,
+      "expected": "rejected-at-registration"
+    },
+    {
+      "shape": "template",
+      "contextParameter": true,
+      "queryParameter": "limit",
+      "defaultValue": 10,
+      "expected": "allowed-shape"
+    },
+    {
+      "shape": "template",
+      "contextParameter": true,
+      "queryParameter": "limit",
+      "expected": "rejected-no-query-default"
+    }
+  ]
+}
