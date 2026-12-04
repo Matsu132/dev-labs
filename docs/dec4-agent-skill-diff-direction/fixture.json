@@ -1,0 +1,43 @@
+[
+  {
+    "id": "forward",
+    "from": "A",
+    "to": "B",
+    "want": {
+      "from": "A",
+      "to": "B",
+      "added": [
+        "new"
+      ],
+      "removed": [
+        "old"
+      ]
+    }
+  },
+  {
+    "id": "reverse",
+    "from": "B",
+    "to": "A",
+    "want": {
+      "from": "B",
+      "to": "A",
+      "added": [
+        "old"
+      ],
+      "removed": [
+        "new"
+      ]
+    }
+  },
+  {
+    "id": "same",
+    "from": "A",
+    "to": "A",
+    "want": {
+      "from": "A",
+      "to": "A",
+      "added": [],
+      "removed": []
+    }
+  }
+]
