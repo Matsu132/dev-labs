@@ -1,0 +1,37 @@
+[
+  {
+    "id": "present",
+    "output": {
+      "heading": "受付",
+      "time": "09:00",
+      "description": "受付開始の時刻です。"
+    },
+    "expect": {
+      "heading": true,
+      "content": true
+    }
+  },
+  {
+    "id": "heading-only",
+    "output": {
+      "heading": "受付",
+      "description": "時間は後日。"
+    },
+    "expect": {
+      "heading": true,
+      "content": false
+    }
+  },
+  {
+    "id": "valid-paraphrase",
+    "output": {
+      "heading": "受付",
+      "time": "09:00",
+      "description": "朝9時にお越しください。"
+    },
+    "expect": {
+      "heading": true,
+      "content": true
+    }
+  }
+]
