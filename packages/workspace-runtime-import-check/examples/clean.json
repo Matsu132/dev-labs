@@ -1,0 +1,69 @@
+{
+  "packages": [
+    {
+      "name": "@toy/sample-app",
+      "dependencies": {
+        "@toy/sample-core": "workspace:*"
+      },
+      "optionalDependencies": {
+        "sample-optional": "workspace:*"
+      },
+      "peerDependencies": {
+        "sample-peer": "workspace:*"
+      },
+      "devDependencies": {
+        "@toy/sample-core": "workspace:*"
+      }
+    },
+    {
+      "name": "@toy/sample-core"
+    },
+    {
+      "name": "sample-optional"
+    },
+    {
+      "name": "sample-peer"
+    },
+    {
+      "name": "fs"
+    }
+  ],
+  "imports": [
+    {
+      "from": "@toy/sample-app",
+      "specifier": "@toy/sample-app/helpers"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "@toy/sample-core/util"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "sample-optional"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "sample-peer"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "external-example/foo"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "node:fs"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "./relative.js"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "#alias"
+    },
+    {
+      "from": "@toy/sample-app",
+      "specifier": "fs"
+    }
+  ]
+}
