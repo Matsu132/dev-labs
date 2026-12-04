@@ -1,0 +1,6 @@
+[
+  "server/example",
+  "server/example.exe",
+  "config/base.json",
+  "config/windows.json"
+]

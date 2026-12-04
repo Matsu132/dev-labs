@@ -1,0 +1,20 @@
+{
+  "manifest_version": "0.4",
+  "server": {
+    "type": "binary",
+    "mcp_config": {
+      "command": "server/example",
+      "args": [
+        "./config/base.json"
+      ],
+      "platform_overrides": {
+        "win32": {
+          "command": "server/example.exe",
+          "args": [
+            "${__dirname}/config/windows.json"
+          ]
+        }
+      }
+    }
+  }
+}
