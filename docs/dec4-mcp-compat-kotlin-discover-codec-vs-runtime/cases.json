@@ -1,0 +1,17 @@
+{
+  "sdk": "0.16.0",
+  "cases": [
+    {
+      "evidence": "experimental-types-and-codecs",
+      "conclusion": "type-support-only"
+    },
+    {
+      "evidence": "saved-synthetic-discover-json",
+      "conclusion": "no-live-execution-evidence"
+    },
+    {
+      "evidence": "release-notes-client-server-do-not-use-types-yet",
+      "conclusion": "do-not-claim-runtime-support"
+    }
+  ]
+}
