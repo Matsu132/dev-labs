@@ -76,7 +76,11 @@ function* links(markdown,rootFile){
       if(end)continue;
     }
     const start=/^ {0,3}(\x60{3,}|~{3,})/u.exec(text);
-    if(start){fence={quoteDepth,marker:start[1][0],length:start[1].length};continue;}
+    // CommonMark disallows backticks in a backtick fence's info string.
+    if(start&&(start[1][0]!=='\x60'||!text.slice(start[0].length).includes('\x60'))){
+      fence={quoteDepth,marker:start[1][0],length:start[1].length};
+      continue;
+    }
     if(/^(?: {4}|\t)/u.test(text))continue;
     const visible=maskInlineCode(text);
     const inline=/\[(?:\\.|[^\[\]\\]){0,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;

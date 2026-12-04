@@ -161,3 +161,16 @@ test('literal escaped exclamation before an inline link is not an image',async t
   assert.equal(r.status,1);
   assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:1,column:1}]);
 });
+
+test('backticks in info text prevent opening a backtick fence but not a tilde fence',async t=>{
+  const ticks=String.fromCharCode(96).repeat(3);
+  const root=await skill(t,{
+    'SKILL.md':ticks+'sample'+ticks+'\n[read](a.md)',
+    'a.md':['~~~info'+ticks,'[ignored](no-one.md)','~~~',
+      ticks+'text','[ignored](no-two.md)',ticks,
+      '[checked](missing-note.txt)'].join('\n'),
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:7,column:1}]);
+});
