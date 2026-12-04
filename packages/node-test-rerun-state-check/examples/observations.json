@@ -1,0 +1,10 @@
+[
+  {
+    "id": "synthetic/toy.test.js:55:2",
+    "outcome": "failed"
+  },
+  {
+    "id": "synthetic/toy.test.js:10:2",
+    "outcome": "unknown"
+  }
+]
