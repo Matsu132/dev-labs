@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "strict": true,
+    "rootDir": "src",
+    "outDir": "out",
+    "paths": {
+      "demo-alias": [
+        "./src/color.mts"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}
