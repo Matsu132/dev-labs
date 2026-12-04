@@ -1,0 +1,17 @@
+{
+  "metadataPath": "synthetic_wheel-1.0.dist-info/METADATA",
+  "members": [
+    {
+      "path": "synthetic_wheel-1.0.dist-info/METADATA",
+      "kind": "file"
+    },
+    {
+      "path": "synthetic_wheel-1.0.dist-info/licenses/LICENSE",
+      "kind": "file"
+    },
+    {
+      "path": "synthetic_wheel-1.0.dist-info/licenses/third-party/NOTICE.txt",
+      "kind": "file"
+    }
+  ]
+}
