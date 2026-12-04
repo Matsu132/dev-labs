@@ -77,3 +77,30 @@ test('ordinary inline syntax and images with empty alternative text are checked'
   });
   assert.deepEqual(report(run(root,'README.md'),1),[row('LINK_MISSING',0,2)]);
 });
+
+test('checks outer destinations of linked images and balanced bracket labels',t=>{
+  const root=fixture(t,{
+    'README.md':'[![icon](assets/icon.png)](docs/PRIVATE-missing.md)\n'+
+      '[guide [draft]](docs/Guide.md#PRIVATE-missing)\n'+
+      '[![badge](assets/PRIVATE-missing.png)](docs/Guide.md#setup)\n'+
+      '[guide [current]](docs/Guide.md#setup)',
+    'docs/Guide.md':'# Setup',
+    'assets/icon.png':'inert asset',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[
+    row('LINK_MISSING',0,1),row('ANCHOR_MISSING',0,2),row('LINK_MISSING',0,3),
+  ]);
+});
+test('plain and angle-bracket destinations permit surrounding whitespace',t=>{
+  const root=fixture(t,{
+    'README.md':'[missing]( docs/PRIVATE-missing.md )\n'+
+      '[bad anchor](\tdocs/Guide.md#PRIVATE-missing \t)\n'+
+      '[valid]( docs/Guide.md#setup )\n'+
+      '[angle file]( <docs/Guide file.md> )',
+    'docs/Guide.md':'# Setup',
+    'docs/Guide file.md':'# Notes',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[
+    row('LINK_MISSING',0,1),row('ANCHOR_MISSING',0,2),
+  ]);
+});

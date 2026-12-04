@@ -110,20 +110,24 @@ function maskCode(line){
   return plain+line.slice(end);
 }
 function* inlineLinks(line){
-  let opener=-1;
+  const openers=[];
+  const blank=c=>c===' '||c==='\t';
   for(let i=0;i<line.length;i++){
-    if(line[i]==='['){opener=i;continue;}
-    if(line[i]!==']'||opener<0)continue;
-    const index=opener;
-    opener=-1;
+    if(line[i]==='['&&!escaped(line,i)){openers.push(i);continue;}
+    if(line[i]!==']'||!openers.length||escaped(line,i))continue;
+    const index=openers.pop();
     if(line[i+1]!=='(')continue;
-    const first=i+2,angle=line[first]==='<',start=first+(angle?1:0);
+    let first=i+2;
+    while(blank(line[first]))first++;
+    const angle=line[first]==='<',start=first+(angle?1:0);
     let end=start;
     while(end<line.length&&(angle?line[end]!=='>':!/[\s)]/u.test(line[end])))end++;
-    const close=end+(angle?1:0);
+    let close=end;
+    if(angle&&line[end]==='>')close++;
+    while(blank(line[close]))close++;
     if(end>start&&line[close]===')')yield {index,raw:line.slice(start,end)};
-    // Consumed destination characters are not scanned again as label tokens.
-    i=line[close]===')'?close:end-1;
+    // Advance past scanned text; retain enclosing labels, as in a linked image.
+    i=line[close]===')'?close:Math.max(first-1,close-1);
   }
 }
 
