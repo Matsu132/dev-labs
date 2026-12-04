@@ -1,0 +1,27 @@
+[
+  {
+    "id": "pass",
+    "record": "{\"id\":\"a\",\"pages\":1}",
+    "want": "pass"
+  },
+  {
+    "id": "fail",
+    "record": "{\"id\":\"a\",\"pages\":2}",
+    "want": "fail"
+  },
+  {
+    "id": "bad-json",
+    "record": "{\"id\":",
+    "want": "unreadable"
+  },
+  {
+    "id": "wrong-target",
+    "record": "{\"id\":\"b\",\"pages\":1}",
+    "want": "wrong-target"
+  },
+  {
+    "id": "bad-shape",
+    "record": "{\"id\":\"a\",\"pages\":false}",
+    "want": "unreadable"
+  }
+]
