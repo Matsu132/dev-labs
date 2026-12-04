@@ -1,0 +1,61 @@
+[
+  {
+    "id": "composition",
+    "events": [
+      [
+        "compositionstart",
+        ""
+      ],
+      [
+        "input",
+        "けん"
+      ],
+      [
+        "input",
+        "けんさ"
+      ],
+      [
+        "compositionend",
+        "検査"
+      ],
+      [
+        "input",
+        "検査"
+      ]
+    ],
+    "want": [
+      "検査"
+    ]
+  },
+  {
+    "id": "ordinary",
+    "events": [
+      [
+        "input",
+        "a"
+      ],
+      [
+        "input",
+        "ab"
+      ]
+    ],
+    "want": [
+      "a",
+      "ab"
+    ]
+  },
+  {
+    "id": "unfinished",
+    "events": [
+      [
+        "compositionstart",
+        ""
+      ],
+      [
+        "input",
+        "けん"
+      ]
+    ],
+    "want": []
+  }
+]
