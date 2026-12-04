@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "handlerKind": "string",
+      "syntheticValue": "見出し",
+      "expectedTexts": [
+        "見出し"
+      ]
+    },
+    {
+      "handlerKind": "IEnumerable<string>",
+      "syntheticValue": [
+        "見出し",
+        "補足"
+      ],
+      "expectedTexts": [
+        "見出し",
+        "補足"
+      ]
+    },
+    {
+      "handlerKind": "ReadResourceResult",
+      "syntheticValue": {
+        "contents": [
+          {
+            "uri": "memo://a",
+            "text": "見出し"
+          }
+        ]
+      },
+      "expectedTexts": [
+        "見出し"
+      ]
+    }
+  ]
+}
