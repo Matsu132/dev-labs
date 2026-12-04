@@ -1,0 +1,10 @@
+{
+  "entries": [
+    "one/nested/SKILL.md",
+    "one/notes.txt"
+  ],
+  "requiredCompanions": [
+    "notes.txt",
+    "assets/補足.txt"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [
+    "one/SKILL.md",
+    "two/extra.txt"
+  ],
+  "requiredCompanions": [
+    "assets/補足.txt"
+  ]
+}

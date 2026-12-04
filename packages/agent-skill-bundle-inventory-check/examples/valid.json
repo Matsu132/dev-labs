@@ -1,0 +1,11 @@
+{
+  "entries": [
+    "example-skill/SKILL.md",
+    "example-skill/assets/補足.txt",
+    "example-skill/notes.txt"
+  ],
+  "requiredCompanions": [
+    "assets/補足.txt",
+    "notes.txt"
+  ]
+}
