@@ -1,0 +1,31 @@
+[
+  {
+    "id": "ja",
+    "locale": "ja",
+    "want": {
+      "label": "用紙サイズ",
+      "id": "label-demo",
+      "flag": "--paper-size"
+    }
+  },
+  {
+    "id": "en",
+    "locale": "en",
+    "want": {
+      "label": "Paper size",
+      "id": "label-demo",
+      "flag": "--paper-size"
+    }
+  },
+  {
+    "id": "unknown",
+    "locale": "es",
+    "want": {
+      "unsupported": "es",
+      "supported": [
+        "ja",
+        "en"
+      ]
+    }
+  }
+]
