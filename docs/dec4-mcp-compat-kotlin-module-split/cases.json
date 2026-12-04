@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "intent": "resource-read-consumer",
+      "coordinates": "io.modelcontextprotocol:kotlin-sdk-client"
+    },
+    {
+      "intent": "prompt-provider",
+      "coordinates": "io.modelcontextprotocol:kotlin-sdk-server"
+    },
+    {
+      "intent": "both",
+      "coordinates": "io.modelcontextprotocol:kotlin-sdk"
+    }
+  ]
+}
