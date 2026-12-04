@@ -1,0 +1,34 @@
+[
+  {
+    "id": "success-with-duplicate",
+    "states": [
+      "waiting",
+      "intermediate",
+      "intermediate",
+      "success",
+      "success"
+    ],
+    "want": {
+      "announcements": [
+        "完了"
+      ],
+      "focus": "inspectButton"
+    }
+  },
+  {
+    "id": "failed-with-duplicate",
+    "states": [
+      "waiting",
+      "intermediate",
+      "intermediate",
+      "failure",
+      "failure"
+    ],
+    "want": {
+      "announcements": [
+        "要確認"
+      ],
+      "focus": "inspectButton"
+    }
+  }
+]
