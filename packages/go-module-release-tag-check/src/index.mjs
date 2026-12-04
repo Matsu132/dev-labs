@@ -2,7 +2,13 @@ const own = (o,k) => Object.hasOwn(o,k);
 const object = o => o!==null && typeof o==='object' && !Array.isArray(o);
 const segment = s => s!=='.' && s!=='..' && /^[A-Za-z0-9_~.-]{1,96}$/.test(s);
 const slashPath = s => typeof s==='string' && s.length>0 && s.length<=512 && s.split('/').every(segment);
-const modulePath = s => slashPath(s) && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+\//.test(s);
+function moduleSegment(s) {
+  if (s.startsWith('.') || s.endsWith('.')) return false;
+  const prefix=s.split('.',1)[0];
+  return !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(prefix) && !/~[0-9]+$/.test(prefix);
+}
+const modulePath = s => slashPath(s) && /^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)+\//.test(s)
+  && s.split('/').every(moduleSegment);
 const suffixPattern = /^v(0|[1-9][0-9]{0,5})$/;
 
 function readModule(source) {

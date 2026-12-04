@@ -52,3 +52,25 @@ test('malformed and ambiguous metadata reports a fixed invalid-input status',t=>
   assert.deepEqual(run(t,mod(),'{"tag":"v1.0.0","ta\\u0067":"v1.0.1"}'),{status:2,code:'DUPLICATE_JSON_PROPERTY',input:'release-profile'});
   assert.deepEqual(run(t,'x'.repeat(65537),profile('v1.0.0')),{status:2,code:'INVALID_INPUT'});
 });
+
+test('rejects invalid module path elements in either module declaration or repository prefix',t=>{
+  const cases=['.tools','tools.','NuL.docs','CoM9','tool~12.docs','tool~1'];
+  for(const element of cases){
+    const path=root+'/'+element;
+    assert.deepEqual(run(t,mod(path),profile(element+'/v1.0.0',element)),
+      {status:2,code:'UNSUPPORTED_MODULE_DIRECTIVE'});
+    assert.deepEqual(run(t,mod(),profile('v1.0.0','.',path)),
+      {status:2,code:'INVALID_RELEASE_PROFILE'});
+  }
+  assert.deepEqual(run(t,mod('-example.invalid/inert'),profile('v1.0.0')),
+    {status:2,code:'UNSUPPORTED_MODULE_DIRECTIVE'});
+});
+
+test('uses distinct lexical rules for module paths and the saved directory and tag',t=>{
+  const relative='tools~1';
+  assert.deepEqual(run(t,mod(root+'/tools'),profile(relative+'/v1.0.0',relative)),
+    result(1,'findings','submodule','MODULE_DIRECTORY_MISMATCH'));
+  const valid='console~beta.com1';
+  assert.deepEqual(run(t,mod(root+'/'+valid),profile(valid+'/v1.0.0',valid)),
+    result(0,'matched','submodule'));
+});
