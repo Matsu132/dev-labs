@@ -1,0 +1,10 @@
+{
+  "tools": [
+    {
+      "name": "fictional-render",
+      "_meta": {
+        "ui/resourceUri": "ui://sample.invalid/fictional"
+      }
+    }
+  ]
+}
