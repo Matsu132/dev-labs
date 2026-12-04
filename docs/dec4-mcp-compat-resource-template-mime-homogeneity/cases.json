@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "types": [
+        "text/plain",
+        "text/plain"
+      ],
+      "templateMime": "text/plain"
+    },
+    {
+      "types": [
+        "text/plain",
+        "text/markdown"
+      ],
+      "templateMime": null
+    }
+  ]
+}
