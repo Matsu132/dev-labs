@@ -109,7 +109,24 @@ function maskCode(line){
   }
   return plain+line.slice(end);
 }
-const link=/\[[^\]\r\n]+\]\((?:<([^>\r\n]+)>|([^()\s]+))(?:[ \t]+(?:"[^"]*"|'[^']*'))?[ \t]*\)/gu;
+function* inlineLinks(line){
+  let opener=-1;
+  for(let i=0;i<line.length;i++){
+    if(line[i]==='['){opener=i;continue;}
+    if(line[i]!==']'||opener<0)continue;
+    const index=opener;
+    opener=-1;
+    if(line[i+1]!=='(')continue;
+    const first=i+2,angle=line[first]==='<',start=first+(angle?1:0);
+    let end=start;
+    while(end<line.length&&(angle?line[end]!=='>':!/[\s)]/u.test(line[end])))end++;
+    const close=end+(angle?1:0);
+    if(end>start&&line[close]===')')yield {index,raw:line.slice(start,end)};
+    // Consumed destination characters are not scanned again as label tokens.
+    i=line[close]===')'?close:end-1;
+  }
+}
+
 function escaped(line,index){
   let n=0;while(index>0&&line[--index]==='\\')n++;
   return n%2===1;
@@ -135,9 +152,8 @@ function check(root,sources){
     const current=lookup(from);
     if(current.error){add(current.error,source);continue;}
     for(const {line,number} of current.rows){
-      for(const m of maskCode(line).matchAll(link)){
-        const raw=m[1]??m[2];
-        if(escaped(line,m.index)||/^(?:[a-z][a-z0-9+.-]*:|\/)/iu.test(raw))continue;
+      for(const {index,raw} of inlineLinks(maskCode(line))){
+        if(escaped(line,index)||/^(?:[a-z][a-z0-9+.-]*:|\/)/iu.test(raw))continue;
         if(++count>maxLinks)return [{code:'WORK_LIMIT',source,line:number}];
         const hash=raw.indexOf('#'),rawPath=hash<0?raw:raw.slice(0,hash),rawFragment=hash<0?'':raw.slice(hash+1);
         if(rawPath.includes('?'))continue;

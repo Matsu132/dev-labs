@@ -66,3 +66,14 @@ test('bounds input and restricts sources to the supported root locations',t=>{
   assert.equal(invalid.status,2);
   assert.equal(invalid.stderr,'{"code":"INPUT_ARGUMENTS"}\n');
 });
+
+test('ordinary inline syntax and images with empty alternative text are checked',t=>{
+  const root=fixture(t,{
+    'README.md':'Notes [draft] use [start](docs/Guide.md#setup). ![](assets/icon.png)\n'+
+      'Next [guide](docs/Guide.md) and ![](assets/PRIVATE-missing.png).\n'+
+      'Unlinked [aside] does not prevent [the next link](docs/Guide.md#setup).',
+    'docs/Guide.md':'# Setup',
+    'assets/icon.png':'inert asset',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[row('LINK_MISSING',0,2)]);
+});
