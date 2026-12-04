@@ -1,0 +1,37 @@
+[
+  {
+    "id": "both",
+    "ops": [
+      "row1",
+      "row2"
+    ],
+    "want": {
+      "row1": {
+        "controls": "panel1",
+        "expanded": true
+      },
+      "row2": {
+        "controls": "panel2",
+        "expanded": true
+      }
+    }
+  },
+  {
+    "id": "close-one",
+    "ops": [
+      "row1",
+      "row2",
+      "row1"
+    ],
+    "want": {
+      "row1": {
+        "controls": "panel1",
+        "expanded": false
+      },
+      "row2": {
+        "controls": "panel2",
+        "expanded": true
+      }
+    }
+  }
+]
