@@ -1,0 +1,12 @@
+{
+  "features": [
+    {
+      "id": "format-table",
+      "available": false
+    },
+    {
+      "id": "text-lines",
+      "available": true
+    }
+  ]
+}

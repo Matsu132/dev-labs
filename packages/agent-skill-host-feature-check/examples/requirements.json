@@ -1,0 +1,16 @@
+{
+  "requirements": [
+    {
+      "id": "text-lines",
+      "required": true
+    },
+    {
+      "id": "format-table",
+      "required": false
+    },
+    {
+      "id": "draw-shapes",
+      "required": false
+    }
+  ]
+}
