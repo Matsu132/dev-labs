@@ -1,0 +1,12 @@
+[
+  {
+    "id": "names",
+    "html": "<button aria-label=\"余白の結果をコピー\"><span aria-hidden=\"true\">⧉</span></button><button aria-label=\"折り返しの結果をコピー\"><span aria-hidden=\"true\">⧉</span></button>",
+    "want": true
+  },
+  {
+    "id": "ambiguous",
+    "html": "<button aria-label=\"コピー\">⧉</button><button aria-label=\"コピー\">⧉</button>",
+    "want": false
+  }
+]
