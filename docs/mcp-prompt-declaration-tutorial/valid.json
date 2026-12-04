@@ -1,0 +1,42 @@
+{
+  "catalog": {
+    "prompts": [
+      {
+        "name": "note_outline",
+        "arguments": [
+          {
+            "name": "topic",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "prompts/get",
+        "params": {
+          "name": "note_outline",
+          "arguments": {
+            "topic": "Weekend garden notes"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "resultType": "complete",
+          "messages": [
+            {
+              "role": "user",
+              "content": {
+                "type": "text",
+                "text": "Synthetic note heading: weekend garden."
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
