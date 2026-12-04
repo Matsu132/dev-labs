@@ -1,0 +1,29 @@
+name: Python Sdist Layout Check
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/python-sdist-layout-check/**'
+      - '.github/workflows/python-sdist-layout-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.nvmrc'
+      - 'packages/python-sdist-layout-check/**'
+      - '.github/workflows/python-sdist-layout-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/python-sdist-layout-check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: node --test test/*.test.mjs
+      - run: node cli.mjs examples/snapshot.json examples/PKG-INFO
