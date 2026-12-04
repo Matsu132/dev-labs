@@ -1,0 +1,12 @@
+[
+  {
+    "id": "matches",
+    "filename": "with-headers.html",
+    "want": true
+  },
+  {
+    "id": "swapped-row-header",
+    "filename": "swapped-row-headers.html",
+    "want": false
+  }
+]
