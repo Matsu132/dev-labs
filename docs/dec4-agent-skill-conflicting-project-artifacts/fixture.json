@@ -1,0 +1,48 @@
+[
+  {
+    "id": "authoritative",
+    "sources": [
+      {
+        "role": "old-example",
+        "width": 10
+      },
+      {
+        "role": "current-policy",
+        "width": 12
+      }
+    ],
+    "want": {
+      "use": 12
+    }
+  },
+  {
+    "id": "conflict",
+    "sources": [
+      {
+        "role": "current-policy",
+        "width": 12
+      },
+      {
+        "role": "current-policy",
+        "width": 14
+      }
+    ],
+    "want": {
+      "use": null,
+      "reason": "conflict"
+    }
+  },
+  {
+    "id": "example-only",
+    "sources": [
+      {
+        "role": "old-example",
+        "width": 10
+      }
+    ],
+    "want": {
+      "use": null,
+      "reason": "not-confirmed"
+    }
+  }
+]
