@@ -30,8 +30,12 @@ function readTag(tag) {
   const version=parts.pop();
   const m=/^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version);
   if (!m) return;
-  if (m[4] && (m[4].split('.').some(x=>/^0\d+$/.test(x))
-    || /(?:^|\.)\d{14}-[0-9a-f]{12}$/i.test(m[4]))) return;
+  const pre=m[4];
+  if (pre && pre.split('.').some(x=>/^0\d+$/.test(x))) return;
+  // Within the supported SemVer subset, Go recognizes both the no-base
+  // form and the terminal 0.timestamp-revision forms as pseudo-versions.
+  if (pre && ((m[2]==='0' && m[3]==='0' && /^\d{14}-[A-Za-z0-9]+$/.test(pre))
+    || /(?:^|\.)0\.\d{14}-[A-Za-z0-9]+$/.test(pre))) return;
   return {major:Number(m[1]),prefix:parts.join('/')};
 }
 

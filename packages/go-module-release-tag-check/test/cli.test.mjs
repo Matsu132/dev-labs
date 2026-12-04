@@ -95,3 +95,21 @@ test('rejects submodule tags with invalid Git reference components',t=>{
   assert.deepEqual(run(t,mod(root+'/tools.locked'),profile('tools.locked/v1.0.0','tools.locked')),
     result(0,'matched','submodule'));
 });
+
+test('applies Go pseudo-version shapes without assuming an abbreviated Git hash',t=>{
+  const stamp='20261204010203';
+  const fullRevision='0123456789012345678901234567890123456789';
+  const unsupported={status:1,state:'unsupported',findings:[{code:'UNSUPPORTED_VERSION_TAG'}]};
+  for(const tag of [
+    'v1.0.0-'+stamp+'-'+fullRevision,
+    'v1.0.0-'+stamp+'-A1',
+    'v1.2.3-0.'+stamp+'-HgR23',
+    'v1.2.3-rc.1.0.'+stamp+'-nonhex',
+    'v1.2.3-rc.1.0.'+stamp+'-nonhex+incompatible',
+  ]){
+    assert.deepEqual(run(t,mod(),profile(tag)),unsupported);
+  }
+  for(const tag of ['v1.2.3-'+stamp+'-abcdefabcdef','v1.2.3-rc.'+stamp+'-abcdefabcdef']){
+    assert.deepEqual(run(t,mod(),profile(tag)),result(0,'matched','root'));
+  }
+});
