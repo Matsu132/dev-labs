@@ -1,0 +1,33 @@
+[
+  {
+    "id": "start",
+    "total": 13,
+    "size": 5,
+    "page": 1,
+    "want": {
+      "start": 1,
+      "end": 5,
+      "total": 13,
+      "next": true
+    }
+  },
+  {
+    "id": "last",
+    "total": 13,
+    "size": 5,
+    "page": 3,
+    "want": {
+      "start": 11,
+      "end": 13,
+      "total": 13,
+      "next": false
+    }
+  },
+  {
+    "id": "invalid",
+    "total": 13,
+    "size": 5,
+    "page": 4,
+    "want": null
+  }
+]
