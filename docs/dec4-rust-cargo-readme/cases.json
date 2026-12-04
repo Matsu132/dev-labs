@@ -1,0 +1,55 @@
+[
+  {
+    "declared": "docs/overview.md",
+    "observed": "docs/overview.md",
+    "files": [
+      "docs/overview.md"
+    ],
+    "expected": "listed"
+  },
+  {
+    "declared": true,
+    "observed": "README.md",
+    "files": [
+      "README.md"
+    ],
+    "expected": "listed"
+  },
+  {
+    "observed": "README.txt",
+    "files": [
+      "README.txt"
+    ],
+    "expected": "listed"
+  },
+  {
+    "declared": false,
+    "observed": null,
+    "files": [
+      "README.md"
+    ],
+    "expected": "disabled"
+  },
+  {
+    "declared": "docs/overview.md",
+    "observed": "docs/overview.md",
+    "files": [
+      "README.md"
+    ],
+    "expected": "missing"
+  },
+  {
+    "files": [
+      "README.md"
+    ],
+    "expected": "unknown"
+  },
+  {
+    "declared": true,
+    "observed": "README.txt",
+    "files": [
+      "README.txt"
+    ],
+    "expected": "selection-drift"
+  }
+]
