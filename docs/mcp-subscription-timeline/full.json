@@ -1,0 +1,35 @@
+{
+  "capabilities": {
+    "tools": {
+      "listChanged": true
+    },
+    "resources": {
+      "listChanged": true
+    }
+  },
+  "requestId": 7,
+  "requested": {
+    "toolsListChanged": true,
+    "resourcesListChanged": true
+  },
+  "honored": {
+    "toolsListChanged": true,
+    "resourcesListChanged": true
+  },
+  "rows": [
+    {
+      "kind": "acknowledgment",
+      "subscriptionId": 7
+    },
+    {
+      "kind": "event",
+      "subscriptionId": 7,
+      "eventType": "toolsListChanged"
+    },
+    {
+      "kind": "event",
+      "subscriptionId": 7,
+      "eventType": "resourcesListChanged"
+    }
+  ]
+}
