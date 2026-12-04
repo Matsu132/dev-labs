@@ -1,0 +1,30 @@
+{
+  "name": "invalid.example/sample-mcp",
+  "version": "1.0.0",
+  "description": "Fictional fixture for offline marker comparison.",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "sample-invalid-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "sample-invalid-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "oci",
+      "identifier": "registry.invalid/sample/tool:1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
