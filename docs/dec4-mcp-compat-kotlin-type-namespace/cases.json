@@ -1,0 +1,12 @@
+{
+  "types": [
+    "CompleteRequest",
+    "McpJson"
+  ],
+  "oldNamespace": "io.modelcontextprotocol.kotlin.sdk",
+  "newNamespace": "io.modelcontextprotocol.kotlin.sdk.types",
+  "savedRef": {
+    "type": "ref/prompt",
+    "name": "memo"
+  }
+}
