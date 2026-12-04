@@ -1,0 +1,43 @@
+[
+  {
+    "input": {
+      "time": 1,
+      "value": 0
+    },
+    "expected": [
+      "recorded",
+      1,
+      0
+    ]
+  },
+  {
+    "input": {
+      "time": 2,
+      "value": 99,
+      "noRecordedValue": true
+    },
+    "expected": [
+      "missing",
+      2
+    ]
+  },
+  {
+    "input": {
+      "time": 3,
+      "noRecordedValue": true
+    },
+    "expected": [
+      "missing",
+      3
+    ]
+  },
+  {
+    "input": {
+      "time": 4
+    },
+    "expected": [
+      "unknown",
+      4
+    ]
+  }
+]
