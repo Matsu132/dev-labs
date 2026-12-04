@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "stage": "saved-raw-json",
+      "artifact": "Zod schema",
+      "old": "@modelcontextprotocol/sdk/types.js",
+      "current": "@modelcontextprotocol/core"
+    },
+    {
+      "stage": "typed-sdk-output",
+      "artifact": "TypeScript type",
+      "current": "@modelcontextprotocol/client"
+    },
+    {
+      "stage": "typed-sdk-handler",
+      "artifact": "TypeScript type",
+      "current": "@modelcontextprotocol/server"
+    }
+  ]
+}
