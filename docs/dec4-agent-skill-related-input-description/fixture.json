@@ -1,0 +1,12 @@
+[
+  {
+    "id": "related",
+    "html": "<label for=\"result\">結果JSON</label><textarea id=\"result\" aria-describedby=\"size-note\"></textarea><p id=\"size-note\">合成例では最大4 KiB</p>",
+    "want": "合成例では最大4 KiB"
+  },
+  {
+    "id": "missing-ref",
+    "html": "<label for=\"result\">結果JSON</label><textarea id=\"result\" aria-describedby=\"size-note\"></textarea><p id=\"elsewhere\">合成例では最大4 KiB</p>",
+    "want": null
+  }
+]
