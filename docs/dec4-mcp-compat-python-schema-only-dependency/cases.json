@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "profile": "saved-shape-only",
+      "declaredDependency": "mcp-types",
+      "imports": "mcp_types",
+      "expectation": "schema-package-only"
+    },
+    {
+      "profile": "sdk-client",
+      "declaredDependency": "mcp",
+      "imports": "mcp.types",
+      "expectation": "sdk-reexport"
+    },
+    {
+      "profile": "sdk-plus-independent-type-pin",
+      "declaredDependency": "mcp + independent mcp-types pin",
+      "imports": "mcp.types",
+      "expectation": "avoid-independent-pin"
+    }
+  ]
+}
