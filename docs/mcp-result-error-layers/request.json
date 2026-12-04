@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": "fixture-format-label",
+  "method": "tools/call",
+  "params": {
+    "name": "format_label",
+    "arguments": {
+      "label": "  Spring  "
+    }
+  }
+}

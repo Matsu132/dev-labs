@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": "fixture-format-label",
+  "result": {
+    "isError": true,
+    "content": [
+      {
+        "type": "text",
+        "text": "The sample display profile is not available."
+      }
+    ]
+  }
+}
