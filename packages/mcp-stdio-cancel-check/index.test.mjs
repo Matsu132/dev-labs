@@ -46,3 +46,16 @@ test('direction, duplicate request and fixture profile are validated',()=>{
  assert.deepEqual(run(fixture([client('cancel',1)],{transport:'http'})),[2,{code:'INVALID_INPUT'}]);
  assert.deepEqual(run(fixture(Array(2049).fill(client('cancel',1)))),[2,{code:'INVALID_INPUT'}]);
 });
+
+test('a response cannot clear duplicate ambiguity until all pending duplicates drain',()=>{
+ const id='synthetic-duplicate';
+ assert.deepEqual(run(fixture([
+  client('request',id),client('request',id),server('response',id),client('cancel',id),
+  server('response',id),client('cancel',id),client('request',id),client('cancel',id),
+ ])),[1,{observations:[
+  {code:'DUPLICATE_ACTIVE_REQUEST',index:1,level:'error'},
+  {code:'CANCEL_ORDER_UNKNOWN',index:3,level:'note'},
+  {code:'CANCEL_AFTER_COMPLETION',index:5,level:'error'},
+  {code:'CANCEL_MATCHED_ACTIVE',index:7,level:'note'},
+ ]}]);
+});

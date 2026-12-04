@@ -22,7 +22,7 @@ const validId=v=>text(v)||Number.isSafeInteger(v);
 function check(f){
  if(!object(f)||f.version!=='2026-07-28'||f.transport!=='stdio'||typeof f.ordered!=='boolean'||
     typeof f.fromSessionStart!=='boolean'||!Array.isArray(f.rows)||!f.rows.length||f.rows.length>2048) throw Error();
- const states=new Map(),observations=[];
+ const states=new Map(),ambiguous=new Set(),observations=[];
  let invalid=false;
  for(const [index,row] of f.rows.entries()){
   if(!object(row)||!['client_to_server','server_to_client'].includes(row.direction)||
@@ -35,7 +35,7 @@ function check(f){
    const count=states.get(id);
    if(count===undefined) add(f.fromSessionStart?'CANCEL_REQUEST_UNKNOWN':'CANCEL_ORDER_UNKNOWN',f.fromSessionStart?'error':'note');
    else if(count===0) add('CANCEL_AFTER_COMPLETION','error');
-   else if(count===1) add('CANCEL_MATCHED_ACTIVE');
+   else if(count===1&&!ambiguous.has(id)) add('CANCEL_MATCHED_ACTIVE');
    else add('CANCEL_ORDER_UNKNOWN');
    // Even a matching notification is not evidence of actual cancellation.
   }else if((row.type==='request'&&row.direction!=='client_to_server')||(row.type==='response'&&row.direction!=='server_to_client')){
@@ -43,9 +43,15 @@ function check(f){
   }else if(f.ordered){
    const count=states.get(id)??0;
    if(row.type==='request'){
-    if(count>0) add('DUPLICATE_ACTIVE_REQUEST','error');
+    if(count>0){
+     add('DUPLICATE_ACTIVE_REQUEST','error');
+     ambiguous.add(id);
+    }
     states.set(id,count+1);
-   }else if(count>0) states.set(id,count-1);
+   }else if(count>0){
+    states.set(id,count-1);
+    if(count===1) ambiguous.delete(id);
+   }
   }
  }
  return {observations,invalid};
