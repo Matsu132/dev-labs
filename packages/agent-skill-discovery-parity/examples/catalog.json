@@ -1,0 +1,14 @@
+{
+  "skills": [
+    {
+      "key": "title",
+      "name": "title-format",
+      "description": "Format a synthetic title."
+    },
+    {
+      "key": "shape",
+      "name": "shape-count",
+      "description": "Count shapes in a synthetic list."
+    }
+  ]
+}
