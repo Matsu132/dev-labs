@@ -1,0 +1,187 @@
+[
+  {
+    "label": "same ID has independent results per revision",
+    "rows": [
+      {
+        "revision": "2025-11-25",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "passed"
+      },
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "not-measured"
+      }
+    ],
+    "expected": [
+      {
+        "revision": "2025-11-25",
+        "requiredPassed": 1,
+        "requiredFailed": 0,
+        "requiredNotMeasured": 0,
+        "notScoredFailed": 0,
+        "notScoredNotMeasured": 0,
+        "measuredRequiredRatio": "1/1",
+        "requiredCoverageComplete": true
+      },
+      {
+        "revision": "2026-07-28",
+        "requiredPassed": 0,
+        "requiredFailed": 0,
+        "requiredNotMeasured": 1,
+        "notScoredFailed": 0,
+        "notScoredNotMeasured": 0,
+        "measuredRequiredRatio": null,
+        "requiredCoverageComplete": false
+      }
+    ]
+  },
+  {
+    "label": "failures outside scoring stay visible without reducing the required ratio",
+    "rows": [
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "passed"
+      },
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-extension",
+        "kind": "not-scored",
+        "outcome": "failed"
+      }
+    ],
+    "expected": [
+      {
+        "revision": "2026-07-28",
+        "requiredPassed": 1,
+        "requiredFailed": 0,
+        "requiredNotMeasured": 0,
+        "notScoredFailed": 1,
+        "notScoredNotMeasured": 0,
+        "measuredRequiredRatio": "1/1",
+        "requiredCoverageComplete": true
+      }
+    ]
+  },
+  {
+    "label": "only unscored failures do not create a pass ratio",
+    "rows": [
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-extension",
+        "kind": "not-scored",
+        "outcome": "failed"
+      }
+    ],
+    "expected": [
+      {
+        "revision": "2026-07-28",
+        "requiredPassed": 0,
+        "requiredFailed": 0,
+        "requiredNotMeasured": 0,
+        "notScoredFailed": 1,
+        "notScoredNotMeasured": 0,
+        "measuredRequiredRatio": null,
+        "requiredCoverageComplete": true
+      }
+    ]
+  },
+  {
+    "label": "an observed 1/1 with not measured still has incomplete coverage",
+    "rows": [
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "passed"
+      },
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-resource",
+        "kind": "required",
+        "outcome": "not-measured"
+      },
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-extra",
+        "kind": "not-scored",
+        "outcome": "not-measured"
+      }
+    ],
+    "expected": [
+      {
+        "revision": "2026-07-28",
+        "requiredPassed": 1,
+        "requiredFailed": 0,
+        "requiredNotMeasured": 1,
+        "notScoredFailed": 0,
+        "notScoredNotMeasured": 1,
+        "measuredRequiredRatio": "1/1",
+        "requiredCoverageComplete": false
+      }
+    ]
+  },
+  {
+    "label": "required failure stays in the measured denominator",
+    "rows": [
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "passed"
+      },
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-resource",
+        "kind": "required",
+        "outcome": "failed"
+      }
+    ],
+    "expected": [
+      {
+        "revision": "2026-07-28",
+        "requiredPassed": 1,
+        "requiredFailed": 1,
+        "requiredNotMeasured": 0,
+        "notScoredFailed": 0,
+        "notScoredNotMeasured": 0,
+        "measuredRequiredRatio": "1/2",
+        "requiredCoverageComplete": true
+      }
+    ]
+  },
+  {
+    "label": "duplicate within a revision is rejected across scoring classes",
+    "rows": [
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "passed"
+      },
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "not-scored",
+        "outcome": "failed"
+      }
+    ],
+    "error": "duplicate revision and scenario"
+  },
+  {
+    "label": "unrecognized outcome is not treated as not measured",
+    "rows": [
+      {
+        "revision": "2026-07-28",
+        "id": "synthetic-list",
+        "kind": "required",
+        "outcome": "skipped"
+      }
+    ],
+    "error": "invalid observation"
+  }
+]
