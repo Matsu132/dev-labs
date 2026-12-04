@@ -1,0 +1,27 @@
+[
+  {
+    "id": "margins",
+    "task": "check-margins",
+    "expect": {
+      "read": [
+        "margins.md"
+      ]
+    }
+  },
+  {
+    "id": "wrap",
+    "task": "check-wrapping",
+    "expect": {
+      "read": [
+        "wrapping.md"
+      ]
+    }
+  },
+  {
+    "id": "title",
+    "task": "read-title",
+    "expect": {
+      "read": []
+    }
+  }
+]
