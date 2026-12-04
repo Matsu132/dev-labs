@@ -1,0 +1,14 @@
+[
+  {
+    "files": [
+      {
+        "path": "README.md",
+        "size": 10
+      },
+      {
+        "path": "dist/cli.mjs",
+        "size": 25
+      }
+    ]
+  }
+]
