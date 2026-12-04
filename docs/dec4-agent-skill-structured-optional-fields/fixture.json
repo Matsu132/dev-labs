@@ -1,0 +1,28 @@
+[
+  {
+    "id": "not-requested",
+    "report": {},
+    "want": "omitted"
+  },
+  {
+    "id": "unknown",
+    "report": {
+      "wastedSheets": null
+    },
+    "want": "unknown"
+  },
+  {
+    "id": "zero",
+    "report": {
+      "wastedSheets": 0
+    },
+    "want": "measured:0"
+  },
+  {
+    "id": "bad-type",
+    "report": {
+      "wastedSheets": "0"
+    },
+    "want": "invalid"
+  }
+]
