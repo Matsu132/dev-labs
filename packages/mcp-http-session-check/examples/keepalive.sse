@@ -1,0 +1,7 @@
+: synthetic idle comment
+
+id: fixture-event
+data: synthetic notification
+: synthetic comment inside a record
+data: synthetic continuation
+

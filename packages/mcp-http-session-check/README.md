@@ -47,3 +47,13 @@ JSON output contains a synthetic mode (`session`, `stateless`, or null for inval
 - Revision: `MISSING_PROTOCOL_VERSION`, `PROTOCOL_VERSION_CHANGED`, `VERSION_FOR_REVISION`, `LEGACY_INITIALIZE`, `MODERN_METHOD`, `SESSION_NOT_SUPPORTED`, and `RESUMPTION_NOT_SUPPORTED`.
 
 Exit 0 is clean, exit 1 means findings, and exit 2 means invalid arguments/input (`INVALID_FIXTURE`, null record). Input must be a regular UTF-8 JSON file: at most 512 KiB, 2,000 records, 10,000 event IDs, and 256 characters in synthetic IDs.
+
+## Summarize synthetic SSE framing
+
+```sh
+node src/cli.mjs --sse-summary examples/keepalive.sse
+```
+
+This independent mode counts colon-prefixed comment lines and blank-line-terminated records containing at least one `data` field. An empty `data:` field counts; multiple data lines inside a block count as one record. It supports CRLF, LF and CR. A data block left open at EOF is counted separately with `unterminatedDataRecord: true` and is not dispatched. Other SSE fields do not count as data. No field values, event content, file names or headers are returned.
+
+Per the [SSE parsing rules](https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream), keep-alive comments are not application events. See [Go MCP SDK v1.9.0](https://github.com/modelcontextprotocol/go-sdk/releases/tag/v1.9.0) for an example transport that emits idle comments. This mode does not parse MCP payloads, validate notifications, prove delivery or replay anything. Only use synthetic files. The existing 512 KiB input limit and invalid-fixture behavior apply; readable SSE summaries exit 0. The default JSON session check is unchanged.
