@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ascending",
+    "column": "count",
+    "direction": "ascending",
+    "want": {
+      "headers": {
+        "count": "ascending"
+      },
+      "ids": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "id": "descending",
+    "column": "count",
+    "direction": "descending",
+    "want": {
+      "headers": {
+        "count": "descending"
+      },
+      "ids": [
+        "b",
+        "a"
+      ]
+    }
+  },
+  {
+    "id": "switch-column",
+    "column": "id",
+    "direction": "ascending",
+    "want": {
+      "headers": {
+        "id": "ascending"
+      },
+      "ids": [
+        "a",
+        "b"
+      ]
+    }
+  }
+]
