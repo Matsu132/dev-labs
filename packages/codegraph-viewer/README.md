@@ -151,6 +151,27 @@ violations, 2 means violations, and 1 means invalid input or a scan/output
 failure; reports above the 16 KiB response budget are not written.
 `--exclude-dir` applies, but this is separate from other report and CI modes.
 
+## Find files not reached from explicit entrypoints
+
+```sh
+node dist/entrypoint-reachability.js path/to/project src/main.ts src/worker.ts
+```
+
+After building, pass 1–16 exact indexed paths relative to the scan root with
+slash separators. Each entry counts as reached; duplicates are collapsed.
+The report follows resolved non-type-only import edges from the combined
+starts, including literal dynamic imports already present in the static graph.
+The JSON contains the sorted entrypoints, reached and candidate counts, up to
+40 sorted candidate paths, and a truncation flag. Missing entries or reports
+above 16 KiB exit 1 without writing JSON. A successful analysis exits 0
+regardless of candidate count.
+
+Candidate paths are not unused-code findings or deletion recommendations.
+`unresolvedFromReachable` counts unresolved local import records from reached
+files, including any unresolved type-only imports already recorded by the
+graph builder. A nonzero count flags incomplete evidence; a zero count still
+does not rule out other starts, unsupported imports, or files outside the scan.
+
 ## Scope and limits
 
 File-level graph: literal imports, re-exports, dynamic imports, require and import-equals; TS/TSX/JS/JSX/MTS/CTS/MJS/CJS. Root tsconfig compilerOptions (including paths) are read without evaluating plugins or following extends. Relative and configured path alias resolution is restricted to scanned files; external packages are omitted. The graph is static, not a runtime call graph. Named declarations and function-valued variables are listed as symbols, not represented as call edges. Cycles are strongly connected components excluding type-only edges; dynamic imports may never execute. CommonJS require detection is syntactic. Monorepo nested configs, project references, nonliteral imports, generated code and symlinks are not followed. Maximum 500 source files, 20 MiB total, 1 MiB/file, 10,000 edges. Unresolved local imports are displayed. Graph reports include source paths and symbol names; do not publish private reports inadvertently.
