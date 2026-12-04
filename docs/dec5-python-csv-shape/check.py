@@ -24,9 +24,9 @@ def inspect(text):
     header = next(rows, [])
     if not header or any(column == "" for column in header):
         raise ValueError("invalid header")
-    if any(count > 1 for count in Counter(header).values()):
-        return [{"code": "DUPLICATE_HEADER"}]
     findings = []
+    if any(count > 1 for count in Counter(header).values()):
+        findings.append({"code": "DUPLICATE_HEADER"})
     for index, row in enumerate(rows, start=1):
         if index > MAX_ROWS:
             raise ValueError("too many records")

@@ -8,6 +8,8 @@ cli = Path(__file__).with_name("check.py")
 cases = [
     ("header,memo\nwest,sample\neast,\n", 0, {"findings": []}),
     ("header,header\nwest,east\n", 1, {"findings": [{"code": "DUPLICATE_HEADER"}]}),
+    ("header,header\nwest,east\nnorth\n", 1,
+     {"findings": [{"code": "DUPLICATE_HEADER"}, {"code": "SHORT_ROW", "record": 2}]}),
     ('header,memo\nwest,"one\ntwo"\neast\nnorth,three,four\n', 1,
      {"findings": [{"code": "SHORT_ROW", "record": 2}, {"code": "LONG_ROW", "record": 3}]}),
     ('header,memo\nwest,"unfinished\n', 2, {"code": "INVALID_INPUT"}),
