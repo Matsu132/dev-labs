@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "requiredPaths": [
+    "sample/SKILL.md",
+    "sample/notes.txt",
+    "sample/picture.txt",
+    "sample/details.txt"
+  ],
+  "evaluations": [
+    {
+      "path": "sample/picture.txt",
+      "state": "unspecified"
+    },
+    {
+      "path": "sample/SKILL.md",
+      "state": "unset"
+    },
+    {
+      "path": "sample/notes.txt",
+      "state": "set"
+    }
+  ]
+}
