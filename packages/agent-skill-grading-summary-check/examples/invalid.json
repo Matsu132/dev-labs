@@ -1,0 +1,15 @@
+{
+  "expectations": [
+    {
+      "passed": true
+    },
+    {
+      "passed": false
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 2
+  }
+}
