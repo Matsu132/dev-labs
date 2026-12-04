@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "case": "no-schema",
+      "fields": [],
+      "v1Args": [
+        "extra"
+      ],
+      "v2Args": [
+        "context"
+      ],
+      "result": {
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "合成の確認文"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "with-schema",
+      "fields": [
+        "topic"
+      ],
+      "v1Args": [
+        "input",
+        "extra"
+      ],
+      "v2Args": [
+        "input",
+        "context"
+      ],
+      "result": {
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "合成の確認文"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
