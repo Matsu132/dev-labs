@@ -1,0 +1,9 @@
+{
+  "name": "@synthetic/fixture",
+  "publish": {
+    "exclude": [
+      "!dist",
+      "src/notes"
+    ]
+  }
+}
