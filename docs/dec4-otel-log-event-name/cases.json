@@ -1,0 +1,22 @@
+[
+  [
+    {
+      "name": "catalog.loaded",
+      "body": "Catalog loaded"
+    },
+    "catalog.loaded"
+  ],
+  [
+    {
+      "name": "catalog.loaded",
+      "body": "カタログを読み込みました"
+    },
+    "catalog.loaded"
+  ],
+  [
+    {
+      "body": "Catalog loaded"
+    },
+    null
+  ]
+]
