@@ -1,0 +1,17 @@
+[
+  {
+    "id": "heading-structure",
+    "html": "<h1>検査報告</h1><h2>概要</h2><h2>確認結果</h2><h3>カタログ</h3>",
+    "want": [
+      1,
+      2,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "bold-only",
+    "html": "<strong>検査報告</strong><strong>概要</strong><strong>確認結果</strong><strong>カタログ</strong>",
+    "want": []
+  }
+]
