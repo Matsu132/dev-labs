@@ -1,0 +1,17 @@
+[
+  {
+    "id": "plain",
+    "display": "`demo`",
+    "want": "demo"
+  },
+  {
+    "id": "one",
+    "display": "``label`name``",
+    "want": "label`name"
+  },
+  {
+    "id": "two",
+    "display": "```label``name```",
+    "want": "label``name"
+  }
+]
