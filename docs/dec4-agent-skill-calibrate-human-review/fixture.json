@@ -1,0 +1,38 @@
+[
+  {
+    "id": "accurate",
+    "facts": [
+      true,
+      true
+    ],
+    "style": [
+      "plain",
+      "too-short"
+    ],
+    "want": "pass"
+  },
+  {
+    "id": "wrong",
+    "facts": [
+      false,
+      false
+    ],
+    "style": [
+      "polished",
+      "polished"
+    ],
+    "want": "fail"
+  },
+  {
+    "id": "dispute",
+    "facts": [
+      true,
+      false
+    ],
+    "style": [
+      "plain",
+      "polished"
+    ],
+    "want": "review-evidence"
+  }
+]
