@@ -1,0 +1,22 @@
+{
+  "train": [
+    {
+      "query": "Group these synthetic note cards by color.",
+      "should_trigger": true
+    },
+    {
+      "query": "Convert 17 to binary.",
+      "should_trigger": false
+    }
+  ],
+  "held_out": [
+    {
+      "query": "Put each synthetic note card in its color category.",
+      "should_trigger": true
+    },
+    {
+      "query": "Put these sample names in alphabetical order.",
+      "should_trigger": false
+    }
+  ]
+}

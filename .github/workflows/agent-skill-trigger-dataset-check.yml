@@ -1,0 +1,22 @@
+name: Agent Skill Trigger Dataset Check
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/agent-skill-trigger-dataset-check/**', '.github/workflows/agent-skill-trigger-dataset-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/agent-skill-trigger-dataset-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/clean.json
