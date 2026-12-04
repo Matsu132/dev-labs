@@ -1,0 +1,11 @@
+{
+  "structuredContent": {
+    "quantity": 2
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"quantity\":2}"
+    }
+  ]
+}
