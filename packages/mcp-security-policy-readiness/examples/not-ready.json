@@ -1,0 +1,8 @@
+{
+  "files": [
+    "docs/SECURITY.md"
+  ],
+  "policies": {
+    "docs/SECURITY.md": "# Security\n\nUse this section to describe reporting.\nTODO [insert contact] reporting security@example.com\n"
+  }
+}
