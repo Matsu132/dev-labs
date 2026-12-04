@@ -1,0 +1,176 @@
+[
+  {
+    "config": {
+      "runtimeOptions": {
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "8.0.1"
+        },
+        "rollForward": "Disable"
+      }
+    },
+    "available": [
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "8.0.100"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.0"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.1"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.7"
+      }
+    ],
+    "want": "8.0.1"
+  },
+  {
+    "config": {
+      "runtimeOptions": {
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "8.0.1"
+        },
+        "rollForward": "Disable"
+      }
+    },
+    "available": [
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "8.0.100"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.0"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.7"
+      }
+    ],
+    "want": "none"
+  },
+  {
+    "config": {
+      "runtimeOptions": {
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "8.0.1"
+        },
+        "rollForward": "LatestPatch"
+      }
+    },
+    "available": [
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "8.0.100"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.0"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.7"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.11"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.1.0"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "9.0.0"
+      }
+    ],
+    "want": "8.0.11"
+  },
+  {
+    "config": {
+      "runtimeOptions": {
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "8.0.1"
+        },
+        "rollForward": "LatestPatch"
+      }
+    },
+    "available": [
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "8.0.100"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.0"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.1.0"
+      }
+    ],
+    "want": "none"
+  },
+  {
+    "config": {
+      "runtimeOptions": {
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "8.0.1"
+        },
+        "rollForward": "LatestPatch"
+      }
+    },
+    "available": [
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "8.0.100"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.5-preview.1"
+      }
+    ],
+    "want": "unsupported"
+  },
+  {
+    "config": {
+      "runtimeOptions": {
+        "framework": {
+          "name": "Microsoft.NETCore.App",
+          "version": "8.0.1"
+        },
+        "rollForward": "Minor"
+      }
+    },
+    "available": [
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "8.0.100"
+      },
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "8.0.7"
+      }
+    ],
+    "want": "unsupported"
+  },
+  {
+    "config": {
+      "runtimeOptions": {
+        "frameworks": [],
+        "rollForward": "Disable"
+      }
+    },
+    "available": [],
+    "want": "unsupported"
+  }
+]
