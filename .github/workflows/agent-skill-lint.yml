@@ -1,0 +1,26 @@
+name: Agent Skill Lint
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/agent-skill-lint/**'
+      - '.github/workflows/agent-skill-lint.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/agent-skill-lint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm install --ignore-scripts --no-package-lock --workspaces=false --no-audit --no-fund
+      - run: npm test
+      - run: node bin/lint-skill.mjs --check-compatibility examples/example-skill
