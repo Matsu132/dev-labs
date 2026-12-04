@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "operation": "resources/list",
+      "featureListTtlMs": 60000,
+      "resultTtlMs": 60000,
+      "origin": "list-feature"
+    },
+    {
+      "operation": "resources/read",
+      "featureListTtlMs": 60000,
+      "resultTtlMs": 0,
+      "origin": "sdk-default"
+    },
+    {
+      "operation": "resources/read",
+      "featureListTtlMs": 60000,
+      "resultTtlMs": 2500,
+      "origin": "read-result"
+    }
+  ]
+}
