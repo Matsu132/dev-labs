@@ -1,0 +1,25 @@
+[
+  {
+    "id": "above-rounds-down",
+    "value": "12.004",
+    "unit": "mm",
+    "want": {
+      "pass": false,
+      "shown": "12.0 mm"
+    }
+  },
+  {
+    "id": "at-limit-cm",
+    "value": "1.2",
+    "unit": "cm",
+    "want": {
+      "pass": true,
+      "shown": "12.0 mm"
+    }
+  },
+  {
+    "id": "unknown",
+    "value": "12.000",
+    "want": null
+  }
+]
