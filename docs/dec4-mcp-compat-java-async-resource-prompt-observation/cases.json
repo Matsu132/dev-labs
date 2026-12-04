@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "operation": "resources/read",
+      "monoCreated": true,
+      "subscribed": false,
+      "resultCaptured": false,
+      "expected": "not-started"
+    },
+    {
+      "operation": "prompts/get",
+      "monoCreated": true,
+      "subscribed": true,
+      "resultCaptured": false,
+      "expected": "result-not-observed"
+    },
+    {
+      "operation": "resources/read",
+      "monoCreated": true,
+      "subscribed": true,
+      "resultCaptured": true,
+      "expected": "result-observed"
+    }
+  ]
+}
