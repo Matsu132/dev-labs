@@ -1,0 +1,17 @@
+{
+  "registeredUris": [
+    "memo://note/a"
+  ],
+  "messageResources": [
+    {
+      "uri": "memo://note/a",
+      "text": "合成A",
+      "expected": "present-in-input-inventory"
+    },
+    {
+      "uri": "memo://note/b",
+      "text": "合成B",
+      "expected": "not-observed-in-input-inventory"
+    }
+  ]
+}
