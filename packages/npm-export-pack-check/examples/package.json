@@ -1,0 +1,9 @@
+{
+  "name": "synthetic-export-example",
+  "exports": {
+    ".": {
+      "import": "./esm.js",
+      "require": "./main.cjs"
+    }
+  }
+}
