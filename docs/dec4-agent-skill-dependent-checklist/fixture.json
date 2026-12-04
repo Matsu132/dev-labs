@@ -1,0 +1,41 @@
+[
+  {
+    "id": "margin-first",
+    "events": [
+      "margin",
+      "title",
+      "confirm",
+      "handoff"
+    ],
+    "want": "pass"
+  },
+  {
+    "id": "title-first",
+    "events": [
+      "title",
+      "margin",
+      "confirm",
+      "handoff"
+    ],
+    "want": "pass"
+  },
+  {
+    "id": "premature",
+    "events": [
+      "margin",
+      "confirm",
+      "title",
+      "handoff"
+    ],
+    "want": "confirm blocked: title"
+  },
+  {
+    "id": "unfinished",
+    "events": [
+      "margin",
+      "title",
+      "confirm"
+    ],
+    "want": "incomplete"
+  }
+]
