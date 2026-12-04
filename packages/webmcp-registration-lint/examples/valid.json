@@ -1,0 +1,28 @@
+{
+  "origin": "https://example.invalid",
+  "tools": [
+    {
+      "name": "sample.lookup_1",
+      "title": "Sample lookup",
+      "description": "Looks up a synthetic label.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "sample-summary",
+      "description": "Summarizes a synthetic dataset."
+    }
+  ]
+}
