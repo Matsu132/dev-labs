@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "2026-07-28",
+  "method": "tools/list",
+  "sameCollection": true,
+  "pages": [
+    {
+      "cacheScope": "public",
+      "ttlMs": 30000
+    },
+    {
+      "cacheScope": "private",
+      "ttlMs": 30000
+    }
+  ]
+}
