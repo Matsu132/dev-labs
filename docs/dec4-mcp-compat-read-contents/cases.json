@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "label": "single",
+      "requestUri": "memo://desk/folder/heading",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "contents": [
+            {
+              "uri": "memo://desk/folder/heading",
+              "mimeType": "text/plain",
+              "text": "見出し"
+            }
+          ]
+        }
+      },
+      "expectedUris": [
+        "memo://desk/folder/heading"
+      ]
+    },
+    {
+      "label": "folder",
+      "requestUri": "memo://desk/folder",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "resultType": "complete",
+          "contents": [
+            {
+              "uri": "memo://desk/folder/heading",
+              "mimeType": "text/plain",
+              "text": "見出し"
+            },
+            {
+              "uri": "memo://desk/folder/note",
+              "mimeType": "text/plain",
+              "text": "補足"
+            }
+          ]
+        }
+      },
+      "expectedUris": [
+        "memo://desk/folder/heading",
+        "memo://desk/folder/note"
+      ]
+    }
+  ]
+}
