@@ -1,0 +1,17 @@
+[
+  {
+    "id": "empty-with-label",
+    "html": "<label for=\"catalog\">保存済みカタログJSON</label><input id=\"catalog\" placeholder=\"JSON例\">",
+    "want": "保存済みカタログJSON"
+  },
+  {
+    "id": "filled-with-label",
+    "html": "<label for=\"catalog\">保存済みカタログJSON</label><input id=\"catalog\" value=\"{}\">",
+    "want": "保存済みカタログJSON"
+  },
+  {
+    "id": "placeholder-only",
+    "html": "<input id=\"catalog\" value=\"{}\" placeholder=\"カタログ\">",
+    "want": null
+  }
+]
