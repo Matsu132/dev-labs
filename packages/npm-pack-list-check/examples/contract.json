@@ -1,0 +1,12 @@
+{
+  "required": [
+    "README.md",
+    "dist/cli.mjs"
+  ],
+  "optional": [
+    "LICENSE"
+  ],
+  "forbidden": [
+    "draft.txt"
+  ]
+}
