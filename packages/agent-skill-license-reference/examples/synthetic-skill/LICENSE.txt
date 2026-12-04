@@ -1,0 +1,1 @@
+Synthetic example only. This file is not a license for the package.

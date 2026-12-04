@@ -1,0 +1,22 @@
+name: Agent Skill License Reference
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/agent-skill-license-reference/**', '.github/workflows/agent-skill-license-reference.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/agent-skill-license-reference
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/metadata.json examples/synthetic-skill
