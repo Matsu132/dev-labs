@@ -1,0 +1,10 @@
+{
+  "name": "example-typed-package",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./explicit.d.mts",
+      "default": "./fallback.mjs"
+    }
+  }
+}
