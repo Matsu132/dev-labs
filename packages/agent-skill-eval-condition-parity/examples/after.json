@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "executor_model": "sample-runner",
+    "analyzer_model": "sample-grader",
+    "runs_per_configuration": 2,
+    "evals_run": [
+      2,
+      1
+    ],
+    "fixture_revision": "synthetic-v1"
+  }
+}
