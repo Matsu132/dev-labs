@@ -1,0 +1,26 @@
+[
+  {
+    "id": "direct",
+    "heading": "お手入れ",
+    "steps": [
+      "乾いた布で拭きます。"
+    ],
+    "expect": true
+  },
+  {
+    "id": "paraphrase",
+    "heading": "お手入れ",
+    "steps": [
+      "汚れたら乾拭きします。"
+    ],
+    "expect": true
+  },
+  {
+    "id": "missing",
+    "heading": "お手入れ",
+    "steps": [
+      "いつでも簡単に使えます。"
+    ],
+    "expect": false
+  }
+]
