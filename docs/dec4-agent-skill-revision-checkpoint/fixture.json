@@ -1,0 +1,54 @@
+[
+  {
+    "id": "already-clean",
+    "draft": {
+      "title": "Demo",
+      "width": 12
+    },
+    "budget": 1,
+    "expect": {
+      "status": "pass",
+      "edits": [],
+      "draft": {
+        "title": "Demo",
+        "width": 12
+      }
+    }
+  },
+  {
+    "id": "single-fix",
+    "draft": {
+      "title": "Demo",
+      "width": 10
+    },
+    "budget": 1,
+    "expect": {
+      "status": "pass",
+      "edits": [
+        "width"
+      ],
+      "draft": {
+        "title": "Demo",
+        "width": 12
+      }
+    }
+  },
+  {
+    "id": "budget-exhausted",
+    "draft": {
+      "title": "",
+      "width": 10
+    },
+    "budget": 1,
+    "expect": {
+      "status": "hold",
+      "edits": [
+        "title"
+      ],
+      "draft": {
+        "title": "Demo",
+        "width": 10
+      }
+    }
+  }
+]
