@@ -84,7 +84,7 @@ export async function buildGraph(directory:string,{excludeDirs=[],includeImportL
    });
    const stage=relative?'RELATIVE_SPECIFIER':absolute?'ABSOLUTE_SPECIFIER':
      matchesAlias?'CONFIGURED_ALIAS_PATTERN':'BARE_SPECIFIER';
-   const candidate=relative?path.relative(root,path.resolve(path.dirname(full),spec)):undefined;
+   const candidate=relative?path.relative(root,path.resolve(path.dirname(full),spec.replace(/\\/g,'/'))):undefined;
    const outside=candidate==='..'||candidate?.startsWith('..'+path.sep)||candidate!==undefined&&path.isAbsolute(candidate);
    const candidateId=candidate!==undefined&&!outside?slash(candidate):undefined;
    const excludedDir=candidateId!==undefined&&[...skipped].some(dir=>candidateId===dir||candidateId.startsWith(dir+'/'));

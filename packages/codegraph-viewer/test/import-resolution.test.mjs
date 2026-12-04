@@ -66,3 +66,16 @@ test('distinguishes file outside the scan, explicitly excluded directories and u
     assert.equal(invalid.stdout,'');
   }
 });
+
+test('treats decoded backslashes as directory separators for ordinary relative targets',t=>{
+  const root=fixture(t,{
+    'main.ts':`import ${JSON.stringify('./ignored/module'.replaceAll('/','\\'))};`,
+    'ignored/module.ts':'export {};',
+  });
+  const included=report(root,'main.ts','1');
+  assert.equal(included.stage,'RELATIVE_SPECIFIER');
+  assert.equal(included.target,'ignored/module.ts');
+  const skipped=report(root,'main.ts','1','--exclude-dir','ignored');
+  assert.equal(skipped.outcome,'TARGET_UNDER_EXCLUDED_DIRECTORY');
+  assert.equal(skipped.target,undefined);
+});
