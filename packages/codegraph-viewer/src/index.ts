@@ -6,10 +6,18 @@ export type GraphNode={id:string;symbols:string[];locations?:SymbolLocation[]};
 export type ImportLocation={line:number;column:number};
 export type GraphEdge={from:string;to:string;kind:'import'|'export'|'dynamic'|'require';typeOnly:boolean;importLocation?:ImportLocation};
 export type CodeGraph={nodes:GraphNode[];edges:GraphEdge[];cycles:string[][];unresolved:{from:string;specifier:string;external?:true}[]};
+export type ImportResolutionTrace={
+  file:string;ordinal:number;location:ImportLocation;kind:GraphEdge['kind'];typeOnly:boolean;
+  stage:'RELATIVE_SPECIFIER'|'ABSOLUTE_SPECIFIER'|'CONFIGURED_ALIAS_PATTERN'|'BARE_SPECIFIER';
+  outcome:'RESOLVED_IN_GRAPH'|'RELATIVE_TARGET_OUTSIDE_ROOT'|'TARGET_UNDER_EXCLUDED_DIRECTORY'|
+    'NO_INDEXED_RELATIVE_TARGET'|'NO_INDEXED_ALIAS_TARGET'|'NO_MATCHING_ALIAS_PATTERN'|'BARE_TARGET_NOT_INDEXED'|'ABSOLUTE_TARGET_NOT_INDEXED';
+  target?:string;
+};
+type ImportTraceSelection={file:string;ordinal:number;receive:(trace:ImportResolutionTrace)=>void};
 const excluded=new Set(['node_modules','.git','.next','dist','build','coverage','out','.turbo','.cache']);
 const source=/\.(?:[cm]?ts|tsx|[cm]?js|jsx)$/i;
 const slash=(s:string)=>s.split(path.sep).join('/');
-export async function buildGraph(directory:string,{excludeDirs=[],includeImportLocations=false}:{excludeDirs?:readonly string[];includeImportLocations?:boolean}={}):Promise<CodeGraph>{
+export async function buildGraph(directory:string,{excludeDirs=[],includeImportLocations=false,traceImport}:{excludeDirs?:readonly string[];includeImportLocations?:boolean;traceImport?:ImportTraceSelection}={}):Promise<CodeGraph>{
  const skipped=new Set<string>();
  for(const dir of excludeDirs){
   if([...dir].some(char=>char.charCodeAt(0)<32||'\\:*?[]{}'.includes(char))||
@@ -61,10 +69,38 @@ export async function buildGraph(directory:string,{excludeDirs=[],includeImportL
  for(const [full,content] of files){
   const ast=ts.createSourceFile(full,content,ts.ScriptTarget.Latest,true);
   const symbols=new Set<string>();const locations:SymbolLocation[]=[];
+  const traceHere=traceImport?.file===id(full)?traceImport:undefined;
+  let ordinal=0;
+  function explain(specifier:ts.StringLiteralLike,kind:GraphEdge['kind'],typeOnly:boolean,target:string|undefined){
+   if(!traceHere||++ordinal!==traceHere.ordinal)return;
+   const spec=specifier.text;
+   const relative=/^\.{1,2}(?:[\\/]|$)/.test(spec),absolute=path.isAbsolute(spec)||path.win32.isAbsolute(spec);
+   const aliases=Object.keys(options.paths??{});
+   const matchesAlias=!relative&&!absolute&&aliases.some(alias=>{
+    const star=alias.indexOf('*');
+    if(star===-1)return alias===spec;
+    const prefix=alias.slice(0,star),suffix=alias.slice(star+1);
+    return spec.length>=prefix.length+suffix.length&&spec.startsWith(prefix)&&spec.endsWith(suffix);
+   });
+   const stage=relative?'RELATIVE_SPECIFIER':absolute?'ABSOLUTE_SPECIFIER':
+     matchesAlias?'CONFIGURED_ALIAS_PATTERN':'BARE_SPECIFIER';
+   const candidate=relative?path.relative(root,path.resolve(path.dirname(full),spec)):undefined;
+   const outside=candidate==='..'||candidate?.startsWith('..'+path.sep)||candidate!==undefined&&path.isAbsolute(candidate);
+   const candidateId=candidate!==undefined&&!outside?slash(candidate):undefined;
+   const excludedDir=candidateId!==undefined&&[...skipped].some(dir=>candidateId===dir||candidateId.startsWith(dir+'/'));
+   const outcome=target?'RESOLVED_IN_GRAPH':outside?'RELATIVE_TARGET_OUTSIDE_ROOT':
+     excludedDir?'TARGET_UNDER_EXCLUDED_DIRECTORY':relative?'NO_INDEXED_RELATIVE_TARGET':
+     matchesAlias?'NO_INDEXED_ALIAS_TARGET':absolute?'ABSOLUTE_TARGET_NOT_INDEXED':
+     aliases.length?'NO_MATCHING_ALIAS_PATTERN':'BARE_TARGET_NOT_INDEXED';
+   const {line,character}=ast.getLineAndCharacterOfPosition(specifier.getStart(ast));
+   traceHere.receive({file:traceHere.file,ordinal,location:{line:line+1,column:character+1},kind,typeOnly,
+    stage,outcome,...(target?{target}:{})});
+  }
   function locate(name:string,n:ts.Node){symbols.add(name);if(locations.length<2000)locations.push({name,kind:ts.SyntaxKind[n.kind],line:ast.getLineAndCharacterOfPosition(n.getStart(ast)).line+1,endLine:ast.getLineAndCharacterOfPosition(n.end).line+1});}
   function add(specifier:ts.StringLiteralLike,kind:GraphEdge['kind'],typeOnly=false){
    const spec=specifier.text;
    const resolved=ts.resolveModuleName(spec,full,options,host).resolvedModule?.resolvedFileName;
+   if(traceHere)explain(specifier,kind,typeOnly,resolved&&files.has(path.resolve(resolved))?id(path.resolve(resolved)):undefined);
    if(!resolved||!files.has(path.resolve(resolved))){if(spec.startsWith('.')||spec.startsWith('/')||options.paths&&Object.keys(options.paths).some(k=>k.includes('*')?spec.startsWith(k.split('*')[0]):k===spec)){const key=JSON.stringify([id(full),spec]);if(!missing.has(key)){missing.add(key);unresolved.push({from:id(full),specifier:spec});}}return;}
    const edge={from:id(full),to:id(path.resolve(resolved)),kind,typeOnly};const key=JSON.stringify(edge);
    if(!seen.has(key)){if(edges.length>=10000)throw Error('Edge limit exceeded');seen.add(key);
