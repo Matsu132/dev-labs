@@ -1,0 +1,20 @@
+[
+  {
+    "id": "headers",
+    "filename": "with-headers.html",
+    "want": {
+      "caption": true,
+      "column": true,
+      "row": true
+    }
+  },
+  {
+    "id": "missing-row",
+    "filename": "without-row-header.html",
+    "want": {
+      "caption": true,
+      "column": true,
+      "row": false
+    }
+  }
+]
