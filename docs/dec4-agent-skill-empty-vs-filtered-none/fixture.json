@@ -1,0 +1,37 @@
+[
+  {
+    "id": "no-source",
+    "items": [],
+    "desired": "a",
+    "want": {
+      "status": "元の結果なし",
+      "reset": false
+    }
+  },
+  {
+    "id": "filtered-zero",
+    "items": [
+      "a",
+      "b",
+      "a"
+    ],
+    "desired": "c",
+    "want": {
+      "status": "この条件では0件",
+      "reset": true
+    }
+  },
+  {
+    "id": "filtered-two",
+    "items": [
+      "a",
+      "b",
+      "a"
+    ],
+    "desired": "a",
+    "want": {
+      "status": "2件",
+      "reset": false
+    }
+  }
+]
