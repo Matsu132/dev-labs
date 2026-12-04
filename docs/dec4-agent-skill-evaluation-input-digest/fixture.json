@@ -1,0 +1,19 @@
+[
+  {
+    "id": "same",
+    "recorded": "abc",
+    "found": "abc",
+    "want": "match"
+  },
+  {
+    "id": "same-name-new-content",
+    "recorded": "abc",
+    "found": "abc\n",
+    "want": "mismatch"
+  },
+  {
+    "id": "missing-record",
+    "found": "abc",
+    "want": "unverified"
+  }
+]
