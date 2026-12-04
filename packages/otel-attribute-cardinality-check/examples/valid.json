@@ -1,0 +1,45 @@
+{
+  "limit": 4,
+  "points": [
+    {
+      "attributes": [
+        {
+          "key": "synthetic-method",
+          "type": "string",
+          "value": "toy-one"
+        },
+        {
+          "key": "synthetic-sample",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "attributes": [
+        {
+          "key": "synthetic-sample",
+          "type": "double",
+          "value": 1
+        },
+        {
+          "key": "synthetic-method",
+          "type": "string",
+          "value": "toy-one"
+        }
+      ]
+    },
+    {
+      "attributes": []
+    },
+    {
+      "attributes": [
+        {
+          "key": "otel.metric.overflow",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    }
+  ]
+}
