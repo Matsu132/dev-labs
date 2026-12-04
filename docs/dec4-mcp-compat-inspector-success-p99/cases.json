@@ -1,0 +1,52 @@
+[
+  {
+    "input": {
+      "ok": 3,
+      "errors": 1,
+      "toolErrors": 1,
+      "latencyMs": {
+        "p99": 12.5
+      },
+      "errorLatencyMs": {
+        "p99": 42
+      }
+    },
+    "expected": {
+      "successful": 3,
+      "failed": 2,
+      "successP99Ms": 12.5
+    }
+  },
+  {
+    "input": {
+      "ok": 4,
+      "errors": 0,
+      "toolErrors": 0,
+      "latencyMs": {
+        "p99": 20
+      },
+      "errorLatencyMs": null
+    },
+    "expected": {
+      "successful": 4,
+      "failed": 0,
+      "successP99Ms": 20
+    }
+  },
+  {
+    "input": {
+      "ok": 0,
+      "errors": 3,
+      "toolErrors": 1,
+      "latencyMs": null,
+      "errorLatencyMs": {
+        "p99": 18
+      }
+    },
+    "expected": {
+      "successful": 0,
+      "failed": 4,
+      "successP99Ms": null
+    }
+  }
+]
