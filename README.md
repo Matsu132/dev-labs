@@ -30,9 +30,21 @@ Packages have their own setup and test instructions. Follow the package README t
 
 See the [full skill index](skills/README.md) to choose a debugging runbook or an MCP verification or migration guide.
 
-## Use from Codex
+## Choose a local MCP server
 
-With Git and Node.js 26 LTS installed (26.14.0 or later in the 26.x line; see `.nvmrc`), register the MCP server directly from GitHub:
+All three run over local stdio on the Node.js 26.x version pinned in [`.nvmrc`](.nvmrc). They are separate entry points, not different names for the same server.
+
+| Server | Use it for | First tool to look for | Existing local stdio setup |
+| --- | --- | --- | --- |
+| Codegraph MCP | Explore static dependencies in a trusted local checkout you choose at startup. | `graph_overview` | [Codegraph setup](packages/codegraph-viewer/README.md#codegraph-mcp-for-ai-coding-agents): install and build from the Codegraph package folder, then launch `dist/mcp.js` with the project directory. |
+| Catalog Lint | Check one saved MCP catalog for duplicate names and basic schema problems. | `lint_catalog` | [Catalog Lint local setup](docs/catalog-lint-local-stdio.md): build the root workspace package, then launch its local `dist/mcp.js`, or use the Codex shortcut below. |
+| dev-labs Offline MCP | Use eight offline checkers through one server with saved synthetic JSON. It does not scan project directories. | `check_result` | [Offline MCP setup](packages/dev-labs-offline-mcp/README.md): install the root lockfile dependencies, build the Offline MCP package, then launch `packages/dev-labs-offline-mcp/bin/mcp.mjs` from the checkout. |
+
+The setup examples use the local configuration names `codegraph`, `dev-labs-catalog-lint` (or `mcp-catalog-lint` in Codex below), and `dev-labs`, respectively. These names are client labels, not tool names. Use the listed tool to confirm which server is running.
+
+## Use Catalog Lint from Codex
+
+This shortcut registers **Catalog Lint only**. It does not start Codegraph MCP or the eight-checker Offline MCP. With Git and the pinned Node.js version installed, register it directly from GitHub:
 
 ```sh
 codex mcp add mcp-catalog-lint -- npm exec --yes --package=git+https://github.com/Matsu132/dev-labs.git#main -- mcp-catalog-lint

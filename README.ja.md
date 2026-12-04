@@ -27,9 +27,21 @@ TypeScriptで作った、MCP関連ツールと開発者向けOSSのコレクシ�
 
 [スキル一覧](skills/README.md)から、症状に合うデバッグ手順や、MCPの検証・移行ガイドを選べます。
 
-## Codexから使う
+## ローカルMCPを選ぶ
 
-GitとNode.js 26 LTS（26.14.0以上の26.x。詳細は `.nvmrc`）を用意すると、GitHubからMCPサーバーを直接登録できます。
+3つとも、[`.nvmrc`](.nvmrc)で指定したNode.js 26.xを使い、ローカルの標準入出力（stdio）で動きます。同じサーバーの別名ではなく、起動先がそれぞれ異なります。
+
+| サーバー | 用途 | 最初に確認するツール | 既存のローカルstdio導入手順 |
+| --- | --- | --- | --- |
+| Codegraph MCP | 起動時に指定した信頼できるローカルのチェックアウトで、静的な依存関係を調べます。 | `graph_overview` | [Codegraphの導入](packages/codegraph-viewer/README.md#codegraph-mcp-for-ai-coding-agents)：Codegraphのパッケージ内で依存関係を入れてビルドし、対象ディレクトリを渡して `dist/mcp.js` を起動します。 |
+| Catalog Lint | 保存したMCPカタログ1件で、名前の重複や基本的なスキーマの不備を検査します。 | `lint_catalog` | [Catalog Lintのローカル導入](docs/catalog-lint-local-stdio.md)：ルートのワークスペースで対象パッケージをビルドし、ローカルの `dist/mcp.js` を起動します。下のCodex用コマンドも使えます。 |
+| dev-labs Offline MCP | 保存した合成JSONを、1つのサーバーから8種類の検査にかけます。プロジェクトのディレクトリは読み取りません。 | `check_result` | [Offline MCPの導入](packages/dev-labs-offline-mcp/README.md)：ルートのロックファイルに従って依存関係を入れ、Offline MCPをビルドしてから、チェックアウト内の `packages/dev-labs-offline-mcp/bin/mcp.mjs` を起動します。 |
+
+各設定例の名前は順に `codegraph`、`dev-labs-catalog-lint`（下のCodex例では `mcp-catalog-lint`）、`dev-labs` です。これはクライアント側の名前で、ツール名とは別です。表のツール名で、起動先を確認できます。
+
+## CodexからCatalog Lintを使う
+
+以下が登録するのは **Catalog Lintだけ** です。Codegraph MCPや8種類のOffline MCPは起動しません。Gitと指定のNode.jsを用意し、GitHubから直接登録します。
 
 ```sh
 codex mcp add mcp-catalog-lint -- npm exec --yes --package=git+https://github.com/Matsu132/dev-labs.git#main -- mcp-catalog-lint
