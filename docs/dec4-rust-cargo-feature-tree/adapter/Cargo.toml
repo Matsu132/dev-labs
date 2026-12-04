@@ -1,0 +1,7 @@
+[package]
+name = "fixture-adapter"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+fixture-leaf = { path = "../leaf", features = ["extra"], default-features = false }
