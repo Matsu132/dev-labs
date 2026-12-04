@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "name": "sample.bundle",
+      "inScope": true
+    },
+    {
+      "name": "notes draft.txt",
+      "inScope": true
+    },
+    {
+      "name": "checksum-list.txt",
+      "inScope": false
+    }
+  ],
+  "checksumLines": [
+    "0000000000000000000000000000000000000000000000000000000000000000 *sample.bundle",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  notes draft.txt"
+  ]
+}
