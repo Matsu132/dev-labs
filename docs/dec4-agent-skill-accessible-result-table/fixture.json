@@ -1,20 +1,12 @@
 [
   {
-    "id": "headers",
+    "id": "matches",
     "filename": "with-headers.html",
-    "want": {
-      "caption": true,
-      "column": true,
-      "row": true
-    }
+    "want": true
   },
   {
-    "id": "missing-row",
-    "filename": "without-row-header.html",
-    "want": {
-      "caption": true,
-      "column": true,
-      "row": false
-    }
+    "id": "swapped-row-header",
+    "filename": "swapped-row-headers.html",
+    "want": false
   }
 ]
