@@ -1,0 +1,43 @@
+{
+  "points": [
+    {
+      "count": "18446744073709551615",
+      "explicitBounds": [
+        0,
+        0.5
+      ],
+      "bucketCounts": [
+        "18446744073709551614",
+        1,
+        "0"
+      ]
+    },
+    {
+      "count": 0,
+      "explicitBounds": [
+        0
+      ],
+      "bucketCounts": [
+        0,
+        0
+      ],
+      "sum": 0
+    },
+    {
+      "count": "3"
+    },
+    {
+      "count": 0,
+      "explicitBounds": [],
+      "bucketCounts": [
+        0
+      ],
+      "sum": 0
+    },
+    {
+      "count": 0,
+      "explicitBounds": [],
+      "bucketCounts": []
+    }
+  ]
+}

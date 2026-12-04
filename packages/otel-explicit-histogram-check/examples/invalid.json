@@ -1,0 +1,41 @@
+{
+  "points": [
+    {
+      "count": 4,
+      "explicitBounds": [
+        0.5,
+        0.5
+      ],
+      "bucketCounts": [
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "count": 1,
+      "explicitBounds": [
+        0
+      ],
+      "bucketCounts": []
+    },
+    {
+      "count": -1,
+      "explicitBounds": [
+        0
+      ],
+      "bucketCounts": [
+        -1,
+        1.5
+      ]
+    },
+    {
+      "count": 0,
+      "sum": 3,
+      "explicitBounds": [],
+      "bucketCounts": [
+        0
+      ]
+    }
+  ]
+}
