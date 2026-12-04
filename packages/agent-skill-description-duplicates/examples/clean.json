@@ -1,0 +1,12 @@
+{
+  "skills": [
+    {
+      "name": "count-cards",
+      "description": "Count synthetic cards."
+    },
+    {
+      "name": "format-title",
+      "description": "Format a synthetic heading."
+    }
+  ]
+}
