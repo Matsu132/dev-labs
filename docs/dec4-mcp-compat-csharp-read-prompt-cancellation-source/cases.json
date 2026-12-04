@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "profile": "stateless-http",
+      "observedSource": "http-request-aborted",
+      "interpretation": "request-scoped"
+    },
+    {
+      "profile": "legacy-sse",
+      "observedSource": "get-stream-or-shutdown",
+      "interpretation": "stream-linked"
+    },
+    {
+      "profile": "stdio",
+      "observedSource": "run-token-or-eof",
+      "interpretation": "stdio-lifecycle"
+    },
+    {
+      "profile": "stdio",
+      "observedSource": null,
+      "interpretation": "unknown"
+    }
+  ]
+}
