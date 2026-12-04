@@ -86,3 +86,26 @@ test('invalid invocation prints usage, not a plan', () => {
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /Usage:/);
 });
+
+test('registered sample checks are fixed and added only for fixture or test changes', () => {
+  const root = 'docs/dec4-typescript-export-pattern-null';
+  const command = 'node --test docs/dec4-typescript-export-pattern-null/check.test.mjs';
+  assert.deepEqual(plan([root + '/README.md']), {
+    status: 'docs_only', checks: [], documentation: [root + '/README.md'], unclassified: [],
+  });
+  const samplePaths = [root + '/check.test.mjs', root + '/fixture/consumer.mjs'];
+  const expected = {
+    status: 'sample_checks', checks: [], documentation: [], unclassified: [],
+    sampleChecks: [{sample: 'typescript-export-pattern-null', cwd: '.', commands: [command]}],
+  };
+  assert.deepEqual(plan([samplePaths[1]]), expected);
+  assert.deepEqual(plan(samplePaths), expected);
+  const unknown = 'docs/unknown-example/fixture/warning.mjs';
+  assert.deepEqual(plan([unknown]), {
+    status: 'needs_manual_check', checks: [], documentation: [], unclassified: [unknown],
+  });
+  const mixed = plan([samplePaths[0], 'packages/mcp-tool-pin/README.md', unknown]);
+  assert.equal(mixed.status, 'needs_manual_check');
+  assert.deepEqual(mixed.sampleChecks, expected.sampleChecks);
+  assert.deepEqual(mixed.checks.map(row => row.package), ['mcp-tool-pin']);
+});

@@ -17,6 +17,15 @@ const standalone = {
 const packages = [...workspaces, ...Object.keys(standalone)].sort();
 const known = new Set(packages);
 const sharedWorkspaceFiles = new Set(['package.json', 'package-lock.json']);
+const sampleRegistry = [
+  {
+    id: 'typescript-export-pattern-null',
+    directory: 'docs/dec4-typescript-export-pattern-null',
+    test: 'docs/dec4-typescript-export-pattern-null/check.test.mjs',
+    fixturePrefix: 'docs/dec4-typescript-export-pattern-null/fixture/',
+    command: 'node --test docs/dec4-typescript-export-pattern-null/check.test.mjs',
+  },
+];
 const usage = 'Usage: node scripts/plan-checks.mjs <paths.json|->';
 
 function checkFor(name) {
@@ -62,6 +71,7 @@ function makePlan(paths) {
   const affected = new Set();
   const unclassified = [];
   const documentation = [];
+  const affectedSamples = new Set();
   for (const path of [...new Set(paths)].sort()) {
     const [, packageDir] = path.match(/^packages\/([^/]+)\//u) ?? [];
     const [, workflow] = path.match(/^\.github\/workflows\/([^/]+)\.yml$/u) ?? [];
@@ -72,15 +82,22 @@ function makePlan(paths) {
     }
     else if (known.has(packageDir)) affected.add(packageDir);
     else if (known.has(workflow)) affected.add(workflow);
-    else if (documentationPath(path)) documentation.push(path);
-    else unclassified.push(path);
+    else {
+      const sample = sampleRegistry.find(row => path === row.test || path.startsWith(row.fixturePrefix));
+      if (sample) affectedSamples.add(sample.id);
+      else if (documentationPath(path)) documentation.push(path);
+      else unclassified.push(path);
+    }
   }
 
   const checks = [...affected].sort().map(checkFor);
+  const sampleChecks = sampleRegistry.filter(sample => affectedSamples.has(sample.id))
+    .map(sample => ({sample: sample.id, cwd: '.', commands: [sample.command]}));
   const status = unclassified.length > 0 ? 'needs_manual_check' :
     checks.length > 0 ? 'package_checks' :
+    sampleChecks.length > 0 ? 'sample_checks' :
     documentation.length > 0 ? 'docs_only' : 'no_changes';
-  return {status, checks, documentation, unclassified};
+  return {status, checks, documentation, unclassified, ...(sampleChecks.length > 0 ? {sampleChecks} : {})};
 }
 
 async function readPaths(source) {
