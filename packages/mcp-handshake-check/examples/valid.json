@@ -1,0 +1,71 @@
+{
+  "initializeRequest": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2025-11-25",
+      "clientInfo": {
+        "name": "PrivateClient",
+        "version": "PrivateClientVersion"
+      },
+      "capabilities": {
+        "sampling": {},
+        "elicitation": {
+          "form": {}
+        }
+      }
+    }
+  },
+  "initializeResponse": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2025-11-25",
+      "serverInfo": {
+        "name": "PrivateServer",
+        "version": "PrivateServerVersion"
+      },
+      "capabilities": {
+        "tools": {
+          "listChanged": true
+        },
+        "resources": {
+          "subscribe": true,
+          "listChanged": true
+        },
+        "prompts": {},
+        "logging": {}
+      }
+    }
+  },
+  "followUp": [
+    {
+      "direction": "client-to-server",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "direction": "client-to-server",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list"
+      }
+    },
+    {
+      "direction": "server-to-client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "sampling/createMessage",
+        "params": {
+          "messages": [],
+          "maxTokens": 1
+        }
+      }
+    }
+  ]
+}
