@@ -81,10 +81,10 @@ function contentShape(c){
   case 'text': return text(c.text);
   case 'image':
   case 'audio': return text(c.data)&&label(c.mimeType);
-  case 'resource_link': return label(c.uri)&&label(c.name);
+  case 'resource_link': return label(c.uri)&&label(c.name)&&(c.mimeType===undefined||text(c.mimeType));
   case 'resource': {
    const r=c.resource;
-   return object(r)&&label(r.uri)&&((text(r.text)&&!Object.hasOwn(r,'blob'))||(text(r.blob)&&!Object.hasOwn(r,'text')));
+   return object(r)&&label(r.uri)&&(r.mimeType===undefined||text(r.mimeType))&&((text(r.text)&&!Object.hasOwn(r,'blob'))||(text(r.blob)&&!Object.hasOwn(r,'text')));
   }
   default: return false;
  }

@@ -45,3 +45,16 @@ test('ambiguous catalog and oversized fixture return fixed error',()=>{
  assert.deepEqual(run(f),[2,{code:'INVALID_INPUT'}]);
  assert.deepEqual(run(fixture([entry({topic:'x'.repeat(256*1024)})])),[2,{code:'INVALID_INPUT'}]);
 });
+
+test('optional resource MIME fields must be strings in both branches',()=>{
+ const x=entry();
+ x.response.result.messages=[
+  {role:'user',content:{type:'resource_link',uri:'app://inert',name:'sample',mimeType:false}},
+  {role:'assistant',content:{type:'resource',resource:{uri:'app://inert',text:'synthetic',mimeType:1}}},
+  {role:'user',content:{type:'resource_link',uri:'app://inert',name:'sample'}},
+  {role:'assistant',content:{type:'resource',resource:{uri:'app://inert',text:'synthetic',mimeType:'text/plain'}}},
+ ];
+ assert.deepEqual(run(fixture([x])),[1,{findings:[
+  {code:'INVALID_CONTENT',index:0,messageIndex:0},{code:'INVALID_CONTENT',index:0,messageIndex:1},
+ ],outcomes:{complete:1,protocolError:0,inputRequired:0}}]);
+});
