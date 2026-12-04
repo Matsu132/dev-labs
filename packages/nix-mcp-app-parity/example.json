@@ -1,0 +1,53 @@
+{
+  "outputs": {
+    "apps": {
+      "x86_64-linux": [
+        "memo",
+        "default"
+      ],
+      "aarch64-linux": [
+        "memo"
+      ]
+    },
+    "packages": {
+      "aarch64-linux": [
+        "default"
+      ]
+    },
+    "legacyPackages": {
+      "x86_64-linux": [
+        "notes"
+      ]
+    }
+  },
+  "launchTable": [
+    {
+      "system": "x86_64-linux",
+      "route": "named",
+      "name": "memo"
+    },
+    {
+      "system": "x86_64-linux",
+      "route": "default"
+    },
+    {
+      "system": "aarch64-linux",
+      "route": "default"
+    },
+    {
+      "system": "aarch64-darwin",
+      "route": "named",
+      "name": "memo"
+    },
+    {
+      "system": "x86_64-linux",
+      "route": "named",
+      "name": "notes"
+    },
+    {
+      "system": "aarch64-linux",
+      "route": "named",
+      "name": "other"
+    }
+  ]
+}
