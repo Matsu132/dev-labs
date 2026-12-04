@@ -1,0 +1,215 @@
+[
+  {
+    "name": "distinct flags and original keys",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "findings": []
+  },
+  {
+    "name": "generated flag reused",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name",
+        "from-underscore"
+      ]
+    ],
+    "findings": [
+      "DUPLICATE_FLAG"
+    ]
+  },
+  {
+    "name": "source key repeated and other missing",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item-name",
+        "--item-name-2",
+        "from-hyphen"
+      ]
+    ],
+    "findings": [
+      "DUPLICATE_KEY",
+      "MISSING_KEY"
+    ]
+  },
+  {
+    "name": "source key missing alone",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ]
+    ],
+    "findings": [
+      "MISSING_KEY"
+    ]
+  },
+  {
+    "name": "different values swapped",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-underscore"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-hyphen"
+      ]
+    ],
+    "findings": [
+      "VALUE_MISMATCH"
+    ]
+  },
+  {
+    "name": "already suffixed key keeps a distinct flag",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ],
+      [
+        "item_name_2",
+        "--third-item-name",
+        "third"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ],
+      [
+        "item_name_2",
+        "--third-item-name",
+        "third"
+      ]
+    ],
+    "findings": []
+  },
+  {
+    "name": "exact key spelling stays distinct",
+    "expectedRows": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "observed": [
+      [
+        "item-name",
+        "--item-name",
+        "from-hyphen"
+      ],
+      [
+        "Item_name",
+        "--item-name-2",
+        "from-underscore"
+      ]
+    ],
+    "findings": [
+      "MISSING_KEY",
+      "UNEXPECTED_KEY"
+    ]
+  }
+]
