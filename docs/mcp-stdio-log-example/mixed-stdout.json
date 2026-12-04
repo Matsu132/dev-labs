@@ -1,0 +1,14 @@
+[
+  {
+    "stream": "stdin",
+    "line": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}"
+  },
+  {
+    "stream": "stdout",
+    "line": "Example counter now at 1."
+  },
+  {
+    "stream": "stdout",
+    "line": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}"
+  }
+]
