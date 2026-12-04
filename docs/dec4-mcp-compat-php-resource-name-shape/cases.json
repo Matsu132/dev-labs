@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "kind": "ResourceDefinition",
+      "name": "今日の メモ",
+      "uri": "memo://sample/today"
+    },
+    {
+      "kind": "ResourceTemplate",
+      "name": "見出し 一覧",
+      "uriTemplate": "memo://sample/{id}"
+    }
+  ]
+}
