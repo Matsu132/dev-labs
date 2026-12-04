@@ -1,0 +1,16 @@
+{
+  "tools": [
+    {
+      "name": "memo-preview",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "memo-preview",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
