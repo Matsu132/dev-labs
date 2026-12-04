@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "cursorPresent": false,
+      "ttlMs": 2000,
+      "classification": "eligible-profile-only"
+    },
+    {
+      "cursorPresent": true,
+      "ttlMs": 2000,
+      "classification": "continuation-excluded"
+    }
+  ]
+}
