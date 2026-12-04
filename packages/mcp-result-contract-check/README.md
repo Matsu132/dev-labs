@@ -99,3 +99,5 @@ npm run check -- --redact-paths examples/schema.json examples/result.json
 Reference: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 
 Dependencies: Ajv (MIT); development tooling uses permissive OSS licenses.
+
+Use `--check-resource-block-shapes` (library: `checkResourceBlockShapes`) to opt into basic `resource_link` and embedded `resource` block checks. Links need nonempty string `uri` and `name`. Embedded blocks need a nested resource with nonempty string `uri` and exactly one string `text` or `blob`. If present, `mimeType` must be a string in either form. The checker reports at most one fixed `INVALID_RESOURCE_LINK_CONTENT` and `INVALID_EMBEDDED_RESOURCE_CONTENT` finding each, with no path or payload. Unlisted links are allowed; nothing is fetched, decoded, or matched against a resource catalog. URI/MIME syntax and payload encoding are not validated. This flag is independent of the image/audio flag and works with the same CLI modes, including tool errors.
