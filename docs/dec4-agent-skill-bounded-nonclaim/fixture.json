@@ -1,0 +1,52 @@
+[
+  {
+    "id": "mixed",
+    "checks": [
+      {
+        "needed": true,
+        "value": 12
+      },
+      {
+        "needed": true,
+        "value": 10
+      },
+      {
+        "needed": false
+      },
+      {
+        "needed": true
+      }
+    ],
+    "expect": {
+      "statuses": [
+        "pass",
+        "fail",
+        "not-applicable",
+        "unverified"
+      ],
+      "passed": 1,
+      "assessed": 2,
+      "rate": 0.5
+    }
+  },
+  {
+    "id": "unmeasured",
+    "checks": [
+      {
+        "needed": false
+      },
+      {
+        "needed": true
+      }
+    ],
+    "expect": {
+      "statuses": [
+        "not-applicable",
+        "unverified"
+      ],
+      "passed": 0,
+      "assessed": 0,
+      "rate": null
+    }
+  }
+]
