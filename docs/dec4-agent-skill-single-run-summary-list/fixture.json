@@ -1,0 +1,25 @@
+[
+  {
+    "id": "metadata",
+    "html": "<dl><dt>入力</dt><dd>demo.json</dd><dt>方式</dt><dd>ローカル</dd><dt>結果</dt><dd>確認済み</dd></dl>",
+    "want": [
+      [
+        "入力",
+        "demo.json"
+      ],
+      [
+        "方式",
+        "ローカル"
+      ],
+      [
+        "結果",
+        "確認済み"
+      ]
+    ]
+  },
+  {
+    "id": "missing-name",
+    "html": "<dl><dd>demo.json</dd></dl>",
+    "want": []
+  }
+]
