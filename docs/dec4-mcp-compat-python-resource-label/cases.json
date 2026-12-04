@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "returned": "dictionary",
+      "mimeSetting": "omitted",
+      "wireField": "text",
+      "expectedMime": "text/plain"
+    },
+    {
+      "returned": "dictionary",
+      "mimeSetting": "application/json",
+      "wireField": "text",
+      "expectedMime": "application/json"
+    },
+    {
+      "returned": "bytes",
+      "mimeSetting": "application/octet-stream",
+      "wireField": "blob",
+      "expectedMime": "application/octet-stream"
+    }
+  ]
+}
