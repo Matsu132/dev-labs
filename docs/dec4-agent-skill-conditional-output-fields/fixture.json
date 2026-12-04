@@ -1,0 +1,34 @@
+[
+  {
+    "id": "done",
+    "value": {
+      "status": "done",
+      "count": 0
+    },
+    "want": true
+  },
+  {
+    "id": "held",
+    "value": {
+      "status": "needs-input",
+      "reason": "資料不足"
+    },
+    "want": true
+  },
+  {
+    "id": "missing-value",
+    "value": {
+      "status": "done",
+      "reason": "資料不足"
+    },
+    "want": false
+  },
+  {
+    "id": "missing-reason",
+    "value": {
+      "status": "needs-input",
+      "count": 1
+    },
+    "want": false
+  }
+]
