@@ -1,0 +1,5 @@
+[workspace]
+resolver = "2"
+members = ["shared", "local"]
+[workspace.package]
+readme = "README.md"
