@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "forms": [
+    {
+      "toolname": "sample",
+      "tooldescription": "Describe synthetic choices",
+      "controls": [
+        {
+          "name": "color",
+          "label": "Warm colors"
+        },
+        {
+          "name": "color",
+          "toolparamdescription": "Cool colors",
+          "label": "Other label"
+        },
+        {
+          "name": "size",
+          "aria-description": "Paper size"
+        }
+      ],
+      "groups": [
+        {
+          "name": "color",
+          "label": "Color family"
+        }
+      ]
+    }
+  ]
+}
