@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "points": [
+    {
+      "scale": -2,
+      "count": "9007199254740993",
+      "zeroCount": 0,
+      "negative": {
+        "offset": -5,
+        "bucketCounts": [
+          "9007199254740992",
+          1
+        ]
+      }
+    },
+    {
+      "scale": 0,
+      "count": 1,
+      "zeroCount": 1
+    },
+    {
+      "scale": 1,
+      "count": 0,
+      "zeroCount": 0,
+      "positive": {
+        "offset": 0,
+        "bucketCounts": []
+      }
+    }
+  ]
+}
