@@ -1,0 +1,24 @@
+{
+  "template": "memo://drafts/{code}",
+  "checks": [
+    {
+      "operation": "match",
+      "uri": "memo://drafts/x1",
+      "expected": {
+        "code": "x1"
+      }
+    },
+    {
+      "operation": "match",
+      "uri": "memo://notes/x1",
+      "expected": null
+    },
+    {
+      "operation": "expand",
+      "variables": {
+        "code": "x2"
+      },
+      "expected": "memo://drafts/x2"
+    }
+  ]
+}
