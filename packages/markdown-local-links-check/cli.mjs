@@ -123,8 +123,22 @@ function markdownDestination(raw){
       return String.fromCodePoint(point);
     });
 }
+function angleDestinationEnds(line){
+  const ends=new Map();
+  let closer;
+  for(let i=line.length-1;i>=0;i--){
+    if((line[i]!=='<'&&line[i]!=='>')||escaped(line,i))continue;
+    if(line[i]==='>')closer=i;
+    else {
+      if(closer!==undefined)ends.set(i,closer);
+      // An unescaped '<' inside another angle destination makes it invalid.
+      closer=undefined;
+    }
+  }
+  return ends;
+}
 function* inlineLinks(line){
-  const openers=[],codeEnds=codeSpanEnds(line);
+  const openers=[],codeEnds=codeSpanEnds(line),angleEnds=angleDestinationEnds(line);
   const blank=c=>c===' '||c==='\t';
   for(let i=0;i<line.length;i++){
     // The lexer visits code starts only in prose/labels; consuming a valid
@@ -136,15 +150,23 @@ function* inlineLinks(line){
     if(line[i+1]!=='(')continue;
     let first=i+2;
     while(blank(line[first]))first++;
-    const angle=line[first]==='<',start=first+(angle?1:0);
-    let end=start;
-    while(end<line.length&&(angle?line[end]!=='>':!/[\s)]/u.test(line[end]))){
+    if(line[first]==='<'){
+      const end=angleEnds.get(first);
+      if(end===undefined)continue;
+      let close=end+1;
+      while(blank(line[close]))close++;
+      if(line[close]!==')')continue;
+      if(end>first+1)yield {index,raw:line.slice(first+1,end)};
+      i=close;
+      continue;
+    }
+    let end=first;
+    while(end<line.length&&!/[\s)]/u.test(line[end])){
       end+=line[end]==='\\'&&punctuation.test(line[end+1]??'')?2:1;
     }
     let close=end;
-    if(angle&&line[end]==='>')close++;
     while(blank(line[close]))close++;
-    if(end>start&&line[close]===')')yield {index,raw:line.slice(start,end)};
+    if(end>first&&line[close]===')')yield {index,raw:line.slice(first,end)};
     // Advance past scanned text; retain enclosing labels, as in a linked image.
     i=line[close]===')'?close:Math.max(first-1,close-1);
   }

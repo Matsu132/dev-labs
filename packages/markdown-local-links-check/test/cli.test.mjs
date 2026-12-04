@@ -134,3 +134,14 @@ test('literal destination backticks do not change their paths or hide prose link
   });
   assert.deepEqual(report(run(root,'README.md'),1),[row('LINK_MISSING',0,2)]);
 });
+
+test('malformed angle destination text does not hide later inline links',t=>{
+  const root=fixture(t,{
+    'README.md':["[draft](<unfinished) [visible](docs/PRIVATE-missing.md)","[aside](<notes> and [section](docs/Guide.md#PRIVATE-missing)","[angle](<docs/Guide file.md>) [section](docs/Guide.md#setup)"].join('\n'),
+    'docs/Guide.md':'# Setup',
+    'docs/Guide file.md':'# Notes',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[
+    row('LINK_MISSING',0,1),row('ANCHOR_MISSING',0,2),
+  ]);
+});
