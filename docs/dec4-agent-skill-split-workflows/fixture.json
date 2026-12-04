@@ -1,0 +1,27 @@
+[
+  {
+    "id": "measure",
+    "output": "preview-page",
+    "want": "preview"
+  },
+  {
+    "id": "wrap",
+    "output": "preview-page",
+    "want": "preview"
+  },
+  {
+    "id": "crop",
+    "output": "preview-page",
+    "want": "preview"
+  },
+  {
+    "id": "compare",
+    "output": "release-note",
+    "want": "change-note"
+  },
+  {
+    "id": "summarize",
+    "output": "release-note",
+    "want": "change-note"
+  }
+]
