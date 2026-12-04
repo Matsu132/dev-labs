@@ -45,13 +45,27 @@ function scan(root) {
       if (pattern.test(text)) findings.push({code,classification:'host-specific',line});
     }
   };
+  let blockIndent = null;
   for (let i=1;i<end;i++) {
+    const line = lines[i];
+    const indent = /^ */.exec(line)[0].length;
+    if (blockIndent !== null) {
+      if (!line.trim()) continue;
+      if (indent > blockIndent) {
+        scanSignals(line, i+1);
+        continue;
+      }
+      blockIndent = null;
+    }
     if (/^(?:allowed-tools|'allowed-tools'|"allowed-tools")\s*:/.test(lines[i])) {
       findings.push({code:'HOST_EXTENSION',classification:'host-specific',field:'allowed-tools',line:i+1});
     }
     if (/^\s*#/.test(lines[i])) continue;
     const field = lines[i].match(/^[ \t]*(?:[\w.-]+|'[^']+'|"[^"]+")[ \t]*:[ \t]*(.*)$/);
-    scanSignals(field ? field[1] : lines[i], i+1);
+    if (field && /^[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:[ \t]+#.*)?[ \t]*$/.test(field[1])) {
+      blockIndent = indent;
+    }
+    scanSignals(field ? field[1] : line, i+1);
   }
   for(let i=end+1;i<lines.length;i++) scanSignals(lines[i], i+1);
   let visits = 0;

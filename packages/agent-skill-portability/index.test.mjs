@@ -63,3 +63,13 @@ test('ordinary directory suffixes do not dereference a final root link',()=>{
    }
  } finally {rmSync(dir,{recursive:true,force:true});}
 });
+
+test('key-like labels in literal and folded frontmatter values are scanned as text',()=>{
+ const markdown=base+'description: |\n  PreToolUse: Synthetic label.\n\n'+
+   'metadata: >- # folded fixture\n  PostToolUse: Synthetic continuation.\n'+
+   'UserPromptSubmit: Plain field value.\n---\nNeutral body.';
+ assert.deepEqual(run(markdown,'#!/bin/sh\n'),[1,{classification:'host-specific',findings:[
+   {code:'HOST_HOOK',classification:'host-specific',line:4},
+   {code:'HOST_HOOK',classification:'host-specific',line:7},
+ ]}]);
+});
