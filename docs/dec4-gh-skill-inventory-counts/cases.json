@@ -1,0 +1,168 @@
+[
+  {
+    "input": [
+      {
+        "scope": "project",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      }
+    ],
+    "expected": {
+      "placements": {
+        "project": 1,
+        "user": 0,
+        "total": 1
+      },
+      "observedHostLabels": 3,
+      "deferredRows": 0
+    }
+  },
+  {
+    "input": [
+      {
+        "scope": "project",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      },
+      {
+        "scope": "user",
+        "skillName": "synthetic-rule",
+        "path": "<user>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex"
+        ]
+      }
+    ],
+    "expected": {
+      "placements": {
+        "project": 1,
+        "user": 1,
+        "total": 2
+      },
+      "observedHostLabels": 3,
+      "deferredRows": 0
+    }
+  },
+  {
+    "input": [
+      {
+        "scope": "project",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      },
+      {
+        "scope": "project",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "future-host"
+        ]
+      }
+    ],
+    "expected": {
+      "placements": {
+        "project": 1,
+        "user": 0,
+        "total": 1
+      },
+      "observedHostLabels": 4,
+      "deferredRows": 0
+    }
+  },
+  {
+    "input": [
+      {
+        "scope": "custom",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      },
+      {
+        "scope": "user",
+        "skillName": "synthetic-rule",
+        "path": null,
+        "agentHosts": [
+          "codex"
+        ]
+      },
+      {
+        "scope": "user",
+        "skillName": "synthetic-rule",
+        "path": "<user>/.agents/skills/synthetic-rule",
+        "agentHosts": null
+      },
+      {
+        "scope": "project",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      }
+    ],
+    "expected": {
+      "placements": {
+        "project": 1,
+        "user": 0,
+        "total": 1
+      },
+      "observedHostLabels": 3,
+      "deferredRows": 3
+    }
+  },
+  {
+    "input": [
+      {
+        "scope": "project",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      },
+      {
+        "scope": "user",
+        "skillName": "synthetic-rule",
+        "path": "<project>/.agents/skills/synthetic-rule",
+        "agentHosts": [
+          "codex",
+          "github-copilot",
+          "cursor"
+        ]
+      }
+    ],
+    "expected": {
+      "placements": {
+        "project": 1,
+        "user": 1,
+        "total": 2
+      },
+      "observedHostLabels": 3,
+      "deferredRows": 0
+    }
+  }
+]
