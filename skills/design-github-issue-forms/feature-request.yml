@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest a new workflow for the toy label renderer
+body:
+  - type: markdown
+    attributes:
+      value: Use generated examples only. Do not include personal information, credentials, private URLs, or real service logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Task area
+      options:
+        - Editing
+        - Preview
+        - Other or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: User goal
+      description: Explain the task with a fictional example. Do not include personal information or private links.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe what should be possible, using generated examples only.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround
+      description: Optional, with a toy example only. Do not paste credentials or real logs.
+    validations:
+      required: false
