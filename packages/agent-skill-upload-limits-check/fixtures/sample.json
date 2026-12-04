@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "profile": "openai-skills-2026-12-04-decimal-mb",
+  "fileCount": 2,
+  "zipBytes": 50000000,
+  "fileBytes": [
+    25000000,
+    0
+  ]
+}
