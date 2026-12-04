@@ -1,0 +1,25 @@
+name: Offline Checker MCP
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'package-lock.json'
+      - 'packages/dev-labs-offline-mcp/**'
+      - '.github/workflows/dev-labs-offline-mcp.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix packages/dev-labs-offline-mcp run build
+      - run: npm --prefix packages/dev-labs-offline-mcp test
+      - run: node packages/mcp-registry-manifest-check/cli.mjs packages/dev-labs-offline-mcp/server.json

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": "..",
+    "skipLibCheck": true
+  },
+  "include": [
+    "../mcp-catalog-lint/src/lint.ts",
+    "../mcp-result-contract-check/src/index.ts",
+    "../mcp-resource-route-check/src/index.ts",
+    "../mcp-annotation-behavior-check/src/index.ts",
+    "../mcp-subscription-contract-check/src/index.ts",
+    "../mcp-pagination-guard/src/index.ts",
+    "../mcp-origin-policy-check/src/index.ts",
+    "../mcp-tool-pin/src/index.ts"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "dev-labs-offline-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
+  "scripts": {
+    "build": "node ../mcp-catalog-lint/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node --test"
+  }
+}
