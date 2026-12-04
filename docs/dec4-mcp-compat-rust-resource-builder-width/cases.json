@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "size": 4294967295,
+      "withinOldU32": true,
+      "withinNewU64": true
+    },
+    {
+      "size": 4294967296,
+      "withinOldU32": false,
+      "withinNewU64": true
+    }
+  ],
+  "construction": {
+    "v1": "RawResource literal",
+    "v2": "Resource::new / with_size"
+  }
+}
