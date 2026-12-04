@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "scripts": {
+    "preverify": "node marker.mjs before",
+    "verify": "node marker.mjs middle",
+    "postverify": "node marker.mjs after"
+  }
+}
