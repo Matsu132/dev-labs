@@ -1,0 +1,13 @@
+{
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "sample-alpha",
+        "label": "Synthetic-only"
+      },
+      {
+        "id": "sample-beta"
+      }
+    ]
+  }
+}
