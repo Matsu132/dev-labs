@@ -1,0 +1,12 @@
+[
+  {
+    "id": "outside",
+    "html": "<p>入力ファイルを変更しません</p><details><summary>補足</summary><p>合成データです</p></details>",
+    "want": true
+  },
+  {
+    "id": "hidden",
+    "html": "<details><summary>補足</summary><p>入力ファイルを変更しません</p><p>合成データです</p></details>",
+    "want": false
+  }
+]
