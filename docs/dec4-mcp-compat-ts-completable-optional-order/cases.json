@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "shape": "completable(optional(schema))",
+      "optional": true,
+      "expectedV2": "completion-metadata-not-discovered"
+    },
+    {
+      "shape": "optional(completable(schema))",
+      "optional": true,
+      "expectedV2": "completion-metadata-discovered"
+    }
+  ]
+}
