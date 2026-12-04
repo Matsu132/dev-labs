@@ -1,0 +1,20 @@
+{
+  "skill_name": "agent-skill-authoring-runbook",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Help me create a new Agent Skill and identify what should make it trigger.",
+      "expected_output": "Should trigger. The host routes to this skill before drafting."
+    },
+    {
+      "id": 2,
+      "prompt": "Convert the number 17 from decimal to binary.",
+      "expected_output": "Should not trigger. The host answers the conversion without selecting this skill."
+    },
+    {
+      "id": 3,
+      "prompt": "Plan a local draft for a synthetic note-labeling skill. Define one near-miss and what must run before making a readiness claim.",
+      "expected_output": "End to end. One job and audience, a trigger description that excludes a plausible near-miss, structural lint and inventory, three distinct eval roles with honest result status, and portability checks. No publication or service access."
+    }
+  ]
+}
