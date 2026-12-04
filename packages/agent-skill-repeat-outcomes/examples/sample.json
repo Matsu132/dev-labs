@@ -1,0 +1,24 @@
+{
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 2,
+      "result": {
+        "passed": 2,
+        "failed": 0,
+        "total": 2
+      }
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 1,
+        "failed": 1,
+        "total": 2
+      }
+    }
+  ]
+}
