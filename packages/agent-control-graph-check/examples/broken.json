@@ -1,0 +1,57 @@
+{
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "step"
+    },
+    {
+      "id": "loop",
+      "kind": "step"
+    },
+    {
+      "id": "done",
+      "kind": "step"
+    },
+    {
+      "id": "isolated",
+      "kind": "step"
+    },
+    {
+      "id": "loop",
+      "kind": "step"
+    }
+  ],
+  "entry": "start",
+  "terminals": [
+    "done",
+    "absent"
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "loop",
+      "branches": [
+        "loop",
+        "done",
+        "absent"
+      ]
+    },
+    {
+      "from": "loop",
+      "to": "loop",
+      "branches": []
+    },
+    {
+      "from": "isolated",
+      "to": "done"
+    },
+    {
+      "from": "absent",
+      "to": "done"
+    },
+    {
+      "from": "start",
+      "to": "absent"
+    }
+  ]
+}

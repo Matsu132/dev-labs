@@ -1,0 +1,28 @@
+name: Agent Control Graph Check
+on:
+  push:
+    paths:
+      - '.nvmrc'
+      - 'packages/agent-control-graph-check/**'
+      - '.github/workflows/agent-control-graph-check.yml'
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/agent-control-graph-check/**'
+      - '.github/workflows/agent-control-graph-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/agent-control-graph-check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/valid.json

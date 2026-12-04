@@ -1,0 +1,46 @@
+{
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "step"
+    },
+    {
+      "id": "route",
+      "kind": "step"
+    },
+    {
+      "id": "repeat",
+      "kind": "step"
+    },
+    {
+      "id": "done",
+      "kind": "step"
+    }
+  ],
+  "entry": "start",
+  "terminals": [
+    "done"
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "repeat",
+      "branches": [
+        "repeat",
+        "done"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "done"
+    },
+    {
+      "from": "repeat",
+      "to": "route"
+    }
+  ]
+}
