@@ -1,0 +1,46 @@
+[
+  {
+    "id": "width-only",
+    "initial": {
+      "width": 12,
+      "color": "blue",
+      "title": "Demo"
+    },
+    "revision": {
+      "width": 14
+    },
+    "want": {
+      "width": 14,
+      "color": "blue",
+      "title": "Demo"
+    }
+  },
+  {
+    "id": "title-only",
+    "initial": {
+      "width": 12,
+      "color": "blue",
+      "title": "Demo"
+    },
+    "revision": {
+      "title": "Sample"
+    },
+    "want": {
+      "width": 12,
+      "color": "blue",
+      "title": "Sample"
+    }
+  },
+  {
+    "id": "unknown",
+    "initial": {
+      "width": 12,
+      "color": "blue",
+      "title": "Demo"
+    },
+    "revision": {
+      "texture": "bond"
+    },
+    "want": null
+  }
+]
