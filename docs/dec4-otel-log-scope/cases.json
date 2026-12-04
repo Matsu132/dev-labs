@@ -1,0 +1,41 @@
+[
+  [
+    {
+      "resource": {
+        "service": "guide"
+      },
+      "scope": {
+        "name": "catalog-adapter"
+      }
+    },
+    [
+      "guide",
+      "catalog-adapter"
+    ]
+  ],
+  [
+    {
+      "resource": {
+        "service": "guide"
+      },
+      "scope": {
+        "name": "fixture-reader"
+      }
+    },
+    [
+      "guide",
+      "fixture-reader"
+    ]
+  ],
+  [
+    {
+      "resource": {
+        "service": "guide"
+      }
+    },
+    [
+      "guide",
+      null
+    ]
+  ]
+]
