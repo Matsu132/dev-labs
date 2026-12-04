@@ -1,0 +1,37 @@
+name: Visual defect
+description: Report an ordinary visual problem in the toy label renderer
+body:
+  - type: markdown
+    attributes:
+      value: Use generated examples only. Do not include personal information, credentials, private URLs, or real service logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected view
+      options:
+        - Preview
+        - Print layout
+        - Other or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed behavior
+      description: Describe what changed in an invented label, not in a real user's output.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps with a toy label
+      description: Use owned toy data; omit personal information, credentials, private URLs, and real logs.
+    validations:
+      required: true
+  - type: textarea
+    id: generated-example
+    attributes:
+      label: Generated example text
+      description: Optional, generated text such as Sample Label. Do not paste real logs or private output.
+    validations:
+      required: false
