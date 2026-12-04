@@ -1,12 +1,94 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';import {Client} from '@modelcontextprotocol/sdk/client/index.js';import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
-test('stdio MCP tool discovery, search, impact and refresh', {timeout:30000}, async t=>{
- const root=await mkdtemp(path.join(tmpdir(),'codegraph-mcp-'));t.after(()=>rm(root,{recursive:true,force:true}));await writeFile(path.join(root,'a.ts'),"import {helper} from './b.js';\nexport function main(){return helper();}");await writeFile(path.join(root,'b.ts'),'export function helper(){return 1;}');
- const client=new Client({name:'test',version:'1.0.0'});const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../dist/mcp.js',import.meta.url)),root],stderr:'pipe'});t.after(()=>client.close());await client.connect(transport);
- assert.equal((await client.listTools()).tools.length,6);const call=async(name,args={})=>client.callTool({name,arguments:args});
- const s=await call('graph_search',{query:'main'});assert.equal(s.structuredContent.matches[0].line,2);
- const impact=await call('graph_context',{files:['b.ts'],direction:'dependents'});assert.deepEqual(impact.structuredContent.files.map(x=>x.file),['b.ts','a.ts']);
- const denied=await call('graph_inspect',{file:'../secret'});assert.equal(denied.isError,true);
- await writeFile(path.join(root,'c.ts'),'export function newlyAdded(){}');assert.equal((await call('graph_search',{query:'newlyAdded'})).structuredContent.total,0);assert.equal((await call('graph_refresh')).structuredContent.files,3);assert.equal((await call('graph_search',{query:'newlyAdded'})).structuredContent.total,1);
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,readdir,readFile,rename,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+
+test('stdio MCP lists accurate annotations and returns representative results for all six tools', {timeout:30000}, async t=>{
+ const fixture=await mkdtemp(path.join(tmpdir(),'codegraph-mcp-'));
+ const root=path.join(fixture,'source');
+ await mkdir(root);
+ const a="import {helper} from './b.js';\nexport function main(){return helper();}\nimport './missing';";
+ const b='export function helper(){return 1;}';
+ await writeFile(path.join(root,'a.ts'),a);
+ await writeFile(path.join(root,'b.ts'),b);
+ const client=new Client({name:'test',version:'1.0.0'});
+ const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../dist/mcp.js',import.meta.url)),root],stderr:'pipe'});
+ t.after(async()=>{
+  try{await client.close();}finally{await rm(fixture,{recursive:true,force:true});}
+ });
+ await client.connect(transport);
+
+ const listed=(await client.listTools()).tools;
+ const read={readOnlyHint:true,openWorldHint:false};
+ assert.deepEqual(Object.fromEntries(listed.map(tool=>[tool.name,tool.annotations])),{
+  graph_overview:read,
+  graph_search:read,
+  graph_inspect:read,
+  graph_context:read,
+  graph_diagnostics:read,
+  graph_refresh:{readOnlyHint:false,destructiveHint:true,idempotentHint:false,openWorldHint:false},
+ });
+ assert.equal(listed.length,6);
+ const request=(name,args={})=>client.callTool({name,arguments:args});
+ const call=async(name,args={})=>{
+  const result=await request(name,args);
+  assert.notEqual(result.isError,true,name);
+  assert.ok(result.structuredContent,name);
+  assert.deepEqual(JSON.parse(result.content[0].text),result.structuredContent,name);
+  return result.structuredContent;
+ };
+
+ const overview=await call('graph_overview');
+ assert.equal(overview.files,2);
+ assert.equal(overview.edges,1);
+ assert.deepEqual(overview.directories,[{directory:'.',files:2}]);
+
+ const search=await call('graph_search',{query:'main'});
+ assert.equal(search.total,1);
+ assert.deepEqual(search.matches.map(({file,symbol,line})=>({file,symbol,line})),[{file:'a.ts',symbol:'main',line:2}]);
+
+ const inspect=await call('graph_inspect',{file:'a.ts'});
+ assert.equal(inspect.file,'a.ts');
+ assert.deepEqual(inspect.dependencies.items.map(edge=>edge.file),['b.ts']);
+ assert.deepEqual(inspect.symbols,['main']);
+ assert.equal((await request('graph_inspect',{file:'not-indexed.ts'})).isError,true);
+
+ const impact=await call('graph_context',{files:['b.ts'],direction:'dependents'});
+ assert.deepEqual(impact.files.map(({file,distance,via})=>({file,distance,via})),[
+  {file:'b.ts',distance:0,via:null},
+  {file:'a.ts',distance:1,via:'b.ts'},
+ ]);
+
+ const diagnostics=await call('graph_diagnostics');
+ assert.equal(diagnostics.cycleGroups,0);
+ assert.equal(diagnostics.unresolvedCount,1);
+ assert.equal(diagnostics.unresolved[0].from,'a.ts');
+
+ const c='export function newlyAdded(){}';
+ await writeFile(path.join(root,'c.ts'),c);
+ assert.equal((await call('graph_search',{query:'newlyAdded'})).total,0);
+ const refreshed=await call('graph_refresh');
+ assert.equal(refreshed.files,3);
+ assert.equal((await call('graph_search',{query:'newlyAdded'})).total,1);
+
+ const moved=path.join(fixture,'source temporarily absent');
+ await rename(root,moved);
+ try{
+  const failed=await request('graph_refresh');
+  assert.equal(failed.isError,true);
+  assert.match(failed.content[0].text,/previous snapshot retained/);
+  const retained=await call('graph_overview');
+  assert.deepEqual(retained,refreshed);
+  assert.equal((await call('graph_search',{query:'newlyAdded'})).total,1);
+ }finally{
+  await rename(moved,root);
+ }
+ assert.deepEqual((await readdir(root)).sort(),['a.ts','b.ts','c.ts']);
+ assert.deepEqual(await Promise.all(['a.ts','b.ts','c.ts'].map(file=>readFile(path.join(root,file),'utf8'))),[a,b,c]);
 });
 
 test('stdio MCP inspect can opt into the first resolved import coordinates', {timeout:30000}, async t=>{
