@@ -104,3 +104,12 @@ test('plain and angle-bracket destinations permit surrounding whitespace',t=>{
     row('LINK_MISSING',0,1),row('ANCHOR_MISSING',0,2),
   ]);
 });
+
+test('escaped literal backticks leave links visible without changing real code spans',t=>{
+  const root=fixture(t,{
+    'README.md':["\\`[visible](PRIVATE-one.md)\\`","`[masked](PRIVATE-masked.md)\\` [visible](PRIVATE-two.md)","prefix \\``[masked](PRIVATE-masked.md)` [visible](PRIVATE-three.md)","[![icon](assets/icon.png)](docs/Guide.md#setup) ` [unmatched](PRIVATE-four.md)"].join('\n'),
+    'docs/Guide.md':'# Setup',
+    'assets/icon.png':'inert icon',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[1,2,3,4].map(line=>row('LINK_MISSING',0,line)));
+});

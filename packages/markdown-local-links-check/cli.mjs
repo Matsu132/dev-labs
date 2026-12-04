@@ -99,16 +99,25 @@ function anchors(rows){
 }
 function maskCode(line){
   const markers=[...line.matchAll(/\x60+/gu)];
-  const next=new Array(markers.length),seen=new Map();
-  for(let i=markers.length-1;i>=0;i--){const len=markers[i][0].length;next[i]=seen.get(len);seen.set(len,i);}
+  const open=new Array(markers.length),next=new Array(markers.length),seen=new Map();
+  for(let i=markers.length-1;i>=0;i--){
+    const marker=markers[i],length=marker[0].length;
+    // An unescaped backslash outside a span consumes one opening backtick.
+    // Inside a span, backslashes are literal, so closers use their full width.
+    const consumed=escaped(line,marker.index)?1:0;
+    open[i]=marker.index+consumed;
+    next[i]=seen.get(length-consumed);
+    seen.set(length,i);
+  }
   let plain='',end=0;
   for(let i=0;i<markers.length;i++){
     const j=next[i];if(j===undefined)continue;
-    const start=markers[i].index,last=markers[j].index+markers[j][0].length;
+    const start=open[i],last=markers[j].index+markers[j][0].length;
     plain+=line.slice(end,start)+' '.repeat(last-start);end=last;i=j;
   }
   return plain+line.slice(end);
 }
+
 function* inlineLinks(line){
   const openers=[];
   const blank=c=>c===' '||c==='\t';
