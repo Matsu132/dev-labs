@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "path": "guides/README.md",
+      "kind": "file"
+    },
+    {
+      "path": "references/readme.md",
+      "kind": "file"
+    },
+    {
+      "path": "Ä.txt",
+      "kind": "file"
+    },
+    {
+      "path": "ä.txt",
+      "kind": "file"
+    }
+  ]
+}
