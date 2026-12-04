@@ -1,0 +1,21 @@
+{
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "example.invalid/synthetic",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "_meta": {
+    "io.github.matsu132/container-runtime": {
+      "packageArgv": {
+        "0": [
+          "/synthetic",
+          "serve"
+        ]
+      }
+    }
+  }
+}

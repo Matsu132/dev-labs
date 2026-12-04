@@ -1,0 +1,5 @@
+FROM example.invalid/base:latest
+ENV API_KEY="never-print"
+USER 0
+EXPOSE 8080
+ENTRYPOINT ["/different"]

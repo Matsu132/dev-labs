@@ -1,0 +1,22 @@
+name: MCP Container Runtime Check
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/mcp-container-runtime-check/**', '.github/workflows/mcp-container-runtime-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/mcp-container-runtime-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/server.json --dockerfile examples/Dockerfile
