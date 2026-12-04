@@ -159,3 +159,60 @@ test('bounds lifecycle inputs and emits code and row only',()=>{
 test('legacy normalized mode does not require a lifecycle marker',()=>{
  assert.deepEqual(checkBoundedTrace('--trace',{requestId:0,rows:[ack(0),event(0)]}),{status:0,findings:[]});
 });
+
+function invoke(args:string[]){
+  const result=spawnSync(process.execPath,[cli,...args],{encoding:'utf8',timeout:10000});
+  assert.ifError(result.error);
+  assert.equal(result.signal,null);
+  return result;
+}
+
+test('invalid argument counts print usage and exit 2',()=>{
+  for(const args of [[],['--trace'],['first.json','second.json']]){
+    const result=invoke(args);
+    assert.equal(result.status,2);
+    assert.equal(result.stdout,'');
+    assert.match(result.stderr,/^Usage: check /);
+  }
+});
+
+test('legacy modes distinguish unreadable fixtures from invalid JSON without exposing paths or input',()=>{
+  const directory=mkdtempSync(join(tmpdir(),'subscription-cli-errors-'));
+  const missing=join(directory,'missing.json');
+  const malformed=join(directory,'malformed.json');
+  try {
+    writeFileSync(malformed,'{"synthetic-value":}');
+    for(const flags of [[],['--require-all-requested'],['--trace'],['--trace-events'],['--trace-rpc']]){
+      for(const [path,message] of [
+        [missing,'Error: could not read fixture file.'],
+        [malformed,'Error: fixture is not valid JSON.'],
+      ]){
+        const result=invoke([...flags,path]);
+        assert.equal(result.status,2);
+        assert.equal(result.stdout,'');
+        assert.equal(result.stderr.trimEnd(),message);
+      }
+    }
+  } finally {
+    rmSync(directory,{recursive:true,force:true});
+  }
+});
+
+test('bounded modes retain the structured invalid-trace report for file and JSON errors',()=>{
+  const directory=mkdtempSync(join(tmpdir(),'subscription-cli-bounded-errors-'));
+  const missing=join(directory,'missing.json');
+  const malformed=join(directory,'malformed.json');
+  try {
+    writeFileSync(malformed,'{"synthetic-value":}');
+    for(const mode of ['--trace-interleaved','--trace-lifecycle']){
+      for(const path of [missing,malformed]){
+        const result=invoke([mode,path]);
+        assert.equal(result.status,2);
+        assert.equal(result.stderr,'');
+        assert.deepEqual(JSON.parse(result.stdout),{findings:[{code:'INVALID_TRACE',row:null}]});
+      }
+    }
+  } finally {
+    rmSync(directory,{recursive:true,force:true});
+  }
+});
