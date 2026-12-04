@@ -1,0 +1,31 @@
+[
+  {
+    "id": "page",
+    "scope": "page",
+    "want": [
+      "現在ページ",
+      3
+    ]
+  },
+  {
+    "id": "filtered",
+    "scope": "filtered",
+    "want": [
+      "絞り込み後",
+      7
+    ]
+  },
+  {
+    "id": "all",
+    "scope": "all",
+    "want": [
+      "全件",
+      12
+    ]
+  },
+  {
+    "id": "unknown",
+    "scope": "other",
+    "want": null
+  }
+]
