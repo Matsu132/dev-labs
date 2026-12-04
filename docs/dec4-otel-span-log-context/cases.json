@@ -1,0 +1,25 @@
+[
+  [
+    {
+      "traceId": "sample-trace"
+    },
+    "trace-only"
+  ],
+  [
+    {
+      "traceId": "sample-trace",
+      "spanId": "sample-span"
+    },
+    "span-reference"
+  ],
+  [
+    {},
+    "uncorrelated"
+  ],
+  [
+    {
+      "spanId": "sample-span"
+    },
+    "span-without-trace"
+  ]
+]
