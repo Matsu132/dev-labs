@@ -1,0 +1,176 @@
+[
+  {
+    "scenario": "enabled, both directions observed",
+    "input": {
+      "enabled": true,
+      "context": "available",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": [
+        "synthetic-from-view",
+        "synthetic-from-web",
+        "extra-view"
+      ],
+      "seenWeb": [
+        "synthetic-from-web",
+        "synthetic-from-view",
+        "extra-browser"
+      ]
+    },
+    "expected": {
+      "status": "checked",
+      "missingFromApp": [],
+      "missingFromWeb": []
+    }
+  },
+  {
+    "scenario": "enabled, present empty opposite list means missing",
+    "input": {
+      "enabled": true,
+      "context": "available",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": [
+        "synthetic-from-view",
+        "synthetic-from-web",
+        "extra-view"
+      ],
+      "seenWeb": []
+    },
+    "expected": {
+      "status": "checked",
+      "missingFromApp": [],
+      "missingFromWeb": [
+        "synthetic-from-view"
+      ]
+    }
+  },
+  {
+    "scenario": "enabled, missing snapshot is not an empty list",
+    "input": {
+      "enabled": true,
+      "context": "available",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": null,
+      "seenWeb": [
+        "synthetic-from-web",
+        "synthetic-from-view",
+        "extra-browser"
+      ]
+    },
+    "expected": {
+      "status": "observation-missing"
+    }
+  },
+  {
+    "scenario": "explicitly disabled",
+    "input": {
+      "enabled": false,
+      "context": "available",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": [],
+      "seenWeb": []
+    },
+    "expected": {
+      "status": "bridge-disabled"
+    }
+  },
+  {
+    "scenario": "browser context unavailable",
+    "input": {
+      "enabled": true,
+      "context": "unavailable",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": [
+        "synthetic-from-view",
+        "synthetic-from-web",
+        "extra-view"
+      ],
+      "seenWeb": [
+        "synthetic-from-web",
+        "synthetic-from-view",
+        "extra-browser"
+      ]
+    },
+    "expected": {
+      "status": "context-unavailable"
+    }
+  },
+  {
+    "scenario": "browser context not recorded",
+    "input": {
+      "enabled": true,
+      "context": "unknown",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": [
+        "synthetic-from-view",
+        "synthetic-from-web",
+        "extra-view"
+      ],
+      "seenWeb": [
+        "synthetic-from-web",
+        "synthetic-from-view",
+        "extra-browser"
+      ]
+    },
+    "expected": {
+      "status": "context-unknown"
+    }
+  },
+  {
+    "scenario": "enabled, web-origin name missing from app",
+    "input": {
+      "enabled": true,
+      "context": "available",
+      "appOrigin": [
+        "synthetic-from-view"
+      ],
+      "webOrigin": [
+        "synthetic-from-web"
+      ],
+      "seenApp": [
+        "synthetic-from-view"
+      ],
+      "seenWeb": [
+        "synthetic-from-web",
+        "synthetic-from-view",
+        "extra-browser"
+      ]
+    },
+    "expected": {
+      "status": "checked",
+      "missingFromApp": [
+        "synthetic-from-web"
+      ],
+      "missingFromWeb": []
+    }
+  }
+]
