@@ -1,0 +1,48 @@
+name: Windows stdio paths
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/windows-stdio-paths/**', '.github/workflows/windows-stdio-paths.yml']
+  pull_request:
+    paths: ['docs/windows-stdio-paths/**', '.github/workflows/windows-stdio-paths.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'Matsu132/dev-labs' && github.event.repository.private == false
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Check PowerShell and shell-free Node argument boundaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fixture = Join-Path $env:RUNNER_TEMP ('toy workspace ' + [guid]::NewGuid())
+          $null = New-Item -ItemType Directory -Path $fixture
+          $toyNode = Join-Path $fixture 'toy node.exe'
+          $toyScript = Join-Path $fixture 'stdio probe.mjs'
+          try {
+            Copy-Item -LiteralPath (Get-Command node.exe -CommandType Application).Source -Destination $toyNode
+            Copy-Item -LiteralPath 'docs/windows-stdio-paths/stdio-probe.mjs' -Destination $toyScript
+
+            $actual = 'demo' | & "$toyNode" "$toyScript" 'toy label'
+            if ($LASTEXITCODE -ne 0) { throw "PowerShell stdio probe failed: $LASTEXITCODE" }
+            if ($actual -cne '{"args":["toy label"],"stdin":"demo"}' -or @($actual).Count -ne 1) {
+              throw 'PowerShell stdio probe did not preserve stdin and the argument'
+            }
+
+            & "$toyNode" --test docs/windows-stdio-paths/stdio.test.mjs
+            if ($LASTEXITCODE -ne 0) { throw "Node stdio tests failed: $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $fixture -Recurse -Force
+          }
