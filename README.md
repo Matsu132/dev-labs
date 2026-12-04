@@ -8,7 +8,7 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 ## Packages
 
-- [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — offline subscription grant checker.
+- [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — compare subscription requests and grants offline. The default, strict and basic trace modes distinguish file-read errors from invalid JSON.
 
 - [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — offline resource route overlap checker.
 - [mcp-annotation-behavior-check](packages/mcp-annotation-behavior-check/README.md) — offline behavioral annotation checker.
@@ -21,14 +21,23 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 - [mcp-pagination-guard](packages/mcp-pagination-guard/README.md) — bounded MCP catalog pagination with duplicate and cursor-cycle checks.
 - [mcp-tool-pin](packages/mcp-tool-pin/README.md) — detect changes to previously approved MCP tool declarations.
 - [agent-skill-lint](packages/agent-skill-lint/README.md) — offline lint for Agent Skill folders against the open specification.
+- [mcpb-localization-parity-check](packages/mcpb-localization-parity-check/README.md) — compare saved MCP bundle translations against the base manifest.
+- [webmcp-declarative-metadata-check](packages/webmcp-declarative-metadata-check/README.md) — check saved WebMCP form metadata for missing input descriptions.
+- [mcp-apps-ui-metadata-parity-check](packages/mcp-apps-ui-metadata-parity-check/README.md) — compare saved MCP Apps UI metadata before and after migration.
 
 Packages have their own setup and test instructions. Follow the package README to see whether it uses the root workspace or is set up independently. No npm publication is performed automatically.
 
 ## Agent skills
 
 - [Network security review](skills/network-security-review/SKILL.md) — a review checklist for unexpected external communication and information disclosure in MCP servers, skills and plugins.
+- [API rename dry run](skills/dry-run-api-rename/SKILL.md) — preview an API rename before applying it in small, tested steps.
+- [API deprecation and sunset](skills/api-deprecation-sunset/SKILL.md) — explain deprecation, planned removal and migration separately.
 
 See the [full skill index](skills/README.md) to choose a debugging runbook or an MCP verification or migration guide.
+
+## Saved examples
+
+- [MCP Apps text fallback](docs/mcp-apps-text-fallback/README.md) — follow a saved example that remains usable without the UI extension.
 
 ## Choose a local MCP server
 
