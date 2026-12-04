@@ -1,0 +1,17 @@
+{
+  "profile": "jsr",
+  "files": [
+    {
+      "path": "dist/demo.ts",
+      "gitignored": true
+    },
+    {
+      "path": "src/index.ts",
+      "gitignored": false
+    },
+    {
+      "path": "src/notes/example.md",
+      "gitignored": false
+    }
+  ]
+}
