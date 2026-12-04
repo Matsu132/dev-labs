@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "hintMs": 1000,
+      "storedTtlMs": 1000
+    },
+    {
+      "hintMs": 86400000,
+      "storedTtlMs": 86400000
+    },
+    {
+      "hintMs": 86400001,
+      "storedTtlMs": 86400000
+    }
+  ]
+}
