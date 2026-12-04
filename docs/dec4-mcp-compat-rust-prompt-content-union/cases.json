@@ -1,0 +1,19 @@
+{
+  "sdk": {
+    "v1": [
+      "PromptMessageRole",
+      "PromptMessageContent"
+    ],
+    "v2": [
+      "Role",
+      "ContentBlock"
+    ]
+  },
+  "savedMessage": {
+    "role": "user",
+    "content": {
+      "type": "text",
+      "text": "合成"
+    }
+  }
+}
