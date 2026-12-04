@@ -1,0 +1,65 @@
+{
+  "limit": 1,
+  "points": [
+    {
+      "attributes": [
+        {
+          "key": "private-marker",
+          "type": "string",
+          "value": "synthetic"
+        },
+        {
+          "key": "x",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "attributes": [
+        {
+          "key": "x",
+          "type": "int",
+          "value": "1"
+        },
+        {
+          "key": "private-marker",
+          "type": "string",
+          "value": "synthetic"
+        }
+      ]
+    },
+    {
+      "attributes": [
+        {
+          "key": "otel.metric.overflow",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "attributes": [
+        {
+          "key": "otel.metric.overflow",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "key": "extra-marker",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    },
+    {
+      "attributes": [
+        {
+          "key": "otel.metric.overflow",
+          "type": "bool",
+          "value": true
+        }
+      ]
+    }
+  ]
+}
