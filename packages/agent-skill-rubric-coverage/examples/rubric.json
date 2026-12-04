@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "id": "title-present",
+      "required": true
+    },
+    {
+      "id": "summary-present",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "title-present",
+      "pass": false,
+      "notes": "Synthetic authored check note."
+    }
+  ],
+  "overall_pass": false,
+  "score": 0
+}
