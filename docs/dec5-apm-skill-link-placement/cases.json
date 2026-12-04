@@ -1,0 +1,88 @@
+[
+  {
+    "case": "deployed-copy-listed",
+    "target": ".agents/skills/sample-notes/SKILL.md",
+    "inventory": {
+      "shared": [
+        ".agents/skills/sample-notes/SKILL.md"
+      ],
+      "acquired": [
+        "apm_modules/example/skills/sample-notes/SKILL.md"
+      ],
+      "sharedComplete": true,
+      "acquiredComplete": true
+    },
+    "expected": "shared"
+  },
+  {
+    "case": "acquisition-copy-even-when-deployed-twin-exists",
+    "target": "apm_modules/example/skills/sample-notes/SKILL.md",
+    "inventory": {
+      "shared": [
+        ".agents/skills/sample-notes/SKILL.md"
+      ],
+      "acquired": [
+        "apm_modules/example/skills/sample-notes/SKILL.md"
+      ],
+      "sharedComplete": true,
+      "acquiredComplete": true
+    },
+    "expected": "acquired-only"
+  },
+  {
+    "case": "absent-in-both-complete-inventories",
+    "target": ".agents/skills/sample-missing/SKILL.md",
+    "inventory": {
+      "shared": [
+        ".agents/skills/sample-notes/SKILL.md"
+      ],
+      "acquired": [
+        "apm_modules/example/skills/sample-notes/SKILL.md"
+      ],
+      "sharedComplete": true,
+      "acquiredComplete": true
+    },
+    "expected": "absent"
+  },
+  {
+    "case": "shared-inventory-incomplete",
+    "target": "apm_modules/example/skills/sample-notes/SKILL.md",
+    "inventory": {
+      "shared": [],
+      "acquired": [
+        "apm_modules/example/skills/sample-notes/SKILL.md"
+      ],
+      "sharedComplete": false,
+      "acquiredComplete": true
+    },
+    "expected": "unknown"
+  },
+  {
+    "case": "acquired-inventory-incomplete",
+    "target": ".agents/skills/sample-missing/SKILL.md",
+    "inventory": {
+      "shared": [
+        ".agents/skills/sample-notes/SKILL.md"
+      ],
+      "acquired": [],
+      "sharedComplete": true,
+      "acquiredComplete": false
+    },
+    "expected": "unknown"
+  },
+  {
+    "case": "positive-shared-evidence-with-partial-inventories",
+    "target": ".agents/skills/sample-notes/SKILL.md",
+    "inventory": {
+      "shared": [
+        ".agents/skills/sample-notes/SKILL.md"
+      ],
+      "acquired": [
+        "apm_modules/example/skills/sample-notes/SKILL.md"
+      ],
+      "sharedComplete": false,
+      "acquiredComplete": false
+    },
+    "expected": "shared"
+  }
+]
