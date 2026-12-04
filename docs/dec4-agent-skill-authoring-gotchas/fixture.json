@@ -1,0 +1,25 @@
+[
+  {
+    "id": "normal",
+    "text": "Toy Alias",
+    "max": 10,
+    "want": [
+      "Toy Alias"
+    ]
+  },
+  {
+    "id": "wrap",
+    "text": "Friendly Sample",
+    "max": 10,
+    "want": [
+      "Friendly",
+      "Sample"
+    ]
+  },
+  {
+    "id": "hold",
+    "text": "LongUnbroken",
+    "max": 10,
+    "want": null
+  }
+]
