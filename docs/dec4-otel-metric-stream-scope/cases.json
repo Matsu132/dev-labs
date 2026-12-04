@@ -1,0 +1,38 @@
+[
+  [
+    {
+      "resource": "fixture-a",
+      "scope": "reader",
+      "name": "duration",
+      "value": 42
+    },
+    "[\"fixture-a\",\"reader\",\"duration\"]"
+  ],
+  [
+    {
+      "resource": "fixture-a",
+      "scope": "reader",
+      "name": "duration",
+      "value": 44
+    },
+    "[\"fixture-a\",\"reader\",\"duration\"]"
+  ],
+  [
+    {
+      "resource": "fixture-a",
+      "scope": "writer",
+      "name": "duration",
+      "value": 42
+    },
+    "[\"fixture-a\",\"writer\",\"duration\"]"
+  ],
+  [
+    {
+      "resource": "fixture-b",
+      "scope": "reader",
+      "name": "duration",
+      "value": 42
+    },
+    "[\"fixture-b\",\"reader\",\"duration\"]"
+  ]
+]
