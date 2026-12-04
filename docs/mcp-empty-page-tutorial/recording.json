@@ -1,0 +1,19 @@
+[
+  {
+    "items": [
+      "A"
+    ],
+    "nextCursor": "page-two"
+  },
+  {
+    "requestCursor": "page-two",
+    "items": [],
+    "nextCursor": "page-three"
+  },
+  {
+    "requestCursor": "page-three",
+    "items": [
+      "B"
+    ]
+  }
+]
