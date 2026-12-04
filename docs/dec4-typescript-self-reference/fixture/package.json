@@ -1,0 +1,8 @@
+{
+  "name": "synthetic-colors",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./palette": "./palette.js"
+  }
+}
