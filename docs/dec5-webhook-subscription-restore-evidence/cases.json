@@ -1,0 +1,65 @@
+[
+  {
+    "name": "missing inbox is not unsubscribe",
+    "inbox": "missing",
+    "unsubscribe": "unobserved",
+    "expected": {
+      "inbox": "missing",
+      "row": "keep"
+    }
+  },
+  {
+    "name": "temporary inbox failure keeps row",
+    "inbox": "unreachable",
+    "unsubscribe": "unobserved",
+    "expected": {
+      "inbox": "unreachable",
+      "row": "keep"
+    }
+  },
+  {
+    "name": "unsubscribe confirmed despite missing inbox",
+    "inbox": "missing",
+    "unsubscribe": "confirmed",
+    "expected": {
+      "inbox": "missing",
+      "row": "remove"
+    }
+  },
+  {
+    "name": "server confirms subscription absent",
+    "inbox": "unreachable",
+    "unsubscribe": "server-absent",
+    "expected": {
+      "inbox": "unreachable",
+      "row": "remove"
+    }
+  },
+  {
+    "name": "unsubscribe failure keeps row",
+    "inbox": "missing",
+    "unsubscribe": "failed",
+    "expected": {
+      "inbox": "missing",
+      "row": "keep"
+    }
+  },
+  {
+    "name": "healthy inbox does not confirm subscription",
+    "inbox": "reachable",
+    "unsubscribe": "unknown",
+    "expected": {
+      "inbox": "reachable",
+      "row": "keep"
+    }
+  },
+  {
+    "name": "unobserved inbox and confirmed unsubscribe",
+    "inbox": "unobserved",
+    "unsubscribe": "confirmed",
+    "expected": {
+      "inbox": "unobserved",
+      "row": "remove"
+    }
+  }
+]
