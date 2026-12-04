@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "source": "vscode-editor",
+  "target": "copilot-portable",
+  "rootKeys": [
+    "servers",
+    "inputs"
+  ],
+  "entries": [
+    {
+      "transport": "stdio",
+      "fieldKeys": [
+        "type",
+        "command",
+        "args",
+        "env",
+        "envFile"
+      ]
+    },
+    {
+      "transport": "http",
+      "fieldKeys": [
+        "type",
+        "url",
+        "headers",
+        "oauth",
+        "unknownExample"
+      ]
+    }
+  ]
+}
