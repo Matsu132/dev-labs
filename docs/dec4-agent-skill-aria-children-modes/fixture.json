@@ -1,0 +1,110 @@
+{
+  "expected": {
+    "name": "list",
+    "children": [
+      {
+        "name": "entry",
+        "children": [
+          {
+            "name": "text"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "same",
+      "tree": {
+        "name": "list",
+        "children": [
+          {
+            "name": "entry",
+            "children": [
+              {
+                "name": "text"
+              }
+            ]
+          }
+        ]
+      },
+      "want": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "extra-child",
+      "tree": {
+        "name": "list",
+        "children": [
+          {
+            "name": "entry",
+            "children": [
+              {
+                "name": "text"
+              }
+            ]
+          },
+          {
+            "name": "extra"
+          }
+        ]
+      },
+      "want": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "extra-grandchild",
+      "tree": {
+        "name": "list",
+        "children": [
+          {
+            "name": "entry",
+            "children": [
+              {
+                "name": "text"
+              },
+              {
+                "name": "extra"
+              }
+            ]
+          }
+        ]
+      },
+      "want": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "reordered",
+      "tree": {
+        "name": "list",
+        "children": [
+          {
+            "name": "entry",
+            "children": [
+              {
+                "name": "extra"
+              },
+              {
+                "name": "text"
+              }
+            ]
+          }
+        ]
+      },
+      "want": [
+        true,
+        true,
+        false
+      ]
+    }
+  ]
+}
