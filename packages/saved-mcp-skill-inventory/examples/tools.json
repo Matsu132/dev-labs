@@ -1,0 +1,16 @@
+{
+  "before": {
+    "condition": "sample-a",
+    "tools": [
+      "list_items",
+      "get_status"
+    ]
+  },
+  "after": {
+    "condition": "sample-a",
+    "tools": [
+      "get_status",
+      "summarize_items"
+    ]
+  }
+}
