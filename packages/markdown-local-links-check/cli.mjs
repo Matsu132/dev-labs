@@ -118,6 +118,18 @@ function maskCode(line){
   return plain+line.slice(end);
 }
 
+const punctuation=/[!-/:-@\[-\x60{-~]/u;
+const entities=new Map([['amp','&'],['lt','<'],['gt','>'],['quot','"'],['apos',"'"],['nbsp','\u00a0']]);
+function markdownDestination(raw){
+  return raw.replace(/\\([!-/:-@\[-\x60{-~])|&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]*));/gu,
+    (whole,escapedCharacter,decimal,hex,named)=>{
+      if(escapedCharacter)return escapedCharacter;
+      if(named)return entities.get(named)??whole;
+      const point=decimal?Number(decimal):Number.parseInt(hex,16);
+      if(point===0||point>0x10ffff||(point>=0xd800&&point<=0xdfff))return '\ufffd';
+      return String.fromCodePoint(point);
+    });
+}
 function* inlineLinks(line){
   const openers=[];
   const blank=c=>c===' '||c==='\t';
@@ -130,7 +142,9 @@ function* inlineLinks(line){
     while(blank(line[first]))first++;
     const angle=line[first]==='<',start=first+(angle?1:0);
     let end=start;
-    while(end<line.length&&(angle?line[end]!=='>':!/[\s)]/u.test(line[end])))end++;
+    while(end<line.length&&(angle?line[end]!=='>':!/[\s)]/u.test(line[end]))){
+      end+=line[end]==='\\'&&punctuation.test(line[end+1]??'')?2:1;
+    }
     let close=end;
     if(angle&&line[end]==='>')close++;
     while(blank(line[close]))close++;
@@ -165,7 +179,8 @@ function check(root,sources){
     const current=lookup(from);
     if(current.error){add(current.error,source);continue;}
     for(const {line,number} of current.rows){
-      for(const {index,raw} of inlineLinks(maskCode(line))){
+      for(const {index,raw:token} of inlineLinks(maskCode(line))){
+        const raw=markdownDestination(token);
         if(escaped(line,index)||/^(?:[a-z][a-z0-9+.-]*:|\/)/iu.test(raw))continue;
         if(++count>maxLinks)return [{code:'WORK_LIMIT',source,line:number}];
         const hash=raw.indexOf('#'),rawPath=hash<0?raw:raw.slice(0,hash),rawFragment=hash<0?'':raw.slice(hash+1);

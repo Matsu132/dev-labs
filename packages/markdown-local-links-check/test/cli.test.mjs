@@ -113,3 +113,14 @@ test('escaped literal backticks leave links visible without changing real code s
   });
   assert.deepEqual(report(run(root,'README.md'),1),[1,2,3,4].map(line=>row('LINK_MISSING',0,line)));
 });
+
+test('unescapes ordinary Markdown punctuation and character references before local lookup',t=>{
+  const root=fixture(t,{
+    'README.md':["[plain](docs/some\\_file.md)","[angle](<docs/with\\+plus.md>)","[closing punctuation](docs/page\\).md)","[ampersand](docs/Tea&amp;Cake.md)","[numeric](docs/Tea&#x26;Cake.md)","[encoded protocol](https&#58;//example.invalid/ignored)","[missing](docs/some\\_missing.md)"].join('\n'),
+    'docs/some_file.md':'# Guide',
+    'docs/with+plus.md':'# Notes',
+    'docs/page).md':'# Punctuation',
+    'docs/Tea&Cake.md':'# Tea and cake',
+  });
+  assert.deepEqual(report(run(root,'README.md'),1),[row('LINK_MISSING',0,7)]);
+});
