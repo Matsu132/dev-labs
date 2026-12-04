@@ -14,6 +14,9 @@ const artifacts = {
   'mcp-subscription-contract-check': ['dist/src/cli.js'],
   'mcp-tool-pin': ['dist/cli.js'],
 };
+const noBuildEntrypoints = {
+  'agent-skill-evals-check': ['bin/check.mjs'],
+};
 const defaultRoot = fileURLToPath(new URL('../',import.meta.url));
 const usage = 'Usage: node scripts/preflight-tool.mjs [--root PATH] <package>';
 
@@ -49,7 +52,7 @@ function manifest(path) {
   return JSON.parse(readFileSync(path,'utf8'));
 }
 
-function isBuilt(path) {
+function hasEntrypoint(path) {
   try {
     return statSync(path).isFile();
   } catch(error) {
@@ -59,7 +62,8 @@ function isBuilt(path) {
 }
 
 export function inspectTool(root,name,version=process.versions.node) {
-  if (!Object.hasOwn(artifacts,name)) return {status:'unknown_package'};
+  const noBuild = Object.hasOwn(noBuildEntrypoints,name);
+  if (!noBuild && !Object.hasOwn(artifacts,name)) return {status:'unknown_package'};
   const pkgDir = 'packages/'+name;
   try {
     const shared = manifest(join(root,'package.json'));
@@ -70,12 +74,16 @@ export function inspectTool(root,name,version=process.versions.node) {
         pkg?.name !== name || pkg?.engines?.node !== required) return {status:'invalid_checkout'};
     const workspace = shared.workspaces.includes(pkgDir);
     const compatible = versionCompatible(version,spec);
-    const entrypoints = artifacts[name].map(path=>({
+    const entrypoints = (noBuild ? noBuildEntrypoints[name] : artifacts[name]).map(path=>({
       path:pkgDir+'/'+path,
-      present:isBuilt(join(root,pkgDir,path)),
+      present:hasEntrypoint(join(root,pkgDir,path)),
     }));
+    const present = entrypoints.every(file=>file.present);
+    const status = !compatible ? 'wrong_node' :
+      noBuild ? (present ? 'ready_no_build' : 'missing_source_entrypoint') :
+      present ? 'ready' : 'unbuilt';
     return {
-      status:!compatible ? 'wrong_node' : entrypoints.every(file=>file.present) ? 'ready' : 'unbuilt',
+      status,
       package:name,
       setup:{mode:workspace ? 'workspace' : 'standalone',cwd:workspace ? '.' : pkgDir},
       node:{actual:version,required,compatible},
@@ -96,7 +104,8 @@ function main(args) {
       {root:resolve(args[1]),name:args[2]} : null;
   const report = input ? inspectTool(input.root,input.name) : {status:'invalid_arguments'};
   console.log(JSON.stringify(report));
-  return report.status==='ready' ? 0 : ['unbuilt','wrong_node'].includes(report.status) ? 1 : 2;
+  return ['ready','ready_no_build'].includes(report.status) ? 0 :
+    ['unbuilt','wrong_node','missing_source_entrypoint'].includes(report.status) ? 1 : 2;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {

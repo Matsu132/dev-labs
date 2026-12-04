@@ -88,3 +88,23 @@ test('unknown packages, invalid arguments and invalid checkout are separate outc
   put(root,'package.json','{}');
   assert.deepEqual(invoke('--root',root,'mcp-pagination-guard'),{exit:2,result:{status:'invalid_checkout'}});
 });
+
+test('registered no-build entrypoints are neither built artifacts nor unknown packages',t=>{
+  const root = checkout(t);
+  const name = 'agent-skill-evals-check';
+  put(root,'packages/'+name+'/package.json',JSON.stringify({name,engines:{node:required}}));
+  const source = 'packages/'+name+'/bin/check.mjs';
+  assert.equal(inspectTool(root,name,'26.14.0').status,'missing_source_entrypoint');
+  put(root,source,marker);
+  assert.deepEqual(inspectTool(root,name,'26.14.0'),{
+    status:'ready_no_build',
+    package:name,
+    setup:{mode:'standalone',cwd:'packages/'+name},
+    node:{actual:'26.14.0',required,compatible:true},
+    entrypoints:[{path:source,present:true}],
+  });
+  const actual = inspectTool(root,name);
+  assert.deepEqual(invoke('--root',root,name),{exit:actual.node.compatible?0:1,result:actual});
+  assert.equal(inspectTool(root,'mcp-pagination-guard','26.14.0').status,'unbuilt');
+  assert.deepEqual(inspectTool(root,'unregistered','26.14.0'),{status:'unknown_package'});
+});
