@@ -1,0 +1,17 @@
+[
+  {
+    "id": "open-example",
+    "label": "入力例を見る",
+    "want": "a"
+  },
+  {
+    "id": "edit-condition",
+    "label": "条件を変更",
+    "want": "button"
+  },
+  {
+    "id": "open-result",
+    "label": "結果を確認",
+    "want": "a"
+  }
+]
