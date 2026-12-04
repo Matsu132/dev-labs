@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "method": "prompts/get",
+      "fixtureTransport": "in-process-channel",
+      "covered": "saved-expectation-only",
+      "notObserved": [
+        "http",
+        "stdio"
+      ]
+    },
+    {
+      "method": "resources/read",
+      "fixtureTransport": "in-process-channel",
+      "covered": "saved-expectation-only",
+      "notObserved": [
+        "http",
+        "stdio"
+      ]
+    }
+  ]
+}
