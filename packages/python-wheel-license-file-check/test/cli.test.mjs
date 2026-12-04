@@ -54,3 +54,17 @@ test('refuses oversized, non-UTF-8 and duplicate-key input',t=>{
   assert.deepEqual(run(t,Buffer.from([255]),saved()),{status:2,code:'INVALID_INPUT'});
   assert.deepEqual(run(t,'Metadata-Version: 2.4\n','{"members":[],"member\\u0073":[]}'),{status:2,code:'DUPLICATE_JSON_PROPERTY',input:'inventory'});
 });
+
+test('preserves trailing spaces in declared names, unlike metadata version whitespace', t => {
+  const m='Metadata-Version: 2.4  \r\nLicense-File: notice.txt \r\n';
+  assert.deepEqual(run(t,m,saved(license('notice.txt '))),{status:0,state:'matched',declarationsChecked:1,findings:[]});
+  assert.deepEqual(run(t,m,saved(license('notice.txt'))),{status:1,state:'findings',declarationsChecked:1,findings:[
+    {code:'LICENSE_FILE_MISSING',line:2}
+  ]});
+});
+test('does not interpret future metadata major versions as the current profile', t => {
+  const covered=saved(license('LICENSE'));
+  assert.deepEqual(run(t,'Metadata-Version: 3.0\nLicense-File: LICENSE\n',covered),{status:2,code:'UNSUPPORTED_METADATA_MAJOR'});
+  assert.deepEqual(run(t,'Metadata-Version: 3.0\n',saved()),{status:2,code:'UNSUPPORTED_METADATA_MAJOR'});
+  assert.deepEqual(run(t,'Metadata-Version: 2.6\nLicense-File: LICENSE\n',covered),{status:0,state:'matched',declarationsChecked:1,findings:[]});
+});

@@ -20,13 +20,14 @@ function readHeaders(source) {
     const match = /^([!-9;-~]+):[ \t]*(.*)$/.exec(line);
     if (!match) return {code:'INVALID_METADATA_HEADER',line:number};
     previous = match[1].toLowerCase();
-    const entry = {value:match[2].replace(/[ \t]+$/,''),line:number};
+    const entry = {value:previous === 'license-file' ? match[2] : match[2].replace(/[ \t]+$/,''),line:number};
     if (previous === 'metadata-version') versions.push(entry);
     if (previous === 'license-file') licenses.push(entry);
   }
   if (versions.length !== 1) return {code:versions.length ? 'DUPLICATE_METADATA_VERSION' : 'METADATA_VERSION_MISSING'};
   const version = /^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$/.exec(versions[0].value);
   if (!version || Number(version[1]) < 1) return {code:'INVALID_METADATA_VERSION'};
+  if (Number(version[1]) > 2) return {code:'UNSUPPORTED_METADATA_MAJOR'};
   return {major:Number(version[1]),minor:Number(version[2]),licenses};
 }
 
