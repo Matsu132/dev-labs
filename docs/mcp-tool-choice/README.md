@@ -7,7 +7,7 @@
 [プレビュー側](before-preview.json) と [長さ判定側](before-check.json) は、違うサーバーなのに名前がどちらも `label`、説明も「ラベルを処理する」だけです。引数も同じです。まず両方の保存カタログを既存の衝突チェッカーに渡します。すべてのコマンドはリポジトリ直下で[指定のNode.js](../../.nvmrc)を使います。
 
 ```sh
-node packages/mcp-catalog-collision-check/cli.mjs docs/mcp-tool-choice-tutorial/before-preview.json docs/mcp-tool-choice-tutorial/before-check.json
+node packages/mcp-catalog-collision-check/cli.mjs docs/mcp-tool-choice/before-preview.json docs/mcp-tool-choice/before-check.json
 ```
 
 終了コード **1**、所見は `CROSS_CATALOG_NAME`（同じ名前）と `IDENTICAL_DESCRIPTION`（正規化すると同じ説明）です。意味の類似を評価した結果ではありません。[説明文チェッカー](../../packages/mcp-tool-description-check/README.md)も、各変更前カタログで短い説明と英語の用途の手掛かりがないことを検出します。英語の手掛かりはあくまでこの検査の字面のルールです。
@@ -22,8 +22,8 @@ node packages/mcp-catalog-collision-check/cli.mjs docs/mcp-tool-choice-tutorial/
 変えたのは名前と説明です。実際のツールで名前を変えるなら、既存の利用側に影響し得ます。この演習には実装や接続先はありません。
 
 ```sh
-node packages/mcp-catalog-collision-check/cli.mjs docs/mcp-tool-choice-tutorial/after-preview.json docs/mcp-tool-choice-tutorial/after-check.json
-node --test docs/mcp-tool-choice-tutorial/smoke.test.mjs
+node packages/mcp-catalog-collision-check/cli.mjs docs/mcp-tool-choice/after-preview.json docs/mcp-tool-choice/after-check.json
+node --test docs/mcp-tool-choice/smoke.test.mjs
 ```
 
 変更後の衝突チェックは **終了0**、所見なしです。スモークテストでは事前にビルドした説明文チェッカーも使い、変更前は両方に所見が出て、変更後は出ないことを確認します。
