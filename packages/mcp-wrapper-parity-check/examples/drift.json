@@ -1,0 +1,20 @@
+{
+  "wrappers": [
+    {
+      "tool": "list_books",
+      "required": [
+        "index"
+      ]
+    },
+    {
+      "tool": "list_books",
+      "required": [
+        "shelf"
+      ]
+    },
+    {
+      "tool": "archive_book",
+      "required": []
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "wrappers": [
+    {
+      "tool": "count_pages",
+      "required": []
+    },
+    {
+      "tool": "list_books",
+      "required": [
+        "shelf"
+      ]
+    }
+  ]
+}
