@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "shape": "single",
+      "inputs": [
+        "existing-memo"
+      ],
+      "existing": [
+        "existing-memo"
+      ],
+      "expectedAdded": [],
+      "expected": "duplicate-rejected"
+    },
+    {
+      "shape": "batch",
+      "inputs": [
+        "new-memo",
+        "existing-memo"
+      ],
+      "existing": [
+        "existing-memo"
+      ],
+      "expectedAdded": [],
+      "expected": "entire-batch-rejected"
+    },
+    {
+      "shape": "batch",
+      "inputs": [
+        "new-a",
+        "new-b"
+      ],
+      "existing": [
+        "existing-memo"
+      ],
+      "expectedAdded": [
+        "new-a",
+        "new-b"
+      ],
+      "expected": "all-added"
+    }
+  ]
+}
