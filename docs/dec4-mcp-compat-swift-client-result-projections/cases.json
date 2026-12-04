@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "method": "readResource",
+      "wire": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "contents": [
+            {
+              "uri": "memo://synthetic",
+              "text": "合成"
+            }
+          ]
+        }
+      },
+      "projectedKeys": [
+        "contents-array"
+      ]
+    },
+    {
+      "method": "getPrompt",
+      "wire": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "description": "合成",
+          "messages": []
+        }
+      },
+      "projectedKeys": [
+        "description",
+        "messages"
+      ]
+    }
+  ]
+}
