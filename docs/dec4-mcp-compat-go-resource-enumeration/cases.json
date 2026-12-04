@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "resources": [],
+      "templates": [
+        "memo://desk/{id}"
+      ],
+      "expected": "templates-present"
+    },
+    {
+      "resources": [],
+      "templates": null,
+      "expected": "templates-unrecorded"
+    },
+    {
+      "resources": [],
+      "templates": [],
+      "expected": "both-recorded-empty"
+    }
+  ]
+}
