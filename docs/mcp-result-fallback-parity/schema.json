@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "item": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "item",
+    "quantity"
+  ],
+  "additionalProperties": false
+}

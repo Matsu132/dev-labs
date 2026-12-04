@@ -1,0 +1,12 @@
+{
+  "structuredContent": {
+    "item": "pencil",
+    "quantity": 2
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"quantity\":2,\"item\":\"pencil\"}"
+    }
+  ]
+}
