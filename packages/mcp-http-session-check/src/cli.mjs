@@ -1,6 +1,7 @@
 import {constants} from 'node:fs';
 import {open} from 'node:fs/promises';
 import {validate} from './check.mjs';
+import {summarizeSse} from './sse-summary.mjs';
 
 async function load(path){
   const max=512*1024;
@@ -15,14 +16,23 @@ async function load(path){
       size+=bytesRead;
     }
     if(size>max)throw Error('Oversized fixture');
-    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buffer.subarray(0,size)));
+    return new TextDecoder('utf-8',{fatal:true}).decode(buffer.subarray(0,size));
   }finally{await file.close();}
 }
 let report;
 try{
-  if(process.argv.length!==3||!process.argv[2])throw Error('Invalid arguments');
-  report=validate(await load(process.argv[2]));
-  process.exitCode=report.findings.length?1:0;
+  const args=process.argv.slice(2);
+  const sse=args.length===2&&args[0]==='--sse-summary';
+  const fixture=sse?args[1]:args[0];
+  if((!sse&&args.length!==1)||!fixture)throw Error('Invalid arguments');
+  const source=await load(fixture);
+  if(sse){
+    report={mode:'sse-summary', ...summarizeSse(source)};
+    process.exitCode=0;
+  }else{
+    report=validate(JSON.parse(source));
+    process.exitCode=report.findings.length?1:0;
+  }
 }catch{
   report={mode:null,findings:[{code:'INVALID_FIXTURE',record:null}]};
   process.exitCode=2;
