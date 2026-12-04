@@ -1,0 +1,26 @@
+[
+  {
+    "id": "specific",
+    "prompt": "棚ラベルを印刷前に見たい",
+    "artifact": "print-preview",
+    "want": "in"
+  },
+  {
+    "id": "near-miss",
+    "prompt": "棚ラベルの在庫を見たい",
+    "artifact": "stock-list",
+    "want": "out"
+  },
+  {
+    "id": "ambiguous",
+    "prompt": "棚ラベルを見たい",
+    "artifact": null,
+    "want": "clarify"
+  },
+  {
+    "id": "other-operation",
+    "prompt": "棚ラベルのプリンタ設定を変えたい",
+    "artifact": "settings-change",
+    "want": "out"
+  }
+]
