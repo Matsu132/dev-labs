@@ -1,0 +1,22 @@
+[
+  {
+    "id": "old-is-last",
+    "finish": [
+      "b",
+      "a"
+    ],
+    "want": [
+      "B"
+    ]
+  },
+  {
+    "id": "new-is-last",
+    "finish": [
+      "a",
+      "b"
+    ],
+    "want": [
+      "B"
+    ]
+  }
+]
