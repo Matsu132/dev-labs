@@ -1,0 +1,12 @@
+{
+  "evals": [
+    {
+      "id": 10,
+      "prompt": "private-prompt-marker"
+    },
+    {
+      "id": 20,
+      "expected_output": "ignored-evidence"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "expectedTags": [
+    "boundary",
+    "boundary",
+    "ordinary"
+  ],
+  "caseTags": [
+    {
+      "id": 10,
+      "tags": [
+        "ordinary",
+        "ordinary"
+      ]
+    },
+    {
+      "id": 20,
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "id": 20,
+      "tags": [
+        "boundary"
+      ]
+    },
+    {
+      "id": 999,
+      "tags": [
+        "boundary"
+      ]
+    }
+  ]
+}
