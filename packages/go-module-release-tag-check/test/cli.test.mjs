@@ -74,3 +74,13 @@ test('uses distinct lexical rules for module paths and the saved directory and t
   assert.deepEqual(run(t,mod(root+'/'+valid),profile(valid+'/v1.0.0',valid)),
     result(0,'matched','submodule'));
 });
+
+test('distinguishes a logical submodule named v2 from a physical major-version directory',t=>{
+  const declared=mod(root+'/tools/v2/v2');
+  assert.deepEqual(run(t,declared,profile('tools/v2/v2.0.0','tools/v2')),
+    result(0,'matched','submodule'));
+  assert.deepEqual(run(t,declared,profile('tools/v2/v2.0.0','tools/v2/v2')),
+    result(0,'matched','major-version-directory'));
+  assert.deepEqual(run(t,declared,profile('tools/v2.0.0','tools/v2')),
+    result(1,'findings','submodule','TAG_SUBDIRECTORY_PREFIX_MISMATCH'));
+});

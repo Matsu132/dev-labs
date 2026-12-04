@@ -55,11 +55,13 @@ export function checkGoReleaseTag(source, encodedProfile) {
   const expectedSuffix=tag.major>=2?'v'+tag.major:null;
   const moduleSuffix=suffix ? terminal : null;
   const directories=p.moduleDirectory==='.'?[]:p.moduleDirectory.split('/');
-  const hasMajorDirectory=moduleSuffix!==null && directories.at(-1)===moduleSuffix;
+  const logicalPath=suffix ? pieces.slice(0,-1).join('/') : d.module;
+  const pathAt=dirs=>[p.repositoryModulePath,...dirs].join('/');
+  const hasMajorDirectory=moduleSuffix!==null && directories.at(-1)===moduleSuffix
+    && pathAt(directories.slice(0,-1))===logicalPath;
   if (hasMajorDirectory) directories.pop();
   const logicalDir=directories.join('/');
-  const expectedLogicalPath=[p.repositoryModulePath,logicalDir].filter(Boolean).join('/');
-  const logicalPath=suffix ? pieces.slice(0,-1).join('/') : d.module;
+  const expectedLogicalPath=pathAt(directories);
 
   const findings=[];
   if (logicalPath!==expectedLogicalPath) findings.push({code:'MODULE_DIRECTORY_MISMATCH'});
