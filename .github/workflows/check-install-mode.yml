@@ -1,0 +1,22 @@
+name: Local install mode check
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'scripts/check-install-mode.mjs'
+      - 'scripts/check-install-mode.test.mjs'
+      - '.github/workflows/check-install-mode.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: node --test scripts/check-install-mode.test.mjs
