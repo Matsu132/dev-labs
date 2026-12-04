@@ -1,0 +1,15 @@
+[
+  {
+    "id": "known",
+    "name": "検査結果",
+    "format": "CSV",
+    "file": "sample.csv",
+    "want": "検査結果（CSV、10 B）"
+  },
+  {
+    "id": "unknown",
+    "name": "検査結果",
+    "format": "PDF",
+    "want": "検査結果（PDF、容量未確認）"
+  }
+]
