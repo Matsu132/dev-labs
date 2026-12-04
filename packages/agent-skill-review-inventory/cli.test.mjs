@@ -78,3 +78,34 @@ test('oversized/binary inputs are marked uninspected and unknown directory fails
   assert.equal(invalid.status, 2);
   assert.equal(invalid.stderr, 'INVALID_INPUT: expected one local skill directory with a regular SKILL.md\n');
 });
+
+test('hostnames are opt-in and never include other URL components', (t) => {
+  const { dir } = skill(t);
+  writeFileSync(join(dir, 'SKILL.md'),
+    'See (https://dummy-user:dummy-pass@Z.invalid:8443/dummy-path?dummy-query#dummy-fragment), https://a.invalid and https://z.invalid.\n');
+  writeFileSync(join(dir, 'scripts', 'note.txt'), 'wss://sample.invalid/socket\n');
+  const redacted = run(dir);
+  assert.equal(redacted.status, 1, redacted.stderr);
+  assert.doesNotMatch(redacted.stdout, /\.invalid|dummy-/);
+  const local = run('--show-hostnames', dir);
+  assert.equal(local.status, 1, local.stderr);
+  assert.deepEqual(JSON.parse(local.stdout).findings, [
+    { code: 'NETWORK_ENDPOINT_LITERAL', severity: 'review', path: 'SKILL.md', line: 1, hostnames: ['a.invalid', 'z.invalid'] },
+    { code: 'NETWORK_ENDPOINT_LITERAL', severity: 'review', path: 'scripts/note.txt', line: 1, hostnames: ['sample.invalid'] },
+  ]);
+  assert.doesNotMatch(local.stdout, /dummy-|8443|\/socket/);
+});
+
+test('large hostname lists are bounded and malformed URL literals stay redacted', (t) => {
+  const { dir } = skill(t);
+  const urls = Array.from({ length: 17 }, (_, i) => 'https://example-' + i + '.invalid/').join(' ');
+  writeFileSync(join(dir, 'SKILL.md'), urls + '\nhttps://[malformed-marker]\n');
+  const local = run('--show-hostnames', dir);
+  assert.equal(local.status, 1, local.stderr);
+  const findings = JSON.parse(local.stdout).findings;
+  assert.equal(findings[0].hostnames.length, 16);
+  assert.equal(findings[1].code, 'NETWORK_ENDPOINT_LITERAL');
+  assert.equal(findings[1].hostnames, undefined);
+  assert.equal(findings[2].code, 'AUDIT_COVERAGE_LIMIT');
+  assert.doesNotMatch(local.stdout, /malformed-marker/);
+});
