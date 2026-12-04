@@ -1,0 +1,22 @@
+[
+  {
+    "id": "unchanged",
+    "active": "LF",
+    "draft": "LF",
+    "want": {
+      "preview": "LF",
+      "inUse": "LF",
+      "unsaved": false
+    }
+  },
+  {
+    "id": "unsaved",
+    "active": "LF",
+    "draft": "CRLF",
+    "want": {
+      "preview": "CRLF",
+      "inUse": "LF",
+      "unsaved": true
+    }
+  }
+]
