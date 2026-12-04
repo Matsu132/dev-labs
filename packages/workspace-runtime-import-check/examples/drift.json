@@ -1,0 +1,26 @@
+{
+  "packages": [
+    {
+      "name": "sample-app",
+      "devDependencies": {
+        "@toy/sample-helper": "workspace:*"
+      }
+    },
+    {
+      "name": "@toy/sample-core"
+    },
+    {
+      "name": "@toy/sample-helper"
+    }
+  ],
+  "imports": [
+    {
+      "from": "sample-app",
+      "specifier": "@toy/sample-core/util"
+    },
+    {
+      "from": "sample-app",
+      "specifier": "@toy/sample-helper/runtime"
+    }
+  ]
+}
