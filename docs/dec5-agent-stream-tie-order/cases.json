@@ -1,0 +1,165 @@
+[
+  {
+    "name": "same time, reverse identifier order",
+    "tag": "work",
+    "limit": 10,
+    "rows": [
+      [
+        "z-older",
+        "work",
+        100,
+        4
+      ],
+      [
+        "a-newer",
+        "work",
+        100,
+        5
+      ],
+      [
+        "newer-time",
+        "work",
+        101,
+        1
+      ]
+    ],
+    "expected": [
+      "newer-time",
+      "a-newer",
+      "z-older"
+    ]
+  },
+  {
+    "name": "filter before applying limit",
+    "tag": "work",
+    "limit": 1,
+    "rows": [
+      [
+        "another-tag",
+        "other",
+        101,
+        9
+      ],
+      [
+        "z-older",
+        "work",
+        100,
+        4
+      ],
+      [
+        "a-newer",
+        "work",
+        100,
+        5
+      ]
+    ],
+    "expected": [
+      "a-newer"
+    ]
+  },
+  {
+    "name": "tied row missing insertion order",
+    "tag": "work",
+    "limit": 10,
+    "rows": [
+      [
+        "x",
+        "work",
+        100,
+        4
+      ],
+      [
+        "y",
+        "work",
+        100,
+        null
+      ]
+    ],
+    "expected": null
+  },
+  {
+    "name": "two rows share one insertion rank",
+    "tag": "work",
+    "limit": 1,
+    "rows": [
+      [
+        "x",
+        "work",
+        100,
+        4
+      ],
+      [
+        "y",
+        "work",
+        100,
+        4
+      ]
+    ],
+    "expected": null
+  },
+  {
+    "name": "unrelated tag cannot affect the order",
+    "tag": "work",
+    "limit": 10,
+    "rows": [
+      [
+        "x",
+        "other",
+        100,
+        null
+      ],
+      [
+        "y",
+        "other",
+        100,
+        null
+      ],
+      [
+        "w",
+        "work",
+        100,
+        null
+      ]
+    ],
+    "expected": [
+      "w"
+    ]
+  },
+  {
+    "name": "no ties, no need for insertion evidence",
+    "tag": "work",
+    "limit": 10,
+    "rows": [
+      [
+        "older",
+        "work",
+        100,
+        null
+      ],
+      [
+        "newer",
+        "work",
+        101,
+        null
+      ]
+    ],
+    "expected": [
+      "newer",
+      "older"
+    ]
+  },
+  {
+    "name": "tag has no saved rows",
+    "tag": "work",
+    "limit": 10,
+    "rows": [
+      [
+        "x",
+        "other",
+        100,
+        4
+      ]
+    ],
+    "expected": []
+  }
+]
