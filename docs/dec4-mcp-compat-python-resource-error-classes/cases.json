@@ -1,0 +1,23 @@
+{
+  "handlerOrder": [
+    "ResourceNotFoundError",
+    "ResourceError"
+  ],
+  "cases": [
+    {
+      "scenario": "unregistered-resource",
+      "savedClass": "ResourceNotFoundError",
+      "expected": "not-found"
+    },
+    {
+      "scenario": "template-application-error",
+      "savedClass": "ResourceError",
+      "expected": "handler-failure"
+    },
+    {
+      "scenario": "unclassified",
+      "savedClass": null,
+      "expected": "unknown"
+    }
+  ]
+}
