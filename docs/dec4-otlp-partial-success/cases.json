@@ -1,0 +1,33 @@
+[
+  {
+    "input": {
+      "httpStatus": 200
+    },
+    "expected": "full"
+  },
+  {
+    "input": {
+      "httpStatus": 200,
+      "partialSuccess": {
+        "rejectedSpans": "0",
+        "errorMessage": "synthetic warning"
+      }
+    },
+    "expected": "warning-only"
+  },
+  {
+    "input": {
+      "httpStatus": 200,
+      "partialSuccess": {
+        "rejectedSpans": "2"
+      }
+    },
+    "expected": "partially-rejected"
+  },
+  {
+    "input": {
+      "httpStatus": 503
+    },
+    "expected": "outside-example"
+  }
+]
