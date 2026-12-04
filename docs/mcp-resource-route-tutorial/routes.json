@@ -1,0 +1,23 @@
+{
+  "staticResources": [
+    "app://tutorial.invalid/users/me"
+  ],
+  "templates": [
+    "app://tutorial.invalid/users/{id}",
+    "app://tutorial.invalid/{group}/summary"
+  ],
+  "samples": [
+    {
+      "uri": "app://tutorial.invalid/users/me",
+      "expectedStaticResource": 0
+    },
+    {
+      "uri": "app://tutorial.invalid/users/42",
+      "expectedRoute": 0
+    },
+    {
+      "uri": "app://tutorial.invalid/users/summary",
+      "expectedRoute": 0
+    }
+  ]
+}
