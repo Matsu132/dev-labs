@@ -1,0 +1,30 @@
+[
+  {
+    "synthetic/toy.test.js:10:2": {
+      "name": "synthetic-before-move",
+      "children": [],
+      "passed_on_attempt": 0,
+      "duration_ms": 3
+    },
+    "synthetic/toy.test.js:32:2:(1)": {
+      "name": "synthetic-reused",
+      "children": [],
+      "passed_on_attempt": 0,
+      "duration_ms": 3
+    }
+  },
+  {
+    "synthetic/toy.test.js:19:2": {
+      "name": "synthetic-after-move",
+      "children": [],
+      "passed_on_attempt": 1,
+      "duration_ms": 3
+    },
+    "synthetic/toy.test.js:32:2:(1)": {
+      "name": "synthetic-reused",
+      "children": [],
+      "passed_on_attempt": 0,
+      "duration_ms": 3
+    }
+  }
+]
