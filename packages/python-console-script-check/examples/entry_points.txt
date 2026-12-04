@@ -1,0 +1,5 @@
+[console_scripts]
+sample-tool = sample_pkg.cli:main
+
+[gui_scripts]
+sample-gui = sample_pkg.gui:main
