@@ -1,0 +1,22 @@
+[
+  {
+    "name": "sample",
+    "arguments": {
+      "count": 4,
+      "mode": "small",
+      "detail": null
+    }
+  },
+  {
+    "name": "open",
+    "arguments": {
+      "data": {
+        "right": [
+          true,
+          null
+        ],
+        "left": 1
+      }
+    }
+  }
+]
