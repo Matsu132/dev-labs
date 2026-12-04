@@ -1,0 +1,40 @@
+[
+  {
+    "id": "matched",
+    "lines": [
+      "題名: Demo",
+      "幅: 12 mm"
+    ],
+    "line": 2,
+    "quote": "幅: 12 mm",
+    "want": "matches"
+  },
+  {
+    "id": "wrong-line",
+    "lines": [
+      "題名: Demo",
+      "幅: 12 mm"
+    ],
+    "line": 1,
+    "quote": "幅: 12 mm",
+    "want": "mismatch"
+  },
+  {
+    "id": "missing-quote",
+    "lines": [
+      "題名: Demo",
+      "幅: 12 mm"
+    ],
+    "line": 2,
+    "want": "missing"
+  },
+  {
+    "id": "outside",
+    "lines": [
+      "題名: Demo"
+    ],
+    "line": 5,
+    "quote": "幅: 12 mm",
+    "want": "mismatch"
+  }
+]
