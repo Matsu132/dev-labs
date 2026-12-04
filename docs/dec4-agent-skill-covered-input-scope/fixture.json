@@ -1,0 +1,29 @@
+[
+  {
+    "id": "saved-only",
+    "catalog": "catalog.json",
+    "reports": [
+      "summary.json"
+    ],
+    "want": {
+      "checked": [
+        "catalog.json",
+        "summary.json"
+      ],
+      "scope": "saved-files",
+      "live": "not-tested"
+    }
+  },
+  {
+    "id": "catalog-only",
+    "catalog": "catalog.json",
+    "reports": [],
+    "want": {
+      "checked": [
+        "catalog.json"
+      ],
+      "scope": "saved-files",
+      "live": "not-tested"
+    }
+  }
+]
