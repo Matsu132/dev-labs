@@ -1,0 +1,22 @@
+{
+  "label": "preview",
+  "tools": [
+    {
+      "server": "preview-server",
+      "name": "label",
+      "description": "Handles labels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The text of the fictional label to inspect."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    }
+  ]
+}
