@@ -1,0 +1,19 @@
+{
+  "registration": {
+    "mimeType": "text/markdown"
+  },
+  "contents": [
+    {
+      "uri": "memo://guide/text",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "memo://guide/preview",
+      "mimeType": "image/png"
+    }
+  ],
+  "expectedMimeByPosition": [
+    "text/markdown",
+    "image/png"
+  ]
+}
