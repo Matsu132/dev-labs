@@ -1,0 +1,18 @@
+{
+  "sdkComparison": {
+    "v1": {
+      "container": "RootModel",
+      "memberAccess": "root",
+      "validator": "model_validate"
+    },
+    "v2": {
+      "container": "union",
+      "memberAccess": "concrete-member",
+      "validator": "TypeAdapter"
+    }
+  },
+  "notification": {
+    "jsonrpc": "2.0",
+    "method": "notifications/prompts/list_changed"
+  }
+}
