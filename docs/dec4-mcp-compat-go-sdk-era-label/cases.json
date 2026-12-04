@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "sdk": "v1.6.1",
+      "recordedProtocol": "2025-11-25",
+      "feature": "prompts/get"
+    },
+    {
+      "sdk": "v1.7.0",
+      "recordedProtocol": "2025-11-25",
+      "feature": "resources/read"
+    },
+    {
+      "sdk": "v1.7.0",
+      "recordedProtocol": "2026-07-28",
+      "feature": "resources/read"
+    },
+    {
+      "sdk": "v1.7.0",
+      "recordedProtocol": null,
+      "feature": "resources/read"
+    }
+  ]
+}
