@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "representation": "resource-link",
+      "uri": "memo://sample/summary",
+      "bodySaved": false
+    },
+    {
+      "representation": "embedded-resource",
+      "uri": "memo://sample/summary",
+      "text": "合成の要約",
+      "bodySaved": true
+    }
+  ]
+}
