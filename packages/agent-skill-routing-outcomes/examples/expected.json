@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "id": "color",
+      "should_trigger": true
+    },
+    {
+      "id": "count",
+      "should_trigger": true
+    },
+    {
+      "id": "title",
+      "should_trigger": false
+    },
+    {
+      "id": "sort",
+      "should_trigger": false
+    }
+  ]
+}

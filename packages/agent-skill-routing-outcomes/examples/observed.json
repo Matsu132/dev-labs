@@ -1,0 +1,20 @@
+{
+  "observations": [
+    {
+      "id": "color",
+      "triggered": true
+    },
+    {
+      "id": "count",
+      "triggered": false
+    },
+    {
+      "id": "title",
+      "triggered": true
+    },
+    {
+      "id": "sort",
+      "triggered": false
+    }
+  ]
+}
