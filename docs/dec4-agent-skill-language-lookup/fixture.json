@@ -1,0 +1,29 @@
+[
+  {
+    "id": "exact",
+    "requested": "en-GB",
+    "available": [
+      "en",
+      "en-gb"
+    ],
+    "want": "en-gb"
+  },
+  {
+    "id": "base",
+    "requested": "en-AU",
+    "available": [
+      "en",
+      "en-gb"
+    ],
+    "want": "en"
+  },
+  {
+    "id": "unsupported-sibling",
+    "requested": "en-AU",
+    "available": [
+      "en-gb",
+      "ja"
+    ],
+    "want": null
+  }
+]
