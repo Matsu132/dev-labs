@@ -1,0 +1,8 @@
+[package]
+name="fixture-app"
+version="0.1.0"
+edition="2021"
+[target.'cfg(target_os = "linux")'.dependencies]
+fixture-linux={path="fixture-linux"}
+[target.'cfg(target_os = "windows")'.dependencies]
+fixture-windows={path="fixture-windows"}
