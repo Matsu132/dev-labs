@@ -1,0 +1,31 @@
+[
+  {
+    "id": "same",
+    "forward": 1,
+    "reverse": 2,
+    "want": "alpha"
+  },
+  {
+    "id": "position",
+    "forward": 1,
+    "reverse": 1,
+    "want": "hold"
+  },
+  {
+    "id": "tie",
+    "forward": 0,
+    "reverse": 0,
+    "want": "tie"
+  },
+  {
+    "id": "partialTie",
+    "forward": 2,
+    "reverse": 0,
+    "want": "hold"
+  },
+  {
+    "id": "missing",
+    "forward": 2,
+    "want": "incomplete"
+  }
+]
