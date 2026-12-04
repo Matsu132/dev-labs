@@ -54,3 +54,15 @@ test('malformed and oversized fixtures return fixed invalid code',()=>{
  assert.deepEqual(run([start,'{private']),[2,{code:'INVALID_INPUT'}]);
  assert.deepEqual(run([start,'x'.repeat(1024*1024)]),[2,{code:'INVALID_INPUT'}]);
 });
+
+test('blank and whitespace rows preserve physical finding lines',()=>{
+ assert.deepEqual(run(['',' \t\r',start,'',row('response.done',{response:{id:'never-open'}}),' ']),[1,{findings:[
+  {code:'RESPONSE_TERMINAL_WITHOUT_OPEN',line:5,type:'response.done'},
+ ]}]);
+});
+test('record cap counts nonempty rows but an empty capture is still invalid',()=>{
+ const fill=Array(8191).fill(row('session.updated'));
+ assert.deepEqual(run([' ',start,...fill,'','\t']),[0,{findings:[]}]);
+ assert.deepEqual(run([start,...fill,' ',row('session.updated')]),[2,{code:'INVALID_INPUT'}]);
+ assert.deepEqual(run([' ','\t','']),[2,{code:'INVALID_INPUT'}]);
+});

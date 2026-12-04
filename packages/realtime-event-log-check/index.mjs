@@ -25,11 +25,12 @@ function load(path){
 }
 function check(text){
  const lines=text.split(/\r?\n/);
- if(lines.at(-1)==='') lines.pop();
- if(!lines.length||lines.length>8192) throw Error();
+ let rows=0;
  let active=false,closed=false;
  const responses=new Map(),defaultLane=new Set(),calls=new Set(),items=new Set(),findings=[];
  for(const [index,source] of lines.entries()){
+  if(source.trim()==='') continue;
+  if(++rows>8192) throw Error();
   const e=JSON.parse(source);
   if(!record(e)||!ident(e.type)) throw Error();
   const type=e.type;
@@ -92,6 +93,7 @@ function check(text){
    }
   }
  }
+ if(!rows) throw Error();
  return findings;
 }
 try{
