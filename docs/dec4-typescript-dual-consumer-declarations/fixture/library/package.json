@@ -1,0 +1,16 @@
+{
+  "name": "example-typed-package",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./entry.d.mts",
+        "default": "./entry.mjs"
+      },
+      "require": {
+        "types": "./entry.d.cts",
+        "default": "./entry.cjs"
+      }
+    }
+  }
+}
