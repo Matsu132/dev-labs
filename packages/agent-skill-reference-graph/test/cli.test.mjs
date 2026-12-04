@@ -174,3 +174,19 @@ test('backticks in info text prevent opening a backtick fence but not a tilde fe
   assert.equal(r.status,1);
   assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:7,column:1}]);
 });
+
+test('plain and angle destinations preserve literal paired backticks, but prose code stays inert',async t=>{
+  const tick=String.fromCharCode(96);
+  const angle='angle'+tick+'mark'+tick+'.md',plain='plain'+tick+'mark'+tick+'.md';
+  const root=await skill(t,{
+    'SKILL.md':'[read](<'+angle+'>)\n[also read]('+plain+')',
+    [angle]:tick+'[not read](never.md)'+tick+'\n[checked](missing.txt)',
+    [plain]:'[checked](missing.txt)',
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[
+    {code:'MISSING_REFERENCE',file:angle,line:2,column:1},
+    {code:'MISSING_REFERENCE',file:plain,line:1,column:1},
+  ]);
+});

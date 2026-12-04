@@ -7,26 +7,34 @@ const isMd=name=>/\.(?:md|markdown)$/iu.test(name);
 const bad=()=>{throw Error('Unsupported local fixture');};
 const rootPath=(...parts)=>path.join(...parts);
 
-function maskInlineCode(line){
-  const ticks=[...line.matchAll(/\x60+/gu)];
-  if(!ticks.length)return line;
-  const chunks=[];
-  let last=0;
-  for(let i=0;i<ticks.length;i++){
-    const start=ticks[i];
-    // An escaped first backtick is prose. Any rest of this run can still
-    // open a span. Backslashes inside spans do not escape the closer.
-    const escaped=escapedAt(line,start.index)?1:0;
-    const startIndex=start.index+escaped, length=start[0].length-escaped;
-    if(length===0)continue;
-    let close=i+1;
-    while(close<ticks.length&&ticks[close][0].length!==length)close++;
-    if(close===ticks.length)continue;
-    const end=ticks[close].index+ticks[close][0].length;
-    chunks.push(line.slice(last,startIndex),' '.repeat(end-startIndex));
-    i=close;last=end;
+function* proseLinks(text){
+  const inline=/\[(?:\\.|[^\[\]\\]){0,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
+  const ticks=[...text.matchAll(/\x60+/gu)];
+  let nextTick=0,coveredUntil=0;
+  // Consume the first valid construct in source order. A code span hides
+  // links inside it, but a valid link/image consumes its raw destination
+  // before any backticks there can act as prose delimiters.
+  for(const match of text.matchAll(inline)){
+    const index=match.index;
+    if(index<coveredUntil)continue;
+    while(nextTick<ticks.length&&ticks[nextTick].index<index){
+      const start=ticks[nextTick++];
+      if(start.index<coveredUntil)continue;
+      const escaped=escapedAt(text,start.index)?1:0;
+      const length=start[0].length-escaped;
+      if(length===0)continue;
+      let close=nextTick;
+      while(close<ticks.length&&ticks[close][0].length!==length)close++;
+      if(close===ticks.length)continue;
+      coveredUntil=ticks[close].index+ticks[close][0].length;
+      nextTick=close+1;
+      if(index<coveredUntil)break;
+    }
+    if(index<coveredUntil||escapedAt(text,index))continue;
+    coveredUntil=index+match[0].length;
+    if(text[index-1]==='!'&&!escapedAt(text,index-1))continue;
+    yield match;
   }
-  return chunks.join('')+line.slice(last);
 }
 
 function escapedAt(line,index){
@@ -82,11 +90,7 @@ function* links(markdown,rootFile){
       continue;
     }
     if(/^(?: {4}|\t)/u.test(text))continue;
-    const visible=maskInlineCode(text);
-    const inline=/\[(?:\\.|[^\[\]\\]){0,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
-    for(const match of visible.matchAll(inline)){
-      if(escapedAt(text,match.index))continue;
-      if(text[match.index-1]==='!'&&!escapedAt(text,match.index-1))continue;
+    for(const match of proseLinks(text)){
       const column=match.index+quote+1;
       const target=normalizeDestination(match[1]??match[2]);
       yield {target,line:i+1,column};
