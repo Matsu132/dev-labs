@@ -1,0 +1,97 @@
+[
+  {
+    "id": "imbalanced",
+    "expectedGroups": [
+      "common",
+      "edge",
+      "missing"
+    ],
+    "records": [
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "common",
+        "pass": true
+      },
+      {
+        "group": "edge",
+        "pass": false
+      }
+    ],
+    "want": {
+      "groups": [
+        [
+          "common",
+          9,
+          9
+        ],
+        [
+          "edge",
+          0,
+          1
+        ],
+        [
+          "missing",
+          0,
+          0
+        ]
+      ],
+      "all": 0.9,
+      "equalGroup": 0.5
+    }
+  },
+  {
+    "id": "none",
+    "expectedGroups": [
+      "common",
+      "edge"
+    ],
+    "records": [],
+    "want": {
+      "groups": [
+        [
+          "common",
+          0,
+          0
+        ],
+        [
+          "edge",
+          0,
+          0
+        ]
+      ],
+      "all": null,
+      "equalGroup": null
+    }
+  }
+]
