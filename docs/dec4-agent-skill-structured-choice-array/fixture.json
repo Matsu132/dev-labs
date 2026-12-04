@@ -1,0 +1,32 @@
+[
+  {
+    "id": "empty",
+    "input": [],
+    "want": []
+  },
+  {
+    "id": "one-comma",
+    "input": [
+      "compare, offline"
+    ],
+    "want": [
+      "compare, offline"
+    ]
+  },
+  {
+    "id": "two",
+    "input": [
+      "compare",
+      "offline"
+    ],
+    "want": [
+      "compare",
+      "offline"
+    ]
+  },
+  {
+    "id": "joined-invalid",
+    "input": "compare,offline",
+    "want": null
+  }
+]
