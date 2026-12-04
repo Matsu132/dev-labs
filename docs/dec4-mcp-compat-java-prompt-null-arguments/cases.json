@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "wire": {
+        "name": "memo"
+      },
+      "javaArguments": "null"
+    },
+    {
+      "wire": {
+        "name": "memo",
+        "arguments": []
+      },
+      "javaArguments": "empty-list"
+    }
+  ]
+}
