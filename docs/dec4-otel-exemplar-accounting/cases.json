@@ -1,0 +1,41 @@
+[
+  {
+    "input": {
+      "count": 3,
+      "sum": 22,
+      "exemplars": [
+        {
+          "value": 7
+        }
+      ]
+    },
+    "expected": [
+      3,
+      22
+    ]
+  },
+  {
+    "input": {
+      "count": 3,
+      "sum": 22,
+      "exemplars": []
+    },
+    "expected": [
+      3,
+      22
+    ]
+  },
+  {
+    "input": {
+      "value": 40,
+      "exemplars": [
+        {
+          "value": 12
+        }
+      ]
+    },
+    "expected": [
+      40
+    ]
+  }
+]
