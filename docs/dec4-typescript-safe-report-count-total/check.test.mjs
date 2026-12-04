@@ -10,3 +10,9 @@ assert.deepEqual(total([max,1]),{state:'TOTAL_OUT_OF_RANGE'});
 assert.deepEqual(total([1,undefined]),{state:'MISSING_COUNT'});
 assert.deepEqual(total([1,-1]),{state:'INVALID_COUNT'});
 });
+
+test('missing slots count as missing before overflow or invalid-count checks',()=>{
+ assert.deepEqual(total([1,,3]),{state:'MISSING_COUNT'});
+ assert.deepEqual(total(new Array(1)),{state:'MISSING_COUNT'});
+ assert.deepEqual(total([-1,,3]),{state:'MISSING_COUNT'});
+});
