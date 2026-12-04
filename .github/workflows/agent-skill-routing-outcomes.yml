@@ -1,0 +1,22 @@
+name: Agent Skill Routing Outcomes
+on:
+  pull_request:
+    paths: ['.nvmrc', 'packages/agent-skill-routing-outcomes/**', '.github/workflows/agent-skill-routing-outcomes.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/agent-skill-routing-outcomes
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm test
+      - run: npm run check -- examples/expected.json examples/observed.json
