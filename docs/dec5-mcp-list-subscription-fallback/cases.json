@@ -1,0 +1,97 @@
+[
+  {
+    "case": "restored-explicit-cache",
+    "observed": {
+      "connection": "healthy",
+      "subscription": "restored",
+      "listSource": "cache"
+    },
+    "expected": {
+      "connection": "healthy",
+      "subscription": "restored",
+      "listSource": "cache",
+      "toolCall": "unknown"
+    }
+  },
+  {
+    "case": "restore-failed-direct-observed",
+    "observed": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "listSource": "direct"
+    },
+    "expected": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "listSource": "direct",
+      "toolCall": "unknown"
+    }
+  },
+  {
+    "case": "restore-failed-source-unknown",
+    "observed": {
+      "connection": "healthy",
+      "subscription": "restore-failed"
+    },
+    "expected": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "listSource": "unknown",
+      "toolCall": "unknown"
+    }
+  },
+  {
+    "case": "connection-lost",
+    "observed": {
+      "connection": "lost"
+    },
+    "expected": {
+      "connection": "lost",
+      "subscription": "unknown",
+      "listSource": "unknown",
+      "toolCall": "unknown"
+    }
+  },
+  {
+    "case": "direct-list-tool-failed",
+    "observed": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "listSource": "direct",
+      "toolCall": "failed"
+    },
+    "expected": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "listSource": "direct",
+      "toolCall": "failed"
+    }
+  },
+  {
+    "case": "restore-failed-tool-succeeded",
+    "observed": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "toolCall": "succeeded"
+    },
+    "expected": {
+      "connection": "healthy",
+      "subscription": "restore-failed",
+      "listSource": "unknown",
+      "toolCall": "succeeded"
+    }
+  },
+  {
+    "case": "restored-source-unknown",
+    "observed": {
+      "connection": "healthy",
+      "subscription": "restored"
+    },
+    "expected": {
+      "connection": "healthy",
+      "subscription": "restored",
+      "listSource": "unknown",
+      "toolCall": "unknown"
+    }
+  }
+]
