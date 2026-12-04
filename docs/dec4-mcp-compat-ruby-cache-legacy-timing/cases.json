@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "version": "2025-11-25",
+      "configured": false,
+      "operation": "prompts/list",
+      "savedHints": {}
+    },
+    {
+      "version": "2025-11-25",
+      "configured": true,
+      "operation": "resources/read",
+      "savedHints": {
+        "ttlMs": 2500
+      }
+    },
+    {
+      "version": "2026-07-28",
+      "configured": false,
+      "operation": "resources/read",
+      "savedHints": {
+        "ttlMs": 0
+      }
+    }
+  ]
+}
