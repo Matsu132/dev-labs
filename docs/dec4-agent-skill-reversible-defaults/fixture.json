@@ -1,0 +1,24 @@
+[
+  {
+    "id": "explicit",
+    "required": 4,
+    "requested": "compact",
+    "want": "use:compact"
+  },
+  {
+    "id": "default",
+    "required": 4,
+    "want": "default:regular"
+  },
+  {
+    "id": "conflict",
+    "required": 6,
+    "requested": "compact",
+    "want": "ask"
+  },
+  {
+    "id": "impossible",
+    "required": 8,
+    "want": "ask"
+  }
+]
