@@ -29,6 +29,15 @@ export function renderHtml(graph:CodeGraph):string{
    <label class="zoom">Zoom <input id="zoom" type="range" min="50" max="200" value="100"><output id="zoom-value" for="zoom">100%</output></label>
   </div>
   <p class="legend">Arrows point to dependencies · Dashed lines are type-only imports · Amber outlines mark cycle members</p>
+  <details id="connections">
+   <summary>Connections as text</summary>
+   <p id="connections-count" role="status"></p>
+   <table id="connections-table" aria-describedby="connections-count" hidden>
+    <caption>Visible connections (importer → dependency)</caption>
+    <thead><tr><th scope="col">Importer</th><th scope="col">Dependency</th><th scope="col">Kind</th><th scope="col">Edge type</th></tr></thead>
+    <tbody id="connections-rows"></tbody>
+   </table>
+  </details>
   <p id="empty" hidden>No files match the current filters.</p>
   <div id="viewport" tabindex="0" role="region" aria-label="Scrollable dependency graph">
    <svg id="graph" role="group" aria-label="File dependency graph"></svg>
@@ -94,6 +103,12 @@ button:hover { background: var(--selected); }
 .zoom { min-height: 44px; }
 #zoom-value { min-width: 3.5rem; font-variant-numeric: tabular-nums; }
 .legend, #empty { margin: .75rem 0; }
+#connections { margin: .75rem 0; }
+#connections summary { width: fit-content; min-height: 44px; padding: .55rem 0; }
+#connections-count { margin: .25rem 0 .5rem; }
+#connections-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+#connections-table caption { text-align: left; margin-bottom: .35rem; }
+#connections-table th, #connections-table td { border: 1px solid var(--line); padding: .35rem; text-align: left; overflow-wrap: anywhere; }
 #viewport { overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
 svg { display: block; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 16px 16px; }
 .node rect { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
@@ -131,6 +146,18 @@ function revealNode(id,focus=false){
  if(rect.left<frame.left||rect.right>frame.right) view.scrollLeft+=rect.left-frame.left-(frame.width-rect.width)/2;
  if(rect.top<frame.top||rect.bottom>frame.bottom) view.scrollTop+=rect.top-frame.top-(frame.height-rect.height)/2;
 }
+function showConnections(edges){
+ const limit=100, visible=edges.slice(0,limit), rows=$('connections-rows'), omitted=edges.length-visible.length;
+ rows.replaceChildren();
+ for(const edge of visible){
+  const row=html('tr');
+  for(const value of [edge.from,edge.to,edge.kind,edge.typeOnly?'Type-only':'Runtime'])row.append(html('td',value));
+  rows.append(row);
+ }
+ $('connections-table').hidden=!visible.length;
+ $('connections-count').textContent=edges.length===0?'No connections match the current filters.':
+  'Showing '+visible.length+' of '+edges.length+' connections.'+(omitted?' '+omitted+' omitted (limit '+limit+').':'');
+}
 function draw(){const q=$('search').value.toLowerCase().trim(), only=$('cycles').checked, showTypes=$('types').checked;
 const matches=new Set(data.nodes.filter(n=>(!only||cyclic.has(n.id))&&(!q||n.id.toLowerCase().includes(q)||n.symbols.some(s=>s.toLowerCase().includes(q)))).map(n=>n.id));
 const focusOnly=$('focus-only').checked&&selected!==null;
@@ -150,6 +177,7 @@ if(focusOnly){
  }
 }
 const nodes=data.nodes.filter(n=>matches.has(n.id));const edges=eligibleEdges.filter(e=>matches.has(e.from)&&matches.has(e.to));
+showConnections(edges);
 $('empty').hidden=nodes.length>0;
 $('viewport').hidden=nodes.length===0;
 nodeElements.clear();const pos=new Map();const cols=Math.max(1,Math.ceil(Math.sqrt(nodes.length/1.6))), w=Math.max(500,cols*260+24), h=Math.max(260,Math.ceil(nodes.length/cols)*100+40);
