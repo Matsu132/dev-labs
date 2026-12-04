@@ -340,3 +340,41 @@ test('ignores quote-fenced examples but still checks ordinary quoted and followi
     {code:'BROKEN_RELATIVE_LINK',path:'outside-missing.md'},
   ]);
 });
+
+const withCompatibility = value => valid.replace('---\n\nSee', 'compatibility: '+value+'\n---\n\nSee');
+const compatibilityLint = skillMarkdown => lintSkill({
+  directoryName: 'my-skill', skillMarkdown, files: ['SKILL.md','reference.md'],
+}, {checkCompatibility:true});
+
+test('optional compatibility profile accepts omission and Unicode code points at 1 and 500', () => {
+  for (const text of [valid,withCompatibility('猫'),withCompatibility('🐾'.repeat(500)),withCompatibility('e\u0301'.repeat(250))]) {
+    assert.deepEqual(compatibilityLint(text), []);
+  }
+  for (const value of ['猫'.repeat(501),'🐾'.repeat(501),'e\u0301'.repeat(250)+'a']) {
+    const skill=withCompatibility(value);
+    assert.deepEqual(lint(skill), []);
+    assert.deepEqual(compatibilityLint(skill), [{code:'COMPATIBILITY_TOO_LONG',field:'compatibility'}]);
+  }
+});
+
+test('compatibility extension diagnoses blank and non-string values without changing default parser', () => {
+  for (const value of ['', '""', '"   "']) {
+    assert.deepEqual(lint(withCompatibility(value)), []);
+    assert.deepEqual(compatibilityLint(withCompatibility(value)), [{code:'COMPATIBILITY_EMPTY',field:'compatibility'}]);
+  }
+  for (const value of ['false','12','null','[]']) {
+    const text=withCompatibility(value);
+    assert.deepEqual(lint(text), [{code:'FRONTMATTER_INVALID'}]);
+    assert.deepEqual(compatibilityLint(text), [{code:'FRONTMATTER_INVALID'},{code:'COMPATIBILITY_INVALID_TYPE',field:'compatibility'}]);
+  }
+  assert.deepEqual(compatibilityLint(withCompatibility('"false"')), []);
+});
+
+test('compiled CLI compatibility flag is opt-in and shares existing exit codes', () => {
+  withSkillDir({'SKILL.md':withCompatibility(''), 'reference.md':'# sample'}, path => {
+    expectCli([path],0,{findings:[]});
+    expectCli(['--check-compatibility',path],1,{findings:[{code:'COMPATIBILITY_EMPTY',field:'compatibility'}]});
+  });
+  expectCli(['--check-compatibility', exampleDir],0,{findings:[]});
+  expectCli(['--check-compatibility'],2,{code:'INVALID_INPUT'});
+});

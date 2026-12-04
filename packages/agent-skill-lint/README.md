@@ -44,3 +44,11 @@ Import `lintSkill` from `dist/index.js` with `{ directoryName, skillMarkdown, fi
 ## 日本語
 
 Agent Skillフォルダを、公開仕様にもとづいてオフラインで検証する開発用ユーティリティです。npm install、npm test、node examples/check.mjs の順で実行してください。スキルの指示内容の良し悪しを判定するものではありません。MITライセンス、TypeScript開発依存もMITです。npm公開はしていません。
+
+### Optional compatibility profile
+
+```sh
+node bin/lint-skill.mjs --check-compatibility path/to/my-skill
+```
+
+The [Agent Skills compatibility field](https://agentskills.io/specification#compatibility-field) may be omitted. This optional profile checks that a provided value is a supported single-line string with 1–500 Unicode code points. An astral character counts once; combining marks count separately. Blank/whitespace-only strings produce `COMPATIBILITY_EMPTY`, overlong strings produce `COMPATIBILITY_TOO_LONG`, and non-string or unsupported scalar forms produce `COMPATIBILITY_INVALID_TYPE` in addition to the existing parser finding. Bare empty fields are reported as empty, and quoted values such as `"false"` are strings. Values are never echoed, and no dependencies or environment requirements are inferred from them. Default checks are unchanged. Library usage: `lintSkill(input, { checkCompatibility: true })`.

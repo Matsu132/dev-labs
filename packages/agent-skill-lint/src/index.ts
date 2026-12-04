@@ -8,6 +8,9 @@ export type FindingCode =
   | 'NAME_DIRECTORY_MISMATCH'
   | 'DESCRIPTION_MISSING'
   | 'DESCRIPTION_TOO_LONG'
+  | 'COMPATIBILITY_EMPTY'
+  | 'COMPATIBILITY_TOO_LONG'
+  | 'COMPATIBILITY_INVALID_TYPE'
   | 'UNKNOWN_FRONTMATTER_FIELD'
   | 'SKILL_TOO_LONG'
   | 'INVALID_RELATIVE_LINK'
@@ -42,10 +45,12 @@ const ALLOWED_FIELDS = new Set([
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const MAX_NAME_LENGTH = 64;
 export const MAX_DESCRIPTION_LENGTH = 1024;
+export const MAX_COMPATIBILITY_LENGTH = 500;
 export const MAX_SKILL_LINES = 500;
 
 interface Frontmatter {
   fields: Map<string, string>;
+  invalidScalars: Set<string>;
   bodyStart: number;
   invalid: boolean;
 }
@@ -71,13 +76,14 @@ function simpleScalar(raw: string): string | undefined {
 function parseFrontmatter(lines: readonly string[]): Frontmatter | undefined {
   if (lines[0]?.trim() !== '---') return undefined;
   const fields = new Map<string, string>();
+  const invalidScalars = new Set<string>();
   const metadataKeys = new Set<string>();
   let metadataIndent: number | undefined;
   let inMetadata = false;
   let invalid = false;
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i]!;
-    if (/^---[ \t]*$/.test(line)) return { fields, bodyStart: i + 1, invalid };
+    if (/^---[ \t]*$/.test(line)) return { fields, invalidScalars, bodyStart: i + 1, invalid };
     if (/^\s*(?:#.*)?$/.test(line)) continue;
     const indent = /^ +/.exec(line)?.[0].length ?? 0;
     const match = scalarEntry.exec(line.slice(indent));
@@ -98,10 +104,11 @@ function parseFrontmatter(lines: readonly string[]): Frontmatter | undefined {
       continue;
     }
     if (fields.has(key)) invalid = true;
+    if (value === undefined) invalidScalars.add(key);
     fields.set(key, value ?? '');
     inMetadata = key === 'metadata' && value === '';
   }
-  return { fields, bodyStart: lines.length, invalid: true };
+  return { fields, invalidScalars, bodyStart: lines.length, invalid: true };
 }
 
 function proseOnly(body: string): string {
@@ -317,7 +324,7 @@ function linkFindings(body: string, files: ReadonlySet<string>): Finding[] {
  * specification subset documented in the package README. Reports stable codes,
  * field names and skill-relative link targets only; never file contents.
  */
-export function lintSkill(input: SkillInput): Finding[] {
+export function lintSkill(input: SkillInput, options: { checkCompatibility?: boolean } = {}): Finding[] {
   const findings: Finding[] = [];
   const lines = input.skillMarkdown.split(/\r?\n/);
   const lineCount = lines.length - (lines.at(-1) === '' ? 1 : 0);
@@ -350,6 +357,18 @@ export function lintSkill(input: SkillInput): Finding[] {
     findings.push({ code: 'DESCRIPTION_MISSING' });
   } else if (description.length > MAX_DESCRIPTION_LENGTH) {
     findings.push({ code: 'DESCRIPTION_TOO_LONG', field: 'description' });
+  }
+
+  if (options.checkCompatibility && frontmatter.fields.has('compatibility')) {
+    const field = 'compatibility';
+    const value = frontmatter.fields.get(field)!;
+    if (frontmatter.invalidScalars.has(field)) {
+      findings.push({ code: 'COMPATIBILITY_INVALID_TYPE', field });
+    } else if (value.trim() === '') {
+      findings.push({ code: 'COMPATIBILITY_EMPTY', field });
+    } else if ([...value].length > MAX_COMPATIBILITY_LENGTH) {
+      findings.push({ code: 'COMPATIBILITY_TOO_LONG', field });
+    }
   }
 
   const body = lines.slice(frontmatter.bodyStart).join('\n');

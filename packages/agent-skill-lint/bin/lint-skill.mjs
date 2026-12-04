@@ -45,8 +45,10 @@ function listFiles(root) {
 }
 
 try {
-  const [input] = process.argv.slice(2);
-  if (process.argv.length !== 3 || !input) throw new Error();
+  const args = process.argv.slice(2);
+  const checkCompatibility = args[0] === '--check-compatibility';
+  const [input] = checkCompatibility ? args.slice(1) : args;
+  if (args.length !== (checkCompatibility ? 2 : 1) || !input) throw new Error();
   const dir = resolve(input);
   const files = listFiles(dir);
   if (!files.includes('SKILL.md')) {
@@ -55,7 +57,7 @@ try {
   } else {
     const skillMarkdown = readSkillMarkdown(join(dir, 'SKILL.md'));
     const directoryName = basename(dir);
-    const findings = lintSkill({ directoryName, skillMarkdown, files });
+    const findings = lintSkill({ directoryName, skillMarkdown, files }, { checkCompatibility });
     console.log(JSON.stringify({ findings }));
     process.exitCode = findings.length ? 1 : 0;
   }
