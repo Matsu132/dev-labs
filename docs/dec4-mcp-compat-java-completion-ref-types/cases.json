@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "javaType": "PromptReference",
+      "preferredInput": "name",
+      "legacyDiscriminator": "synthetic-old-label",
+      "wire": {
+        "type": "ref/prompt",
+        "name": "memo"
+      }
+    },
+    {
+      "javaType": "ResourceReference",
+      "preferredInput": "uri",
+      "legacyDiscriminator": "synthetic-old-label",
+      "wire": {
+        "type": "ref/resource",
+        "uri": "memo://sheets/{page}"
+      }
+    }
+  ]
+}
