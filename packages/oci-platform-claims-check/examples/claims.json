@@ -1,0 +1,11 @@
+[
+  {
+    "os": "linux",
+    "architecture": "arm64",
+    "variant": "v8"
+  },
+  {
+    "os": "linux",
+    "architecture": "amd64"
+  }
+]
