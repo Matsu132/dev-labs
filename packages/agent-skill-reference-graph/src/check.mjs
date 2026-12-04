@@ -79,9 +79,10 @@ function* links(markdown,rootFile){
     if(start){fence={quoteDepth,marker:start[1][0],length:start[1].length};continue;}
     if(/^(?: {4}|\t)/u.test(text))continue;
     const visible=maskInlineCode(text);
-    const inline=/(?<!!)\[(?:\\.|[^\[\]\\]){0,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
+    const inline=/\[(?:\\.|[^\[\]\\]){0,256}\]\(\s*(?:<((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^<>\\\r\n]){1,512})>|((?:\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\\(?![\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e])|[^()<>\\\s]){1,512}))(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?[ \t]*\)/gu;
     for(const match of visible.matchAll(inline)){
       if(escapedAt(text,match.index))continue;
+      if(text[match.index-1]==='!'&&!escapedAt(text,match.index-1))continue;
       const column=match.index+quote+1;
       const target=normalizeDestination(match[1]??match[2]);
       yield {target,line:i+1,column};

@@ -149,3 +149,15 @@ test('inline links with empty labels still make their destination reachable',asy
   assert.equal(r.status,1);
   assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:1,column:1}]);
 });
+
+test('literal escaped exclamation before an inline link is not an image',async t=>{
+  const root=await skill(t,{
+    'SKILL.md':'\\![read](a.md)\n![real image](unread.md)\n\\\\![image after literal slash](also-unread.md)',
+    'a.md':'[ordinary missing](note.txt)',
+    'unread.md':'[not visited](unread-note.txt)',
+    'also-unread.md':'[not visited](another-note.txt)',
+  });
+  const r=run(root);
+  assert.equal(r.status,1);
+  assert.deepEqual(data(r),[{code:'MISSING_REFERENCE',file:'a.md',line:1,column:1}]);
+});
