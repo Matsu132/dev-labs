@@ -1,0 +1,25 @@
+[
+  {
+    "input": {
+      "timestamp": "1764783667123456789",
+      "observedTimestamp": "1764783668999999999"
+    },
+    "expected": "1764783667123456789"
+  },
+  {
+    "input": {
+      "observedTimestamp": "1764783668999999999"
+    },
+    "expected": "1764783668999999999"
+  },
+  {
+    "input": {
+      "timestamp": "1764783667123456789"
+    },
+    "expected": "1764783667123456789"
+  },
+  {
+    "input": {},
+    "expected": null
+  }
+]
