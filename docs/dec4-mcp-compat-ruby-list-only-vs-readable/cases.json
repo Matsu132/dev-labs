@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "listed": true,
+      "declaration": "class-based",
+      "readHandler": "default-auto"
+    },
+    {
+      "listed": true,
+      "declaration": "plain-data",
+      "readHandler": "none-observed"
+    },
+    {
+      "listed": true,
+      "declaration": "class-based-with-explicit-reader",
+      "readHandler": "explicit-replaces-default"
+    }
+  ]
+}
