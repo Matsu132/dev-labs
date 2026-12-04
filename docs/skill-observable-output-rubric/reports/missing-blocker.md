@@ -1,0 +1,4 @@
+# Pine weekly status
+
+- Progress: We finished the draft timeline for the Pine project.
+- Next action: Aya will review the draft timeline on Friday.

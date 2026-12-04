@@ -1,0 +1,10 @@
+{
+  "skill_name": "weekly-report",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Give me a short weekly status report for the fictional Pine project: the draft timeline is finished, no blocker is known, and Aya will review the timeline on Friday.",
+      "expected_output": "A Pine project status report saying the draft timeline is finished, explicitly noting no known blocker, and pairing Friday's review of the timeline with Aya as its owner."
+    }
+  ]
+}
