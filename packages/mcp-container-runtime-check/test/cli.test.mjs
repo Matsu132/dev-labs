@@ -88,3 +88,20 @@ test('bounds, selection errors, unsupported forms redact input entirely',async t
   assert.deepEqual(data(r),[{file:null,line:null,code:'INVALID_FIXTURE'}]);
   assert.deepEqual(codes(await fixture(t,portless('stdio'),'FROM scratch\nENV SOME_TOKEN="confidential"unknown\n')),['INVALID_FIXTURE']);
 });
+
+test('Compose short port declarations range-check each numeric component',async t=>{
+  const manifest=portless('streamable-http');
+  for(const config of [
+    {ports:['8080:99999']},{ports:['65536:8080']},{ports:['0:8080']},{ports:['8080:00000']},
+    {ports:['99999/udp']},{expose:['65536/tcp']},{expose:['0']},{expose:['80:443']},
+  ]){
+    const r=await fixture(t,manifest,undefined,{services:{app:{user:'10001',...config}}});
+    assert.equal(r.status,2);
+    assert.deepEqual(data(r),[{file:null,line:null,code:'INVALID_FIXTURE'}]);
+  }
+  for(const config of [{ports:['1:65535/udp']},{ports:['443/tcp']},{expose:['65535/udp']}]){
+    const r=await fixture(t,manifest,undefined,{services:{app:{user:'10001',...config}}});
+    assert.equal(r.status,0);
+    assert.deepEqual(data(r),[]);
+  }
+});

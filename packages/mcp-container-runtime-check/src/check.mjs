@@ -91,6 +91,14 @@ function inspectDocker(text,findings){
   return stage;
 }
 
+const validPort=value=>Number.isInteger(value)&&value>=1&&value<=65535;
+function validShortPort(value,allowPublished){
+  if(typeof value!=='string')return false;
+  const match=/^(?:([0-9]{1,5}):)?([0-9]{1,5})(?:\/(?:tcp|udp))?$/u.exec(value);
+  return !!match&&validPort(Number(match[2]))&&
+    (match[1]===undefined||(allowPublished&&validPort(Number(match[1]))));
+}
+
 function inspectCompose(json,service,findings){
   if(!isRecord(json)||!isRecord(json.services)||Object.keys(json.services).length>100||own(json,'include')!==undefined)fail();
   const names=Object.keys(json.services);
@@ -100,11 +108,9 @@ function inspectCompose(json,service,findings){
      (isRecord(row.build)&&own(row.build,'target')!==undefined))fail();
   const ports=row.ports??[],expose=row.expose??[];
   if(!Array.isArray(ports)||ports.length>128||!Array.isArray(expose)||expose.length>128||
-     !ports.every(value=>typeof value==='number'&&Number.isInteger(value)&&value>0&&value<=65535||
-       typeof value==='string'&&/^(?:[0-9]{1,5}:)?[0-9]{1,5}(?:\/(?:tcp|udp))?$/u.test(value)||
-       isRecord(value)&&Number.isInteger(value.target)&&value.target>0&&value.target<=65535)||
-     !expose.every(value=>typeof value==='number'&&Number.isInteger(value)&&value>0&&value<=65535||
-       typeof value==='string'&&/^[0-9]{1,5}(?:\/(?:tcp|udp))?$/u.test(value)))fail();
+     !ports.every(value=>validPort(value)||validShortPort(value,true)||
+       isRecord(value)&&validPort(value.target))||
+     !expose.every(value=>validPort(value)||validShortPort(value,false)))fail();
   const env=row.environment??{};
   if(!isRecord(env)||Object.keys(env).length>256)fail();
   for(const [name,value] of Object.entries(env)){
