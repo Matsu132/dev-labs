@@ -1,0 +1,30 @@
+{
+  "policy": {
+    "perReadBytes": 30,
+    "totalBytes": 60
+  },
+  "cases": [
+    {
+      "readBytes": [
+        20,
+        20
+      ],
+      "expected": "all-within"
+    },
+    {
+      "readBytes": [
+        25,
+        25,
+        25
+      ],
+      "expected": "aggregate-only-over"
+    },
+    {
+      "readBytes": [
+        25,
+        null
+      ],
+      "expected": "aggregate-unrecorded"
+    }
+  ]
+}
