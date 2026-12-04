@@ -1,0 +1,88 @@
+[
+  {
+    "name": "direct valid",
+    "path": "direct",
+    "observation": {
+      "kind": "returned",
+      "value": {
+        "count": 0
+      }
+    },
+    "expected": "matches-contract"
+  },
+  {
+    "name": "task valid",
+    "path": "background",
+    "observation": {
+      "kind": "returned",
+      "value": {
+        "count": 0
+      }
+    },
+    "expected": "matches-contract"
+  },
+  {
+    "name": "direct type mismatch",
+    "path": "direct",
+    "observation": {
+      "kind": "returned",
+      "value": {
+        "count": "0"
+      }
+    },
+    "expected": "output-mismatch"
+  },
+  {
+    "name": "task type mismatch",
+    "path": "background",
+    "observation": {
+      "kind": "returned",
+      "value": {
+        "count": "0"
+      }
+    },
+    "expected": "output-mismatch"
+  },
+  {
+    "name": "task missing required key",
+    "path": "background",
+    "observation": {
+      "kind": "returned",
+      "value": {}
+    },
+    "expected": "output-mismatch"
+  },
+  {
+    "name": "task accepted only",
+    "path": "background",
+    "observation": {
+      "kind": "accepted"
+    },
+    "expected": "output-unobserved"
+  },
+  {
+    "name": "task rejected by validator",
+    "path": "background",
+    "observation": {
+      "kind": "schema-rejected"
+    },
+    "expected": "schema-rejection-observed"
+  },
+  {
+    "name": "task denied for unclassified reason",
+    "path": "background",
+    "observation": {
+      "kind": "other-failure"
+    },
+    "expected": "output-unobserved"
+  },
+  {
+    "name": "direct explicit null",
+    "path": "direct",
+    "observation": {
+      "kind": "returned",
+      "value": null
+    },
+    "expected": "output-mismatch"
+  }
+]
