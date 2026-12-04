@@ -1,0 +1,16 @@
+# Synthetic Docs
+
+## Guides
+
+- Not a link
+- [Invalid](https://)
+- [Relative](guide.md)
+- [Repeated](guide.md)
+
+## Optional
+
+- [Glossary](glossary.md)
+
+## More
+
+A strict-profile non-list paragraph.

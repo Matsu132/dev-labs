@@ -1,0 +1,11 @@
+# Synthetic Docs
+
+> Quick index.
+
+## Guides
+
+- [Start](https://docs.example.invalid/start.md)
+
+## Optional
+
+- [Glossary](https://docs.example.invalid/glossary.md): Extra terms.
