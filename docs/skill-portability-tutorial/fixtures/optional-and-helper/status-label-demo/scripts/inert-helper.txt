@@ -1,0 +1,2 @@
+#!/usr/bin/env synthetic-example-runtime
+This is an inert text marker for the checker. Do not execute it.
