@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "profile": "default-lazy",
+      "firstLoaderStage": "first-registry-read",
+      "buildSucceededBeforeLoader": true
+    },
+    {
+      "profile": "explicit-eager",
+      "firstLoaderStage": "build",
+      "buildSucceededBeforeLoader": false
+    }
+  ]
+}
