@@ -1,0 +1,26 @@
+[
+  {
+    "id": "narrow",
+    "width": 320,
+    "columns": 1,
+    "min": 120,
+    "gap": 12,
+    "want": false
+  },
+  {
+    "id": "wide",
+    "width": 640,
+    "columns": 2,
+    "min": 180,
+    "gap": 12,
+    "want": false
+  },
+  {
+    "id": "bad-fixed-columns",
+    "width": 320,
+    "columns": 2,
+    "min": 180,
+    "gap": 12,
+    "want": true
+  }
+]
