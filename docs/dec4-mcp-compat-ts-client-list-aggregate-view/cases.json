@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "method": "listPrompts",
+      "explicitCursor": false,
+      "view": "aggregate",
+      "nextCursorVisible": false
+    },
+    {
+      "method": "listResources",
+      "explicitCursor": true,
+      "view": "single-page",
+      "nextCursorVisible": true
+    },
+    {
+      "method": "listResources",
+      "explicitCursor": false,
+      "view": "no-successful-aggregate",
+      "error": "ListPaginationExceeded"
+    }
+  ]
+}
