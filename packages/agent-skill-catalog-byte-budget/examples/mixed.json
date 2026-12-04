@@ -1,0 +1,17 @@
+{
+  "budgetBytes": 9,
+  "catalog": [
+    {
+      "name": "a",
+      "description": "abc"
+    },
+    {
+      "name": "xy",
+      "description": "猫"
+    },
+    {
+      "name": "",
+      "description": "🐾"
+    }
+  ]
+}
