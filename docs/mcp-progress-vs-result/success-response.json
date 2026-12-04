@@ -1,0 +1,16 @@
+{
+  "jsonrpc": "2.0",
+  "id": "fixture-label",
+  "result": {
+    "resultType": "complete",
+    "structuredContent": {
+      "ok": true
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"ok\":true}"
+      }
+    ]
+  }
+}

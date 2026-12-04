@@ -1,0 +1,23 @@
+[
+  {
+    "type": "request",
+    "id": "fixture-label",
+    "token": 7
+  },
+  {
+    "type": "progress",
+    "token": 7,
+    "progress": 50,
+    "total": 100
+  },
+  {
+    "type": "progress",
+    "token": 7,
+    "progress": 100,
+    "total": 100
+  },
+  {
+    "type": "complete",
+    "id": "fixture-label"
+  }
+]
