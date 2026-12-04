@@ -1,0 +1,16 @@
+[
+  {
+    "subpath": ".",
+    "conditions": [
+      "node",
+      "import"
+    ]
+  },
+  {
+    "subpath": ".",
+    "conditions": [
+      "node",
+      "require"
+    ]
+  }
+]
