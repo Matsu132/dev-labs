@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "clientFamily": "modern",
+      "observedVersion": "2026-07-28",
+      "expected": "matches-doc-profile"
+    },
+    {
+      "clientFamily": "modern",
+      "observedVersion": "2025-11-25",
+      "expected": "different-doc-profile-needed"
+    },
+    {
+      "clientFamily": "modern",
+      "observedVersion": null,
+      "expected": "indeterminate-profile"
+    }
+  ]
+}
