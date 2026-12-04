@@ -1,0 +1,153 @@
+[
+  {
+    "input": {
+      "condition": "sample-a",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": [
+            {
+              "name": "memo-list",
+              "description": "Synthetic hidden description"
+            },
+            {
+              "name": "memo_get"
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "status": "complete",
+      "comparisonInput": {
+        "condition": "sample-a",
+        "tools": [
+          "memo-list",
+          "memo_get"
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "condition": "sample-a",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": []
+        }
+      }
+    },
+    "expected": {
+      "status": "complete",
+      "comparisonInput": {
+        "condition": "sample-a",
+        "tools": []
+      }
+    }
+  },
+  {
+    "input": {
+      "condition": "sample-a",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": [
+            {
+              "name": "memo\n"
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "status": "invalid-tool",
+      "index": 0
+    }
+  },
+  {
+    "input": {
+      "condition": "sample-a",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": [
+            {
+              "name": "memo"
+            },
+            {
+              "name": "memo"
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "status": "duplicate-tool-name",
+      "index": 1
+    }
+  },
+  {
+    "input": {
+      "condition": "sample-a",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": [
+            {
+              "name": "memo"
+            }
+          ],
+          "nextCursor": "synthetic-next"
+        }
+      }
+    },
+    "expected": {
+      "status": "partial-page",
+      "toolCount": 1
+    }
+  },
+  {
+    "input": {
+      "condition": "sample-a",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": [],
+          "nextCursor": ""
+        }
+      }
+    },
+    "expected": {
+      "status": "invalid-cursor"
+    }
+  },
+  {
+    "input": {
+      "condition": "not a label",
+      "snapshot": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "resultType": "complete",
+          "tools": []
+        }
+      }
+    },
+    "expected": {
+      "status": "invalid-input"
+    }
+  }
+]
