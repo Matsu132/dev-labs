@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "body": {
+    "budget": {
+      "utf8Bytes": 100,
+      "lines": 10
+    },
+    "measurement": {
+      "utf8Bytes": 100,
+      "lines": 8
+    }
+  },
+  "references": [
+    {
+      "budget": {
+        "utf8Bytes": 200,
+        "lines": 20
+      },
+      "measurement": {
+        "utf8Bytes": 150,
+        "lines": 20
+      }
+    },
+    {
+      "budget": {
+        "utf8Bytes": 0,
+        "lines": 0
+      },
+      "measurement": {
+        "utf8Bytes": 0,
+        "lines": 0
+      }
+    }
+  ]
+}
