@@ -1,0 +1,41 @@
+[
+  [
+    {
+      "number": 0,
+      "text": "ALERT"
+    },
+    "unspecified"
+  ],
+  [
+    {
+      "text": "ALERT"
+    },
+    "unrecorded"
+  ],
+  [
+    {
+      "number": 16,
+      "text": "Alert"
+    },
+    "warn"
+  ],
+  [
+    {
+      "number": 17,
+      "text": "General"
+    },
+    "error"
+  ],
+  [
+    {
+      "number": 24
+    },
+    "fatal"
+  ],
+  [
+    {
+      "number": 25
+    },
+    "invalid"
+  ]
+]
