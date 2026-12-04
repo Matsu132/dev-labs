@@ -5,12 +5,13 @@ const maxBatchFiles=64;
 const maxBatchInputBytes=1024*1024;
 
 type Source={kind:'schema'; schemaPath:string}|{kind:'catalog'; catalogPath:string; toolName:string};
-function parseArgs(args: string[]): { source: Source; resultPaths: string[]; batch: boolean; failOnWarning: boolean; redactPaths: boolean; jsonRpcResult: boolean; checkContentBlockShapes: boolean; expectedOutcome?: Outcome } | undefined {
+function parseArgs(args: string[]): { source: Source; resultPaths: string[]; batch: boolean; failOnWarning: boolean; redactPaths: boolean; jsonRpcResult: boolean; checkContentBlockShapes: boolean; checkResourceBlockShapes: boolean; expectedOutcome?: Outcome } | undefined {
   let batch = false;
   let failOnWarning = false;
   let redactPaths = false;
   let jsonRpcResult = false;
   let checkContentBlockShapes = false;
+  let checkResourceBlockShapes = false;
   let expectedOutcome: Outcome | undefined;
   let source: Source | undefined;
   let index = 0;
@@ -27,6 +28,8 @@ function parseArgs(args: string[]): { source: Source; resultPaths: string[]; bat
       jsonRpcResult = true;
     } else if (flag === '--check-content-block-shapes' && !checkContentBlockShapes) {
       checkContentBlockShapes = true;
+    } else if (flag === '--check-resource-block-shapes' && !checkResourceBlockShapes) {
+      checkResourceBlockShapes = true;
     } else if (flag === '--expect-outcome' && expectedOutcome === undefined) {
       const value = args[index++];
       if (value !== 'success' && value !== 'tool-error') return;
@@ -48,7 +51,7 @@ function parseArgs(args: string[]): { source: Source; resultPaths: string[]; bat
   const resultPaths=args.slice(index);
   if(resultPaths.some(path=>!path)||(!batch&&resultPaths.length!==1)||
      (batch&&(resultPaths.length<2||resultPaths.length>maxBatchFiles)))return;
-  return {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,checkContentBlockShapes,expectedOutcome};
+  return {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,checkContentBlockShapes,checkResourceBlockShapes,expectedOutcome};
 }
 
 const record=(value:unknown):value is Record<string,unknown>=>
@@ -95,11 +98,11 @@ const failed=(findings:Finding[],failOnWarning:boolean)=>
 
 const options = parseArgs(process.argv.slice(2));
 if (!options) {
-  console.error('Usage: check [--fail-on-warning] [--redact-paths] [--jsonrpc-result] [--check-content-block-shapes] [--batch] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json> [...]');
+  console.error('Usage: check [--fail-on-warning] [--redact-paths] [--jsonrpc-result] [--check-content-block-shapes] [--check-resource-block-shapes] [--batch] [--expect-outcome success|tool-error] <schema.json|-|--from-catalog catalog.json exact-tool-name> <result.json> [...]');
   process.exitCode=2;
 } else {
-  const {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,checkContentBlockShapes,expectedOutcome} = options;
-  const checkOptions={checkContentBlockShapes};
+  const {source,resultPaths,batch,failOnWarning,redactPaths,jsonRpcResult,checkContentBlockShapes,checkResourceBlockShapes,expectedOutcome} = options;
+  const checkOptions={checkContentBlockShapes,checkResourceBlockShapes};
   try {
     if(batch){
       const check=source.kind==='catalog'

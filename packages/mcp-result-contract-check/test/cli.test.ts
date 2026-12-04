@@ -397,3 +397,47 @@ test('media checks stack with batch, catalog, JSON-RPC and tool-error expectatio
   ]});
   assert.doesNotMatch(result.stdout+result.stderr,/private-payload/);
 });
+
+test('opt-in resource block shape findings are redacted and independent from media checks',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-resources-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'fixture.json');
+  const flag='--check-resource-block-shapes';
+  const valid=[
+    {type:'resource_link',name:'synthetic',uri:'app://sample/unlisted'},
+    {type:'resource',resource:{uri:'app://sample/text',text:''}},
+    {type:'resource',resource:{uri:'app://sample/blob',blob:'inert-placeholder',mimeType:'text/plain'}},
+  ];
+  writeFileSync(file,JSON.stringify({content:valid}));
+  assert.equal(run(flag,'-',file).status,0);
+  writeFileSync(file,JSON.stringify({content:[...valid,
+    {type:'resource_link',uri:'private-uri'},
+    {type:'resource_link',uri:'app://sample/link',name:'link',mimeType:1},
+    {type:'resource',resource:{uri:'private-uri',text:'private-text',blob:'private-blob'}},
+    {type:'resource',resource:{uri:'app://sample/res',blob:'synth',mimeType:1}},
+  ]}));
+  assert.equal(run('-',file).status,0);
+  assert.equal(run('--check-content-block-shapes','-',file).status,0);
+  const strict=run(flag,'--redact-paths','-',file);
+  assert.equal(strict.status,1,strict.stderr);
+  assert.deepEqual(JSON.parse(strict.stdout),{findings:[
+    {severity:'error',code:'INVALID_RESOURCE_LINK_CONTENT'},{severity:'error',code:'INVALID_EMBEDDED_RESOURCE_CONTENT'},
+  ]});
+  assert.doesNotMatch(strict.stdout+strict.stderr,/private-|path/);
+});
+
+test('resource block shape checks work for catalog, JSON-RPC, batch and tool-error results',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'result-resource-policy-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const [catalog,clean,invalid]=['catalog.json','clean.json','invalid.json'].map(name=>join(dir,name));
+  const name='synthetic-tool';
+  writeFileSync(catalog,JSON.stringify({tools:[{name,outputSchema:{type:'object'}}]}));
+  writeFileSync(clean,JSON.stringify({jsonrpc:'2.0',id:0,result:{content:[],isError:true}}));
+  writeFileSync(invalid,JSON.stringify({jsonrpc:'2.0',id:0,result:{content:[{type:'resource',resource:{uri:'app://sample'}}],isError:true}}));
+  const result=run('--batch','--check-resource-block-shapes','--jsonrpc-result','--expect-outcome','tool-error',
+    '--from-catalog',catalog,name,clean,invalid);
+  assert.equal(result.status,1,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),{results:[
+    {index:0,findings:[]},{index:1,findings:[{severity:'error',code:'INVALID_EMBEDDED_RESOURCE_CONTENT'}]},
+  ]});
+});

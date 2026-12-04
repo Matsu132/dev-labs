@@ -3,7 +3,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import { isDeepStrictEqual } from 'node:util';
 export type Finding = { severity: 'error' | 'warning'; code: string; path?: string };
 export type Outcome = 'success' | 'tool-error';
-export type CheckOptions = { checkContentBlockShapes?: boolean };
+export type CheckOptions = { checkContentBlockShapes?: boolean; checkResourceBlockShapes?: boolean };
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const draft07 = 'http://json-schema.org/draft-07/schema';
 const draft07Identifiers = new Set([draft07, draft07+'#', 'https://json-schema.org/draft-07/schema', 'https://json-schema.org/draft-07/schema#']);
@@ -62,6 +62,26 @@ function checkResultWithSchema(schema: (()=>ReturnType<typeof compileSchema>) | 
     }
     if (malformedTypes.has('image')) findings.push({severity:'error',code:'INVALID_IMAGE_CONTENT'});
     if (malformedTypes.has('audio')) findings.push({severity:'error',code:'INVALID_AUDIO_CONTENT'});
+  }
+  if (options.checkResourceBlockShapes) {
+    const nonempty = (v:unknown): v is string => typeof v === 'string' && v.length > 0;
+    const hasMimeShape = (v:Record<string,unknown>): boolean =>
+      !Object.hasOwn(v,'mimeType') || typeof v.mimeType === 'string';
+    let invalidLink=false;
+    let invalidEmbedded=false;
+    for (const block of result.content as unknown[]) {
+      if (!record(block)) continue;
+      if (block.type==='resource_link') {
+        if (!nonempty(block.uri)||!nonempty(block.name)||!hasMimeShape(block)) invalidLink=true;
+      } else if (block.type==='resource') {
+        const resource=block.resource;
+        if (!record(resource)||!nonempty(resource.uri)||!hasMimeShape(resource)||
+            !((typeof resource.text==='string'&&!Object.hasOwn(resource,'blob'))||
+              (typeof resource.blob==='string'&&!Object.hasOwn(resource,'text')))) invalidEmbedded=true;
+      }
+    }
+    if (invalidLink) findings.push({severity:'error',code:'INVALID_RESOURCE_LINK_CONTENT'});
+    if (invalidEmbedded) findings.push({severity:'error',code:'INVALID_EMBEDDED_RESOURCE_CONTENT'});
   }
   if (result.isError === true) return findings;
   const present = Object.hasOwn(result,'structuredContent');
