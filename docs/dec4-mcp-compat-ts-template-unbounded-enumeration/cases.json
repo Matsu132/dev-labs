@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "hook": "explicit-undefined",
+      "enumeration": null,
+      "readability": "not-inferred-from-inventory"
+    },
+    {
+      "hook": "known-callback",
+      "enumeration": [],
+      "readability": "not-inferred-from-inventory"
+    },
+    {
+      "hook": "known-callback",
+      "enumeration": [
+        "memo://example/one"
+      ],
+      "readability": "not-inferred-from-inventory"
+    }
+  ]
+}
