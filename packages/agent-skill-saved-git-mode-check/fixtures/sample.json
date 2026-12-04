@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "launchMode": "direct",
+      "gitMode": "100755"
+    },
+    {
+      "launchMode": "interpreter",
+      "gitMode": "100644"
+    },
+    {
+      "launchMode": "direct",
+      "gitMode": "120000"
+    },
+    {
+      "launchMode": "not-launched"
+    }
+  ]
+}
