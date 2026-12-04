@@ -1,0 +1,14 @@
+{
+  "name": "agent-skill-rubric-coverage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
+  "scripts": {
+    "test": "node --check src/check.mjs && node --check src/cli.mjs && node --test test/*.test.mjs",
+    "check": "node src/cli.mjs"
+  }
+}
