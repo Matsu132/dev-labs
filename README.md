@@ -20,6 +20,7 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 - [mcp-origin-policy-check](packages/mcp-origin-policy-check/README.md) — offline checks for proposed Host/Origin policies using synthetic fixtures.
 - [mcp-pagination-guard](packages/mcp-pagination-guard/README.md) — bounded MCP catalog pagination with duplicate and cursor-cycle checks.
 - [mcp-tool-pin](packages/mcp-tool-pin/README.md) — detect changes to previously approved MCP tool declarations.
+- [agent-skill-lint](packages/agent-skill-lint/README.md) — offline lint for Agent Skill folders against the open specification.
 
 Packages have their own setup and test instructions. Follow the package README to see whether it uses the root workspace or is set up independently. No npm publication is performed automatically.
 

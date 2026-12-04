@@ -17,6 +17,7 @@ TypeScriptで作った、MCP関連ツールと開発者向けOSSのコレクシ�
 - [mcp-origin-policy-check](packages/mcp-origin-policy-check/README.md) — 合成フィクスチャを使い、HostとOriginの許可ルールをオフラインで点検します。
 - [mcp-pagination-guard](packages/mcp-pagination-guard/README.md) — MCPカタログのページ取得に上限を設け、項目の重複やカーソルの循環を検出します。
 - [mcp-tool-pin](packages/mcp-tool-pin/README.md) — 承認済みのMCPツール定義からの変更を検出します。
+- [agent-skill-lint](packages/agent-skill-lint/README.md) — Agent Skill フォルダーを公開仕様に照らしてオフラインで検査します。
 
 セットアップとテストの方法はパッケージによって異なります。リポジトリ直下のワークスペースを使うか、個別にセットアップするかは、各READMEを確認してください。npmへの自動公開は行っていません。
 
