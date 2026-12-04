@@ -1,0 +1,12 @@
+[
+  {
+    "id": "grouped",
+    "html": "<fieldset><legend>検査対象</legend><label><input type=\"radio\" name=\"target\" value=\"catalog\">保存カタログ</label><label><input type=\"radio\" name=\"target\" value=\"result\">保存結果</label></fieldset>",
+    "want": true
+  },
+  {
+    "id": "same-name-no-question",
+    "html": "<label><input type=\"radio\" name=\"target\">保存カタログ</label><label><input type=\"radio\" name=\"target\">保存結果</label>",
+    "want": false
+  }
+]
