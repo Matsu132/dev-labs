@@ -1,0 +1,35 @@
+name: Cargo locked fixture CI
+on:
+  pull_request:
+    paths:
+      - 'docs/dec4-rust-cargo-locked/**'
+      - '.github/workflows/cargo-locked-fixture-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/dec4-rust-cargo-locked/**'
+      - '.github/workflows/cargo-locked-fixture-ci.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: ['1.91.1', '1.95.0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the offline fixture with the pinned toolchain
+        env:
+          TOOLCHAIN: ${{ matrix.rust }}
+        run: |
+          rustup toolchain install "$TOOLCHAIN" --profile minimal
+          CARGO_BIN="$(rustup which --toolchain "$TOOLCHAIN" cargo)"
+          RUSTC="$(rustup which --toolchain "$TOOLCHAIN" rustc)"
+          export CARGO_BIN RUSTC
+          "$CARGO_BIN" --version
+          sh docs/dec4-rust-cargo-locked/verify.sh
