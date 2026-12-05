@@ -1,0 +1,154 @@
+{
+  "target": "workspace/catalog-skill",
+  "completeBefore": true,
+  "before": [
+    {
+      "id": "workspace/catalog-skill",
+      "files": {
+        "SKILL.md": "local-edit",
+        "local.md": "user-extra"
+      }
+    },
+    {
+      "id": "user/catalog-skill",
+      "files": {
+        "SKILL.md": "other-skill"
+      }
+    }
+  ],
+  "package": {
+    "SKILL.md": "packaged-skill",
+    "example.md": "packaged-example"
+  },
+  "profiles": [
+    {
+      "label": "only a missing packaged file is restored",
+      "after": [
+        {
+          "id": "workspace/catalog-skill",
+          "files": {
+            "SKILL.md": "local-edit",
+            "local.md": "user-extra",
+            "example.md": "packaged-example"
+          }
+        },
+        {
+          "id": "user/catalog-skill",
+          "files": {
+            "SKILL.md": "other-skill"
+          }
+        }
+      ],
+      "out": []
+    },
+    {
+      "label": "an edited deployed file is overwritten",
+      "after": [
+        {
+          "id": "workspace/catalog-skill",
+          "files": {
+            "SKILL.md": "packaged-skill",
+            "local.md": "user-extra",
+            "example.md": "packaged-example"
+          }
+        },
+        {
+          "id": "user/catalog-skill",
+          "files": {
+            "SKILL.md": "other-skill"
+          }
+        }
+      ],
+      "out": [
+        "EXISTING_FILE_CHANGED"
+      ]
+    },
+    {
+      "label": "a local extra file is removed",
+      "after": [
+        {
+          "id": "workspace/catalog-skill",
+          "files": {
+            "SKILL.md": "local-edit",
+            "example.md": "packaged-example"
+          }
+        },
+        {
+          "id": "user/catalog-skill",
+          "files": {
+            "SKILL.md": "other-skill"
+          }
+        }
+      ],
+      "out": [
+        "EXISTING_FILE_REMOVED"
+      ]
+    },
+    {
+      "label": "a same-name installation is edited",
+      "after": [
+        {
+          "id": "workspace/catalog-skill",
+          "files": {
+            "SKILL.md": "local-edit",
+            "local.md": "user-extra",
+            "example.md": "packaged-example"
+          }
+        },
+        {
+          "id": "user/catalog-skill",
+          "files": {
+            "SKILL.md": "changed"
+          }
+        }
+      ],
+      "out": [
+        "OTHER_INSTALLATION_CHANGED"
+      ]
+    },
+    {
+      "label": "restore did not restore the missing packaged file",
+      "after": [
+        {
+          "id": "workspace/catalog-skill",
+          "files": {
+            "SKILL.md": "local-edit",
+            "local.md": "user-extra"
+          }
+        },
+        {
+          "id": "user/catalog-skill",
+          "files": {
+            "SKILL.md": "other-skill"
+          }
+        }
+      ],
+      "out": [
+        "MISSING_NOT_RESTORED"
+      ]
+    },
+    {
+      "label": "an incomplete inventory is inconclusive",
+      "after": [
+        {
+          "id": "workspace/catalog-skill",
+          "files": {
+            "SKILL.md": "local-edit",
+            "local.md": "user-extra",
+            "example.md": "packaged-example"
+          }
+        },
+        {
+          "id": "user/catalog-skill",
+          "files": {
+            "SKILL.md": "other-skill"
+          }
+        }
+      ],
+      "partial": true,
+      "out": [
+        "UNKNOWN"
+      ]
+    }
+  ]
+}
