@@ -1,0 +1,192 @@
+[
+  {
+    "label": "explicit false keeps the documented configuration separate from observations",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "provider": "first-party",
+      "frontmatter": {
+        "background": false
+      },
+      "control": "absent"
+    },
+    "expected": {
+      "declaration": "keep-in-conversation",
+      "scope": "described",
+      "control": "absent",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "visible control does not prove transition",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "provider": "first-party",
+      "frontmatter": {},
+      "control": "visible"
+    },
+    "expected": {
+      "declaration": "omitted",
+      "scope": "described",
+      "control": "visible",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "a directly observed cloud transition",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "cloud",
+      "provider": "first-party",
+      "frontmatter": {},
+      "control": "visible",
+      "transition": "succeeded"
+    },
+    "expected": {
+      "declaration": "omitted",
+      "scope": "described",
+      "control": "visible",
+      "transition": "succeeded"
+    }
+  },
+  {
+    "label": "an observed remote-control failure is not a successful transition",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "remote-control",
+      "provider": "first-party",
+      "frontmatter": {},
+      "transition": "failed"
+    },
+    "expected": {
+      "declaration": "omitted",
+      "scope": "described",
+      "control": "unobserved",
+      "transition": "failed"
+    }
+  },
+  {
+    "label": "third-party provider is outside the release scope",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "provider": "third-party",
+      "frontmatter": {}
+    },
+    "expected": {
+      "declaration": "omitted",
+      "scope": "outside-release-scope",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "another host does not inherit the opt-out semantics",
+    "record": {
+      "host": "other",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "provider": "first-party",
+      "frontmatter": {
+        "background": false
+      }
+    },
+    "expected": {
+      "declaration": "explicit-false",
+      "scope": "unknown",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "quoted false is not boolean false",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "provider": "first-party",
+      "frontmatter": {
+        "background": "false"
+      }
+    },
+    "expected": {
+      "declaration": "invalid-type",
+      "scope": "described",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "true is not an opt-out or a success assertion",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "provider": "first-party",
+      "frontmatter": {
+        "background": true
+      }
+    },
+    "expected": {
+      "declaration": "explicit-true",
+      "scope": "described",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "unrecognized surface does not assume applicability",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "terminal",
+      "provider": "first-party",
+      "frontmatter": {}
+    },
+    "expected": {
+      "declaration": "omitted",
+      "scope": "unknown",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "unknown provider does not assume applicability",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.337",
+      "surface": "desktop",
+      "frontmatter": {}
+    },
+    "expected": {
+      "declaration": "omitted",
+      "scope": "unknown",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  },
+  {
+    "label": "another version does not inherit this release's guarantee",
+    "record": {
+      "host": "claude-code",
+      "version": "2.1.336",
+      "surface": "desktop",
+      "provider": "first-party",
+      "frontmatter": {
+        "background": false
+      }
+    },
+    "expected": {
+      "declaration": "explicit-false",
+      "scope": "unknown",
+      "control": "unobserved",
+      "transition": "unobserved"
+    }
+  }
+]
