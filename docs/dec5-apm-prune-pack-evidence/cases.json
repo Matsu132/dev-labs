@@ -1,0 +1,163 @@
+[
+  {
+    "label": "dev-only survivor remains in pack",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": [
+        "example/skill-a",
+        "example/skill-b"
+      ]
+    },
+    "expected": "dev-only-included"
+  },
+  {
+    "label": "similar name is not the same dependency",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": [
+        "example/skill-b-extra"
+      ]
+    },
+    "expected": "dev-only-excluded"
+  },
+  {
+    "label": "observed empty inventory confirms exclusion",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": []
+    },
+    "expected": "dev-only-excluded"
+  },
+  {
+    "label": "production path wins despite dev path",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": true
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": [
+        "example/skill-b"
+      ]
+    },
+    "expected": "production-reachable"
+  },
+  {
+    "label": "incomplete reachability refuses inference",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": false,
+      "development": true,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": []
+    },
+    "expected": "unknown"
+  },
+  {
+    "label": "missing inventory is not empty",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": false
+    },
+    "expected": "unknown"
+  },
+  {
+    "label": "partial inventory is not proof of exclusion",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": false,
+      "ids": []
+    },
+    "expected": "unknown"
+  },
+  {
+    "label": "different snapshot cannot prove exclusion",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-install",
+      "complete": true,
+      "ids": []
+    },
+    "expected": "unknown"
+  },
+  {
+    "label": "no recorded path is not dev-only",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": false,
+      "production": false
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": []
+    },
+    "expected": "unknown"
+  },
+  {
+    "label": "missing production evidence cannot prove dev-only",
+    "reachability": {
+      "id": "example/skill-b",
+      "snapshot": "after-prune",
+      "complete": true,
+      "development": true
+    },
+    "inventory": {
+      "snapshot": "after-prune",
+      "complete": true,
+      "ids": []
+    },
+    "expected": "unknown"
+  }
+]
