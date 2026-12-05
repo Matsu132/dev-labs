@@ -1,0 +1,182 @@
+[
+  {
+    "label": "explicit legacy skip",
+    "record": {
+      "scope": "backend",
+      "outcome": "skipped",
+      "negotiated": "legacy"
+    },
+    "expected": {
+      "status": "legacy-skipped",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "legitimate empty list despite empty capabilities",
+    "record": {
+      "scope": "backend",
+      "outcome": "complete",
+      "accepted": 0,
+      "omitted": 0,
+      "negotiated": "modern",
+      "capabilities": {}
+    },
+    "expected": {
+      "status": "confirmed-empty",
+      "accepted": 0,
+      "omitted": 0
+    }
+  },
+  {
+    "label": "valid entries retained alongside omissions",
+    "record": {
+      "scope": "backend",
+      "outcome": "complete",
+      "accepted": 2,
+      "omitted": 1
+    },
+    "expected": {
+      "status": "entries-omitted",
+      "accepted": 2,
+      "omitted": 1
+    }
+  },
+  {
+    "label": "all entries omitted is not confirmed empty",
+    "record": {
+      "scope": "backend",
+      "outcome": "complete",
+      "accepted": 0,
+      "omitted": 3
+    },
+    "expected": {
+      "status": "entries-omitted",
+      "accepted": 0,
+      "omitted": 3
+    }
+  },
+  {
+    "label": "valid entries without omissions",
+    "record": {
+      "scope": "backend",
+      "outcome": "complete",
+      "accepted": 2,
+      "omitted": 0
+    },
+    "expected": {
+      "status": "listed",
+      "accepted": 2,
+      "omitted": 0
+    }
+  },
+  {
+    "label": "whole page invalid after an earlier successful page",
+    "record": {
+      "scope": "backend",
+      "outcome": "failed",
+      "failure": "invalid-page",
+      "accepted": 2,
+      "omitted": 1
+    },
+    "expected": {
+      "status": "listing-failed",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "backend read failed",
+    "record": {
+      "scope": "backend",
+      "outcome": "failed",
+      "failure": "read"
+    },
+    "expected": {
+      "status": "listing-failed",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "empty aggregate cannot establish backend counts",
+    "record": {
+      "scope": "aggregate",
+      "outcome": "complete",
+      "accepted": 0,
+      "omitted": 0
+    },
+    "expected": {
+      "status": "unknown",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "empty capabilities without a direct read",
+    "record": {
+      "scope": "backend",
+      "capabilities": {}
+    },
+    "expected": {
+      "status": "unknown",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "skip without negotiated legacy evidence",
+    "record": {
+      "scope": "backend",
+      "outcome": "skipped",
+      "capabilities": {}
+    },
+    "expected": {
+      "status": "unknown",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "missing omission count cannot prove empty",
+    "record": {
+      "scope": "backend",
+      "outcome": "complete",
+      "accepted": 0
+    },
+    "expected": {
+      "status": "unknown",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "legacy skip with contradictory observed counts",
+    "record": {
+      "scope": "backend",
+      "outcome": "skipped",
+      "negotiated": "legacy",
+      "accepted": 1,
+      "omitted": 0
+    },
+    "expected": {
+      "status": "unknown",
+      "accepted": null,
+      "omitted": null
+    }
+  },
+  {
+    "label": "negative counts are not observations",
+    "record": {
+      "scope": "backend",
+      "outcome": "complete",
+      "accepted": -1,
+      "omitted": 0
+    },
+    "expected": {
+      "status": "unknown",
+      "accepted": null,
+      "omitted": null
+    }
+  }
+]
