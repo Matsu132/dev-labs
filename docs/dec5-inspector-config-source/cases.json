@@ -1,0 +1,72 @@
+[
+  {
+    "name": "explicit config ignores fallback",
+    "catalog": "absent",
+    "config": "present",
+    "environment": "present",
+    "expected": "config-option"
+  },
+  {
+    "name": "two explicit options conflict",
+    "catalog": "present",
+    "config": "present",
+    "environment": "present",
+    "expected": "explicit-conflict"
+  },
+  {
+    "name": "explicit catalog overrides fallback",
+    "catalog": "present",
+    "config": "absent",
+    "environment": "present",
+    "expected": "catalog-option"
+  },
+  {
+    "name": "environment default without flags",
+    "catalog": "absent",
+    "config": "absent",
+    "environment": "present",
+    "expected": "environment-default"
+  },
+  {
+    "name": "no recorded source override",
+    "catalog": "absent",
+    "config": "absent",
+    "environment": "absent",
+    "expected": "no-override"
+  },
+  {
+    "name": "unknown explicit catalog might conflict",
+    "catalog": "unrecorded",
+    "config": "present",
+    "environment": "present",
+    "expected": "unknown"
+  },
+  {
+    "name": "unknown config might override fallback",
+    "catalog": "absent",
+    "config": "unrecorded",
+    "environment": "present",
+    "expected": "unknown"
+  },
+  {
+    "name": "unknown environment without flags",
+    "catalog": "absent",
+    "config": "absent",
+    "environment": "unrecorded",
+    "expected": "unknown"
+  },
+  {
+    "name": "unknown fallback does not affect explicit config",
+    "catalog": "absent",
+    "config": "present",
+    "environment": "unrecorded",
+    "expected": "config-option"
+  },
+  {
+    "name": "unknown fallback does not affect explicit catalog",
+    "catalog": "present",
+    "config": "absent",
+    "environment": "unrecorded",
+    "expected": "catalog-option"
+  }
+]
