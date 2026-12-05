@@ -1,0 +1,166 @@
+[
+  {
+    "label": "same suggestion, distinct paths and matching contents",
+    "records": [
+      {
+        "savedPath": "report.txt",
+        "expectedContent": "a",
+        "observedContent": "a",
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "report-1.txt",
+        "expectedContent": "b",
+        "observedContent": "b",
+        "suggestedName": "report.txt"
+      }
+    ],
+    "expected": {
+      "paths": "distinct-reported-paths",
+      "contents": [
+        "match",
+        "match"
+      ]
+    }
+  },
+  {
+    "label": "same reported path does not prove overwrite",
+    "records": [
+      {
+        "savedPath": "report.txt",
+        "expectedContent": "a",
+        "observedContent": "a",
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "report.txt",
+        "expectedContent": "b",
+        "suggestedName": "report.txt"
+      }
+    ],
+    "expected": {
+      "paths": "same-reported-path",
+      "contents": [
+        "match",
+        "unverified"
+      ]
+    }
+  },
+  {
+    "label": "missing path does not discard content evidence",
+    "records": [
+      {
+        "expectedContent": "a",
+        "observedContent": "a",
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "report-1.txt",
+        "expectedContent": "b",
+        "observedContent": "x",
+        "suggestedName": "report.txt"
+      }
+    ],
+    "expected": {
+      "paths": "unverified",
+      "contents": [
+        "match",
+        "mismatch"
+      ]
+    }
+  },
+  {
+    "label": "ordinal suffix does not verify content",
+    "records": [
+      {
+        "savedPath": "report.txt",
+        "expectedContent": "a",
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "report-2.txt",
+        "observedContent": "b",
+        "suggestedName": "report.txt"
+      }
+    ],
+    "expected": {
+      "paths": "distinct-reported-paths",
+      "contents": [
+        "unverified",
+        "unverified"
+      ]
+    }
+  },
+  {
+    "label": "empty strings count as observed content",
+    "records": [
+      {
+        "savedPath": "reports/report.txt",
+        "expectedContent": "",
+        "observedContent": "",
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "backup/report.txt",
+        "expectedContent": "x",
+        "observedContent": "",
+        "suggestedName": "report.txt"
+      }
+    ],
+    "expected": {
+      "paths": "distinct-reported-paths",
+      "contents": [
+        "match",
+        "mismatch"
+      ]
+    }
+  },
+  {
+    "label": "different suggestions outside scope of duplicate-name comparison",
+    "records": [
+      {
+        "savedPath": "report.txt",
+        "expectedContent": "a",
+        "observedContent": "a",
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "report.txt",
+        "expectedContent": "b",
+        "observedContent": "b",
+        "suggestedName": "other.txt"
+      }
+    ],
+    "expected": {
+      "paths": "not-comparable",
+      "contents": [
+        "match",
+        "match"
+      ]
+    }
+  },
+  {
+    "label": "blank destination is not evidence",
+    "records": [
+      {
+        "savedPath": "  ",
+        "expectedContent": "a",
+        "observedContent": null,
+        "suggestedName": "report.txt"
+      },
+      {
+        "savedPath": "report-1.txt",
+        "expectedContent": "b",
+        "observedContent": "b",
+        "suggestedName": "report.txt"
+      }
+    ],
+    "expected": {
+      "paths": "unverified",
+      "contents": [
+        "unverified",
+        "match"
+      ]
+    }
+  }
+]
