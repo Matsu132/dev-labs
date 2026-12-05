@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","method":"notifications/message","params":{"level":"info","logger":"demo","data":{"event":"server-started","message":"No sensitive data"}}}

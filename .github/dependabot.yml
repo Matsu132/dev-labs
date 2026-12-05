@@ -45,3 +45,11 @@ updates:
     ignore:
       - dependency-name: typescript
         versions: ["7.0.2"]
+
+  - package-ecosystem: npm
+    directory: /packages/mcp-log-redaction-check
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.0.2"]
