@@ -1,0 +1,29 @@
+name: MCP Log Redaction Check
+on:
+  push:
+    paths:
+      - 'packages/mcp-log-redaction-check/**'
+      - '.github/workflows/mcp-log-redaction-check.yml'
+  pull_request:
+    paths:
+      - 'packages/mcp-log-redaction-check/**'
+      - '.github/workflows/mcp-log-redaction-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/mcp-log-redaction-check
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+      - run: npm install --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --audit-level=high
