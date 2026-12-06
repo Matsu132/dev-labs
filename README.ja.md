@@ -8,6 +8,8 @@ TypeScriptで作った、MCP関連ツールと開発者向けOSSのコレクシ�
 
 ## パッケージ
 
+- [mcp-jsonrpc-trace-check](packages/mcp-jsonrpc-trace-check/README.md) — JSON-RPCの要求・応答トレースをオフラインで照合し、IDの重複や応答漏れを検出します。
+
 - [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — 購読要求と許可条件をオフラインで照合します。通常・厳格モードと基本トレースモードでは、ファイルの読み込み失敗とJSONの書式エラーを区別します。
 - [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — MCPリソースのURIテンプレートが重複してマッチしないかを調べます。
 - [mcp-annotation-behavior-check](packages/mcp-annotation-behavior-check/README.md) — 保存した処理前後の状態を使い、MCPツールの宣言と実際の動作が一致するかを確認します。
