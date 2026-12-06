@@ -8,6 +8,8 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 ## Packages
 
+- [mcp-jsonrpc-trace-check](packages/mcp-jsonrpc-trace-check/README.md) — offline JSON-RPC request/response trace correlation checker.
+
 - [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — compare subscription requests and grants offline. The default, strict and basic trace modes distinguish file-read errors from invalid JSON.
 
 - [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — offline resource route overlap checker.
