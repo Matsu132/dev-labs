@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeTrace } from '../dist/index.js';
+const req = (id, method = 'tools/call', direction = 'client->server') => ({ direction, message: { jsonrpc: '2.0', id, method } });
+const res = (id, direction = 'server->client') => ({ direction, message: { jsonrpc: '2.0', id, result: {} } });
+const notify = (method, params, direction = 'client->server') => ({ direction, message: { jsonrpc: '2.0', method, params } });
+test('matches request and response', () => assert.deepEqual(analyzeTrace([req(1), res(1)]), []));
+test('treats numeric zero as a valid ID', () => assert.deepEqual(analyzeTrace([req(0), res(0)]), []));
+test('keeps numeric and string IDs distinct', () => assert.deepEqual(analyzeTrace([req(1), req('1'), res(1), res('1')]), []));
+test('detects duplicate in-flight IDs from one sender', () => assert.equal(analyzeTrace([req(2), req(2)])[0].code, 'DUPLICATE_IN_FLIGHT_ID'));
+test('allows sequential reuse after response', () => assert.deepEqual(analyzeTrace([req(3), res(3), req(3), res(3)]), []));
+test('detects an orphan response', () => assert.equal(analyzeTrace([res(9)])[0].code, 'ORPHAN_RESPONSE'));
+test('detects a duplicate response', () => assert.equal(analyzeTrace([req(4), res(4), res(4)])[0].code, 'DUPLICATE_RESPONSE'));
+test('reports unanswered request', () => assert.equal(analyzeTrace([req(5)])[0].code, 'UNANSWERED_REQUEST'));
+test('matches bidirectional requests independently', () => assert.deepEqual(analyzeTrace([req(1), req(1, 'sampling/createMessage', 'server->client'), res(1), res(1, 'client->server')]), []));
+test('validates cancellation target and keeps id zero', () => assert.deepEqual(analyzeTrace([req(0), notify('notifications/cancelled', { requestId: 0 })]), []));
+test('warns on unknown cancellation target', () => assert.equal(analyzeTrace([notify('notifications/cancelled', { requestId: 7 })])[0].code, 'CANCEL_TARGET_NOT_IN_FLIGHT'));
+test('rejects initialize cancellation', () => assert.equal(analyzeTrace([req(8, 'initialize'), notify('notifications/cancelled', { requestId: 8 })])[0].code, 'INITIALIZE_CANCELLED'));
+test('validates response shape and IDs', () => {
+  assert.equal(analyzeTrace([{ direction: 'server->client', message: { jsonrpc: '2.0', id: null, result: {} } }])[0].code, 'INVALID_REQUEST_ID');
+  assert.equal(analyzeTrace([{ direction: 'server->client', message: { jsonrpc: '2.0', id: 1, result: {}, error: {} } }])[0].code, 'INVALID_RESPONSE_SHAPE');
+});
+test('rejects malformed records', () => assert.equal(analyzeTrace([null])[0].code, 'INVALID_RECORD'));

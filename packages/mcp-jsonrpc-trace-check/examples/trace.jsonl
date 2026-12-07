@@ -1,0 +1,3 @@
+{"direction":"client->server","message":{"jsonrpc":"2.0","id":0,"method":"tools/call","params":{"name":"ping"}}}
+{"direction":"server->client","message":{"jsonrpc":"2.0","id":0,"result":{"content":[{"type":"text","text":"pong"}]}}}
+{"direction":"client->server","message":{"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"job-1","progress":1}}}
