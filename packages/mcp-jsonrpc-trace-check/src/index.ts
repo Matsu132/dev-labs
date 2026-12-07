@@ -4,6 +4,8 @@ export interface Finding { index: number; severity: Severity; code: string; mess
 interface TraceRecord { direction: Direction; message: Record<string, unknown> }
 interface Pending { method: string; index: number }
 const directions: Direction[] = ['client->server', 'server->client'];
+const isDirection = (value: unknown): value is Direction =>
+  value === 'client->server' || value === 'server->client';
 const opposite = (direction: Direction): Direction => direction === directions[0] ? directions[1] : directions[0];
 const validId = (id: unknown): id is string | number =>
   typeof id === 'string' || (typeof id === 'number' && Number.isSafeInteger(id));
@@ -20,7 +22,7 @@ export function analyzeTrace(input: unknown[]): Finding[] {
     findings.push({ index, severity, code, message });
 
   input.forEach((entry, index) => {
-    if (!isObject(entry) || !directions.includes(entry.direction as Direction) || !isObject(entry.message)) {
+    if (!isObject(entry) || !isDirection(entry.direction) || !isObject(entry.message)) {
       add(index, 'error', 'INVALID_RECORD', 'Expected direction and a JSON-RPC message object.');
       return;
     }
