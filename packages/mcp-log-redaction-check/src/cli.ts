@@ -1,4 +1,3 @@
-
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { scanLogJsonl } from './scanner.js';
