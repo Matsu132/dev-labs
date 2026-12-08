@@ -1,0 +1,4 @@
+{"event":"request-start","requestId":"req-1"}
+{"event":"factory-start","requestId":"req-1"}
+{"event":"close-start"}
+{"event":"close-resolved"}
