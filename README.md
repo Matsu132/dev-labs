@@ -8,6 +8,8 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 ## Packages
 
+- [mcp-handler-drain-check](packages/mcp-handler-drain-check/README.md) — offline checker for MCP handler close/drain races involving in-flight requests.
+
 - [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — compare subscription requests and grants offline. The default, strict and basic trace modes distinguish file-read errors from invalid JSON.
 
 - [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — offline resource route overlap checker.

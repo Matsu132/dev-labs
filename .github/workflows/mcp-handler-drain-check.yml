@@ -1,0 +1,30 @@
+name: MCP Handler Drain Check
+on:
+  pull_request:
+    paths:
+      - '.nvmrc'
+      - 'packages/mcp-handler-drain-check/**'
+      - '.github/workflows/mcp-handler-drain-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/mcp-handler-drain-check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: npm install --ignore-scripts --workspaces=false
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run check -- examples/close-race.jsonl
+      - run: npm audit --audit-level=high
