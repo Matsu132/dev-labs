@@ -48,7 +48,7 @@ test('detects duplicate active request IDs', () => {
 });
 
 test('distinguishes string and numeric request IDs', () => {
-  const rows = [{ event: 'request-start', requestId: 1 }, { event: 'request-start', requestId: '1' }].map(event);
+  const rows = [\n    { event: 'request-start', requestId: 1 },\n    { event: 'request-start', requestId: '1' },\n    { event: 'response-sent', requestId: 1 },\n    { event: 'response-sent', requestId: '1' },\n  ].map(event);
   assert.equal(checkDrainTrace(rows).length, 0);
 });
 
