@@ -8,6 +8,43 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # Block the incompatible 7.0.2 bump of the plain TypeScript dependency.
+  # The build alias already uses 7.0.2; do not blacklist the entire 7.x line.
+  - package-ecosystem: npm
+    directory: /packages/codegraph-viewer
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.0.2"]
+  - package-ecosystem: npm
+    directory: /packages/mcp-result-contract-check
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.0.2"]
+  - package-ecosystem: npm
+    directory: /packages/mcp-annotation-behavior-check
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.0.2"]
+  - package-ecosystem: npm
+    directory: /packages/mcp-resource-route-check
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.0.2"]
+  - package-ecosystem: npm
+    directory: /packages/mcp-subscription-contract-check
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.0.2"]
   - package-ecosystem: npm
     directory: /packages/mcp-handler-drain-check
     schedule:
