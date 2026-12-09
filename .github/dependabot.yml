@@ -45,3 +45,7 @@ updates:
     ignore:
       - dependency-name: typescript
         versions: ["7.0.2"]
+  - package-ecosystem: npm
+    directory: /packages/mcp-elicitation-trace-check
+    schedule:
+      interval: weekly

@@ -1,0 +1,5 @@
+{"kind":"request","id":1,"mode":"form","requestedSchema":{"type":"object","properties":{"rating":{"type":"integer","minimum":1,"maximum":5},"comment":{"type":"string","maxLength":120}},"required":["rating"]}}
+{"kind":"response","id":1,"action":"accept","content":{"rating":5,"comment":"Looks good"}}
+{"kind":"request","id":"url-1","mode":"url","elicitationId":"flow-abc","url":"https://example.invalid/consent"}
+{"kind":"completion","elicitationId":"flow-abc"}
+{"kind":"response","id":"url-1","action":"accept"}
