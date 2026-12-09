@@ -8,6 +8,7 @@ A collection of independent TypeScript MCP and developer-tool OSS projects.
 
 ## Packages
 
+- [mcp-elicitation-trace-check](packages/mcp-elicitation-trace-check/README.md) — validate saved MCP elicitation form responses and URL completion traces offline.
 - [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — compare subscription requests and grants offline. The default, strict and basic trace modes distinguish file-read errors from invalid JSON.
 
 - [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — offline resource route overlap checker.

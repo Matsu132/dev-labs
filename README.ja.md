@@ -8,7 +8,8 @@ TypeScriptで作った、MCP関連ツールと開発者向けOSSのコレクシ�
 
 ## パッケージ
 
-- [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — 購読要求と許可条件をオフラインで照合します。通常・厳格モードと基本トレースモードでは、ファイルの読み込み失敗とJSONの書式エラーを区別します。
+- [mcp-elicitation-trace-check](packages/mcp-elicitation-trace-check/README.md) — 保存済みMCP Elicitationのフォーム回答とURL完了トレースをオフラインで検証します。
+- [mcp-subscription-contract-check](packages/mcp-subscription-contract-check/README.md) — 購読要求と許可条件をオフラインで照合します。
 - [mcp-resource-route-check](packages/mcp-resource-route-check/README.md) — MCPリソースのURIテンプレートが重複してマッチしないかを調べます。
 - [mcp-annotation-behavior-check](packages/mcp-annotation-behavior-check/README.md) — 保存した処理前後の状態を使い、MCPツールの宣言と実際の動作が一致するかを確認します。
 - [mcp-result-contract-check](packages/mcp-result-contract-check/README.md) — 保存したMCPツールの実行結果が出力スキーマに合っているかを検証します。
