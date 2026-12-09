@@ -31,9 +31,7 @@ function validateForm(schema: unknown, content: unknown, line: number, findings:
     return;
   }
   const topLevelKeys = new Set(['type', 'properties', 'required', 'title', 'description']);
-  if (Object.keys(schema).some((key) => !topLevelKeys.has(key))) {
-    add(findings, 'UNSUPPORTED_SCHEMA_CONSTRAINT', line);
-  }
+  if (Object.keys(schema).some((key) => !topLevelKeys.has(key))) add(findings, 'UNSUPPORTED_SCHEMA_CONSTRAINT', line);
   const properties = schema.properties;
   const required = schema.required ?? [];
   if (!Array.isArray(required) || required.some((key) => typeof key !== 'string') ||
@@ -51,20 +49,14 @@ function validateForm(schema: unknown, content: unknown, line: number, findings:
       add(findings, 'UNSUPPORTED_FIELD_SCHEMA', line);
       return;
     }
-    if (Object.keys(rule).some((key) => !supportedFieldKeys.has(key))) {
-      add(findings, 'UNSUPPORTED_SCHEMA_CONSTRAINT', line);
-    }
+    if (Object.keys(rule).some((key) => !supportedFieldKeys.has(key))) add(findings, 'UNSUPPORTED_SCHEMA_CONSTRAINT', line);
     for (const key of ['minimum', 'maximum', 'minLength', 'maxLength']) {
       if (rule[key] !== undefined && (typeof rule[key] !== 'number' || !Number.isFinite(rule[key]))) {
         add(findings, 'INVALID_REQUESTED_SCHEMA', line);
         return;
       }
     }
-    if (Array.isArray(rule.enum) && rule.enum.length === 0) {
-      add(findings, 'INVALID_REQUESTED_SCHEMA', line);
-      return;
-    }
-    if (rule.enum !== undefined && !Array.isArray(rule.enum)) {
+    if (rule.enum !== undefined && (!Array.isArray(rule.enum) || rule.enum.length === 0)) {
       add(findings, 'INVALID_REQUESTED_SCHEMA', line);
       return;
     }
@@ -215,8 +207,6 @@ export function checkTrace(input: string): Report {
     add(findings, 'UNKNOWN_EVENT_KIND', line);
   });
 
-  for (const _key of pending.keys()) {
-    add(findings, 'UNANSWERED_REQUEST', rows.length);
-  }
+  pending.forEach(() => add(findings, 'UNANSWERED_REQUEST', rows.length));
   return { findings, requests, responses };
 }
