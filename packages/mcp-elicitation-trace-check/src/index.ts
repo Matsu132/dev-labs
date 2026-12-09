@@ -25,39 +25,54 @@ function add(findings: Finding[], code: string, line: number): void {
   findings.push({ code, line });
 }
 
-function validateForm(
-  schema: unknown,
-  content: unknown,
-  line: number,
-  findings: Finding[]
-): void {
+function validateForm(schema: unknown, content: unknown, line: number, findings: Finding[]): void {
   if (!isObject(schema) || schema.type !== 'object' || !isObject(schema.properties)) {
     add(findings, 'INVALID_REQUESTED_SCHEMA', line);
     return;
   }
+  const topLevelKeys = new Set(['type', 'properties', 'required', 'title', 'description']);
+  if (Object.keys(schema).some((key) => !topLevelKeys.has(key))) {
+    add(findings, 'UNSUPPORTED_SCHEMA_CONSTRAINT', line);
+  }
   const properties = schema.properties;
   const required = schema.required ?? [];
-  if (!Array.isArray(required) || required.some((key) => typeof key !== 'string')) {
+  if (!Array.isArray(required) || required.some((key) => typeof key !== 'string') ||
+      required.some((key) => !(key in properties))) {
     add(findings, 'INVALID_REQUESTED_SCHEMA', line);
     return;
   }
-  const supported = new Set(['string', 'number', 'integer', 'boolean']);
-  for (const [name, rule] of Object.entries(properties)) {
-    if (!isObject(rule) || typeof rule.type !== 'string' || !supported.has(rule.type)) {
+  const supportedTypes = new Set(['string', 'number', 'integer', 'boolean']);
+  const supportedFieldKeys = new Set([
+    'type', 'title', 'description', 'default', 'enum',
+    'minimum', 'maximum', 'minLength', 'maxLength'
+  ]);
+  for (const rule of Object.values(properties)) {
+    if (!isObject(rule) || typeof rule.type !== 'string' || !supportedTypes.has(rule.type)) {
       add(findings, 'UNSUPPORTED_FIELD_SCHEMA', line);
       return;
     }
-    for (const key of ['minimum', 'maximum', 'minLength', 'maxLength', 'enum']) {
-      if (rule[key] !== undefined && key !== 'enum' && typeof rule[key] !== 'number') {
-        add(findings, 'INVALID_REQUESTED_SCHEMA', line);
-        return;
-      }
-      if (key === 'enum' && rule[key] !== undefined && !Array.isArray(rule[key])) {
+    if (Object.keys(rule).some((key) => !supportedFieldKeys.has(key))) {
+      add(findings, 'UNSUPPORTED_SCHEMA_CONSTRAINT', line);
+    }
+    for (const key of ['minimum', 'maximum', 'minLength', 'maxLength']) {
+      if (rule[key] !== undefined && (typeof rule[key] !== 'number' || !Number.isFinite(rule[key]))) {
         add(findings, 'INVALID_REQUESTED_SCHEMA', line);
         return;
       }
     }
+    if (Array.isArray(rule.enum) && rule.enum.length === 0) {
+      add(findings, 'INVALID_REQUESTED_SCHEMA', line);
+      return;
+    }
+    if (rule.enum !== undefined && !Array.isArray(rule.enum)) {
+      add(findings, 'INVALID_REQUESTED_SCHEMA', line);
+      return;
+    }
     if (typeof rule.minimum === 'number' && typeof rule.maximum === 'number' && rule.minimum > rule.maximum) {
+      add(findings, 'INVALID_REQUESTED_SCHEMA', line);
+      return;
+    }
+    if (typeof rule.minLength === 'number' && typeof rule.maxLength === 'number' && rule.minLength > rule.maxLength) {
       add(findings, 'INVALID_REQUESTED_SCHEMA', line);
       return;
     }
@@ -104,6 +119,7 @@ export function checkTrace(input: string): Report {
   const findings: Finding[] = [];
   const pending = new Map<string, { mode: 'form' | 'url'; schema?: unknown; elicitationId?: string }>();
   const completed = new Set<string>();
+  const responded = new Set<string>();
   const seenElicitationIds = new Set<string>();
   let requests = 0;
   let responses = 0;
@@ -162,6 +178,8 @@ export function checkTrace(input: string): Report {
         add(findings, 'ORPHAN_COMPLETION', line);
       } else if (completed.has(event.elicitationId)) {
         add(findings, 'DUPLICATE_COMPLETION', line);
+      } else if (responded.has(event.elicitationId)) {
+        add(findings, 'COMPLETION_AFTER_RESPONSE', line);
       } else {
         completed.add(event.elicitationId);
       }
@@ -187,8 +205,9 @@ export function checkTrace(input: string): Report {
       }
       if (request.mode === 'form') {
         validateForm(request.schema, event.content, line, findings);
-      } else if (request.elicitationId && !completed.has(request.elicitationId)) {
-        add(findings, 'URL_ACCEPTED_BEFORE_COMPLETION', line);
+      } else if (request.elicitationId) {
+        responded.add(request.elicitationId);
+        if (!completed.has(request.elicitationId)) add(findings, 'URL_ACCEPTED_BEFORE_COMPLETION', line);
       }
       return;
     }
@@ -196,8 +215,7 @@ export function checkTrace(input: string): Report {
     add(findings, 'UNKNOWN_EVENT_KIND', line);
   });
 
-  for (const key of pending.keys()) {
-    void key;
+  for (const _key of pending.keys()) {
     add(findings, 'UNANSWERED_REQUEST', rows.length);
   }
   return { findings, requests, responses };

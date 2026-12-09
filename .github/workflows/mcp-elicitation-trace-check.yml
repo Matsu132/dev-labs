@@ -21,8 +21,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-          cache: npm
-          cache-dependency-path: packages/mcp-elicitation-trace-check/package-lock.json
       - run: npm install --ignore-scripts --workspaces=false
       - run: npm run lint
       - run: npm run typecheck
